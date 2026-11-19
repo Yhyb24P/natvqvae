@@ -142,6 +142,22 @@ def _head_probabilities(args):
     return _head_run(export_head_probabilities, args, split=args.split, device=args.device)
 
 
+def _head_generation_probabilities(args):
+    from .head_generation import export_generation_probabilities
+    return export_generation_probabilities(args.config, _result_output(args.output, 'generation'),
+                                           device=args.device)
+
+
+def _head_generation(args):
+    from .head_generation import generate_heads
+    return generate_heads(args.config, _result_output(args.output, 'generation'))
+
+
+def _head_generation_compare(args):
+    from .head_generation import compare_head_generation
+    return compare_head_generation(args.config, _result_output(args.output, 'evaluation'))
+
+
 def _head_calibration(args):
     from .head_mixture import run_head_calibration
     return _head_run(run_head_calibration, args, fitted_path=getattr(args, 'fit', None))
@@ -375,6 +391,23 @@ def build_parser():
     head_probs.add_argument('--split', choices=('validation', 'test'), default='validation')
     head_probs.add_argument('--device', default='cuda')
     head_probs.set_defaults(func=_head_probabilities)
+
+    head_gen_probs = sub.add_parser('head-generation-probabilities',
+                                    help='export ESM/task site probabilities for fixed generation backgrounds')
+    head_gen_probs.add_argument('--config', default='config/natv_head_generation.yaml')
+    head_gen_probs.add_argument('--output', required=True)
+    head_gen_probs.add_argument('--device', default='cuda')
+    head_gen_probs.set_defaults(func=_head_generation_probabilities)
+
+    head_gen = sub.add_parser('head-generation', help='factorized generation from ESM, task and frozen mixture heads')
+    head_gen.add_argument('--config', default='config/natv_head_generation.yaml')
+    head_gen.add_argument('--output', required=True)
+    head_gen.set_defaults(func=_head_generation)
+
+    head_gen_compare = sub.add_parser('head-generation-compare', help='compare paired head-generation arms')
+    head_gen_compare.add_argument('--config', default='config/natv_head_generation.yaml')
+    head_gen_compare.add_argument('--output', required=True)
+    head_gen_compare.set_defaults(func=_head_generation_compare)
 
     mixture_test = sub.add_parser('head-mixture-evaluate', help='apply frozen validation mixture weights to held-out scores')
     mixture_test.add_argument('--config', default='config/natv_head_mixture.yaml')

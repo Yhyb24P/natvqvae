@@ -1,0 +1,18 @@
+backgrounds: data/results/preprocessing/natv_generation_backgrounds/backgrounds.json
+sources: config/sources.yaml
+target: config/target.yaml
+study_config: config/fragment_generation.yaml
+test_data: data/results/preprocessing/natv_test_recovered
+training: data/results/training/natv_fragment_transfer_deterministic
+reference_generation: data/results/generation/natv_six_cell
+probabilities: data/results/generation/natv_head_generation/probabilities
+generation_root: data/results/generation/natv_head_generation/runs
+seeds: [9201, 9202, 9203]
+alpha: 0.5
+draws_per_mask: 64
+expected_components: 44
+kvp40_id: KVP40
+uncertainty:
+  bootstrap_repeats: 2000
+  bootstrap_seed: 8803
+purpose: exploratory_head_mixture_generation

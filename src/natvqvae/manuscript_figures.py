@@ -319,6 +319,73 @@ def render_manuscript_figures(config_path, output):
             e.axhline(0,color='.7',lw=.8);e.set_xticks(range(3),['Weighted head\ndifference','Subtract\nJensen gap','Net mixture\n− ESM']);e.set_ylabel('NLL contribution');e.margins(y=.35);panel(e,'E  Log-score algebraic decomposition')
             fig.suptitle(f'NMNAT {split}: top-1 Δ {accuracy["mean"]:+.2f} pp [{accuracy["ci95"][0]:+.2f}, {accuracy["ci95"][1]:+.2f}]',fontsize=9.5)
             finish(fig,f'head_decomposition_{split}')
+
+        strata_order = ['below_0.5', '0.5_to_0.7', '0.7_to_0.9', 'at_least_0.9', 'no_qualifying_hit']
+        strata_labels = {'below_0.5': '<50%', '0.5_to_0.7': '50–70%', '0.7_to_0.9': '70–90%',
+                         'at_least_0.9': '≥90%', 'no_qualifying_hit': 'no qualifying hit'}
+        inputs.add(str(config['mixture_fitted']))
+        fitted = json.loads(Path(config['mixture_fitted']).read_text())
+        _require(fitted['status'] == 'FITTED_ON_VALIDATION' and
+                 fitted['weights']['deterministic']['full_alphas']['all_panels'] == 0.5,
+                 'Identity-strata figure requires the frozen raw 50:50 deterministic weight')
+        plotted['mixture_identity'] = {'arm': 'deterministic', 'alpha': 0.5}
+        for split in ('test', 'validation'):
+            rows = [r for r in table(config['mixture_strata'][split])
+                    if r['arm'] == 'deterministic' and r['target_sites'] == 'all_sizes'
+                    and r['identity_stratum'] != 'all_identities']
+            seeds = sorted({int(r['seed']) for r in rows})
+            _require(len(seeds) == 3, 'Identity-strata scores need three seeds')
+            summary = {region: {} for region in REGIONS}
+            fig, axes = plt.subplots(1, 2, figsize=(170 / 25.4, 110 / 25.4), layout='constrained')
+            for i, (ax, region) in enumerate(zip(axes, REGIONS)):
+                forest_rows, labels, colors = [], [], []
+                for stratum in strata_order:
+                    cells = {}
+                    for r in rows:
+                        if r['region'] != region or r['identity_stratum'] != stratum:
+                            continue
+                        entry = cells.setdefault((r['method'], r['component']),
+                                                 {'sequences': int(r['sequences']), 'queries': int(r['queries']), 'seeds': {}})
+                        _require((entry['sequences'], entry['queries']) == (int(r['sequences']), int(r['queries'])),
+                                 'Stratum denominators differ between seeds or methods')
+                        entry['seeds'][int(r['seed'])] = float(r['nll'])
+                    comps = sorted(c for (m, c) in cells if m == 'global_mixture')
+                    record = {'components': len(comps),
+                              'sequences': sum(cells[('global_mixture', c)]['sequences'] for c in comps),
+                              'queries': sum(cells[('global_mixture', c)]['queries'] for c in comps)}
+                    summary[region][stratum] = record
+                    if not comps:
+                        continue
+                    for m in ('esm', 'task_marginal'):
+                        _require(sorted(c for (mm, c) in cells if mm == m) == comps,
+                                 'Identity stratum membership differs between methods')
+                    _require(all(len(cells[('global_mixture', c)]['seeds']) == len(seeds) for c in comps),
+                             'Incomplete seed coverage in identity stratum')
+                    means = {m: np.array([np.mean([cells[(m, c)]['seeds'][s] for s in seeds]) for c in comps])
+                             for m in ('global_mixture', 'esm', 'task_marginal')}
+                    record.update({f'{m}_nll': float(means[m].mean()) for m in means})
+                    for contrast, reference, color, label in [
+                            ('mixture_minus_esm', 'esm', COLORS['single_mixture'], 'Mixture − ESM'),
+                            ('mixture_minus_task', 'task_marginal', '#244B62', 'Mixture − task')]:
+                        delta = means['global_mixture'] - means[reference]
+                        row = estimate(delta)
+                        if len(comps) < 2:
+                            row['ci95'] = None
+                        row['per_seed'] = [float(np.mean([cells[('global_mixture', c)]['seeds'][s] - cells[(reference, c)]['seeds'][s] for c in comps])) for s in seeds]
+                        record[contrast] = row
+                        forest_rows.append(row)
+                        colors.append(color)
+                        labels.append(f'{strata_labels[stratum]} ({record["sequences"]}p, {len(comps)}c)\n{label}')
+                forest(ax, forest_rows, labels, colors)
+                locator = ax.xaxis.get_major_locator()
+                low, high = ax.get_xlim()
+                ticks = locator.tick_values(low, high)
+                pad = (ticks[1] - ticks[0]) * .6
+                ax.set_xlim(min(low, ticks[0]) - pad, max(high, ticks[-1]) + pad)
+                ax.set_xlabel('ΔNLL (nats / target)')
+                panel(ax, f'{chr(65 + i)}  {region}')
+            finish(fig, f'head_mixture_identity_{split}')
+            plotted['mixture_identity'][split] = summary
     write_json(output/'figure_identity.json',{'status':'COMPLETED','input_sha256':{p:sha256_file(p) for p in sorted(inputs)},
         'implementation_sha256':sha256_file(__file__),'output_sha256':{p.name:sha256_file(p) for p in sorted(output.iterdir()) if p.suffix in ('.pdf','.svg','.png')},'width_mm':170,'minimum_font_pt':8.5,'figures':plotted,
         'bootstrap':{'repeats':config['bootstrap_repeats'],'seed':config['bootstrap_seed'],'unit':'component after seed averaging'},

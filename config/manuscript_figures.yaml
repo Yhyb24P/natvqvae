@@ -9,3 +9,7 @@ bootstrap_repeats: 2000
 bootstrap_seed: 20261110
 generation_runs: data/results/evaluation/natv_six_cell_generation/run_summary.csv
 generation_effects: data/results/evaluation/natv_six_cell_generation/generation_effects.csv
+mixture_strata:
+  test: data/results/evaluation/natv_head_mixture/test_protocol_checked/stratified_group_scores.csv
+  validation: data/results/evaluation/natv_head_mixture/validation_protocol_checked/stratified_group_scores.csv
+mixture_fitted: data/results/evaluation/natv_head_mixture/validation_protocol_checked/fitted_weights.json

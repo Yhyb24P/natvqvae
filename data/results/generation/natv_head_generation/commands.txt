@@ -1,0 +1,39 @@
+# 混合头生成比较执行记录（2026-11-12/13）
+
+环境：/home/yhshy/miniconda3/envs/nad_data/bin/python；仓库根目录执行；基线 d6fe043594f44b284a55e6ee665864eaee42069d（工作区另有未提交的混合头分层交付）。GPU 与用户 StrainFM 嵌入任务短时共享（RTX 5090 D，bfloat16，每背景 6 上下文一批）。
+
+## 实际执行
+
+1. 首次概率导出失败：`torch.AcceleratorError: device-side assert triggered`。原因：任务头 decode 输出按掩码位点升序排列（batch, 批内最大掩码数, 20），误用绝对序列位置索引。修正为 `task_logp[seed][index, :len(positions)]`。失败目录仅含 RUNNING identity.json，已删除。
+2. 第二次导出成功（270 上下文、5,040 位点、约 4.4 秒），但任务头导出为 log_softmax 概率。核对发现一致性风险：既有 generate.py 将 raw logits（bf16→float32）直接传入 float64 sample_letters；log_softmax 的 float32 舍入可能在逆 CDF 边界造成极少量翻转。改为导出 raw float32 logits，task 臂逐位复现原采样路径；删除该次导出并重导。
+3. 最终导出（COMPLETED，270 上下文、5,040 位点）：
+
+```bash
+/home/yhshy/miniconda3/envs/nad_data/bin/python -m natvqvae.cli head-generation-probabilities \
+  --config config/natv_head_generation.yaml \
+  --output data/results/generation/natv_head_generation/probabilities --device cuda
+```
+
+4. 三臂生成（155,520 候选；task 臂一致性门 51,840 检查、0 失配）：
+
+```bash
+/home/yhshy/miniconda3/envs/nad_data/bin/python -m natvqvae.cli head-generation \
+  --config config/natv_head_generation.yaml \
+  --output data/results/generation/natv_head_generation/runs
+```
+
+5. 配对比较（2,772 逐组行；44 component 等权 bootstrap 2000/seed 8803）：
+
+```bash
+/home/yhshy/miniconda3/envs/nad_data/bin/python -m natvqvae.cli head-generation-compare \
+  --config config/natv_head_generation.yaml \
+  --output data/results/evaluation/natv_head_generation
+```
+
+## 产物
+
+- `data/results/generation/natv_head_generation/probabilities/`：identity.json、queries.json、site_log_probs.npz（esm logp + 3 seed raw logits）。
+- `data/results/generation/natv_head_generation/runs/`：9 个 run（esm_replica{seed} / task_seed{seed} / mixture_seed{seed}，各 45 背景目录）、batch_generation.json。候选 CSV/FASTA 为本地完整产物，默认不入 Git。
+- `data/results/evaluation/natv_head_generation/`：REPORT.md、summary.json、group_scores.csv、probability_diagnostics.csv。
+
+复算使用新的空目录，并相应修改 config 的 probabilities/generation_root；不覆盖既有记录。

@@ -22,22 +22,23 @@
       "figure_and_caption_height_mm": 198.05
     }
   ],
-  "all_generated_pdf_width_mm": 170,
+  "all_generated_pdf_width_mm": 170.0,
   "all_generated_pdf_fonts_embedded": true,
   "svg_checks": {
     "study_design": true,
     "qvae_paths": true
   },
-  "manuscript_pages": 41,
+  "manuscript_pages": 44,
   "main_figures": 4,
-  "supplementary_figures": 12,
+  "supplementary_figures": 14,
   "original_sections_retained": true,
   "original_tables_retained": 9,
   "original_equation_labels_retained": 3,
   "overfull_boxes": 0,
   "undefined_references": 0,
-  "baseline_commit": "92674626bb15dd34bd1b94900d99d4b5f328e9d0",
-  "manuscript_pdf_sha256": "f882eae10fa4e160b7648482a3d292f6899d4c43407711ad6a388f72f86b4092",
-  "figure_identity_sha256": "725ad95571216c11f487ac807663eb1c7c1f70d8001f6d9e484edfeb5e258c24",
-  "caption_measurement": "Poppler word bounding boxes; infer canvas origin from standalone and embedded first text; measure through last caption word on single-figure main pages."
+  "baseline_commit": "d6fe043594f44b284a55e6ee665864eaee42069d",
+  "source_state": "uncommitted working-tree revision adding mixture identity-strata supplement (2026-11-12)",
+  "manuscript_pdf_sha256": "48044920ec052ef9fac662e3ecece67f9ecf287a07d2e486c7c6281b42385456",
+  "figure_identity_sha256": "0b834b77cc4d748b66de06ca4f9d2dbff496e40aa9901547cff38d2942de3fee",
+  "caption_measurement": "Poppler word bounding boxes; infer canvas origin from standalone and embedded first text; measure through last caption word on single-figure main pages (footer page number excluded)."
 }

@@ -1,0 +1,1183 @@
+{
+  "status": "COMPLETED",
+  "split": "test",
+  "config_sha256": "b84b95bdd6048da1716f3d2bdd6fa79dd428e49b0a557ec1ef4292bb0e39bb79",
+  "completed_utc": "2026-11-12T01:10:39.540473+00:00",
+  "input_sha256": {
+    "config/natv_head_mixture.yaml": "b84b95bdd6048da1716f3d2bdd6fa79dd428e49b0a557ec1ef4292bb0e39bb79",
+    "data/results/evaluation/natv_head_mixture/validation_protocol_checked/fitted_weights.json": "1da053901e1eaab8e29672b584f4f7f543f7bab281afa8809c77921a5a496130",
+    "data/results/preprocessing/natv_test_recovered/historical_use.json": "a8bed85cec0580c16c97ed2ae66bbf7777b06d8a57db3177a3b5e05c12ed2315",
+    "data/results/evaluation/esm2_natv_test_gpu_bf16/identity.json": "cb7a8b79621af70f8e6164127b74de43a5a42d509111edeb37bf822496533a23",
+    "data/results/evaluation/esm2_natv_test_gpu_bf16/evaluation.json": "2a0264f49366a06d37ede338cee055682dafcbafe1c5c27d9814a15503581bba",
+    "config/sources.yaml": "ffb78879a371eeec2c14c47ad090e976d1573b6ddfc75dc2adbdfcf26c6433f9",
+    "config/transfer.yaml": "5d1ee569a26715bc3dc425b32b91666eddebd4c030724cf92d1019bee67fff15",
+    "config/target.yaml": "97cce8e36ffb435107ce21d5ebcb77fee67bb5cd90cb96b9f95dde84cbc91553",
+    "data/raw/sequences/natv_population.fasta": "4d066c0db223856368306c0bd883506cca5ca684166e92054e5f7277e49b750a",
+    "data/results/preprocessing/natv_family/train.csv": "6ef23311fe138daef6df77b2622f52d5e4a6e8ac8bb26218b61c9e97d6ba5167",
+    "data/results/preprocessing/natv_family/validation.csv": "f25aa63aa5c4247741f788c158b28046ad8c691310a5b731ea1d4e7806aaf835",
+    "data/results/preprocessing/natv_test_recovered/test.csv": "f3fff9880359b24e1e0ddeb500db9f8b382371ef8d3f82bc57184d6b51a370b2",
+    "data/results/preprocessing/natv_test_recovered/test.fasta": "26cc91e8fe2cc9f3259043817215658357ef02038e384b8fc019d18c1af0fa2c",
+    "data/results/preprocessing/natv_test_recovered/manifest.json": "c56af5e37ff7c5f64353cc05f0598f1b04af64ef1a044c99c3d28d6117c62366",
+    "data/results/evaluation/esm2_natv_test_gpu_bf16/per_query.jsonl": "5089fd2ab5cf0a22686f634578c6a64c69c2503230d475f0fb1d36e7f4033f76",
+    "data/results/evaluation/natv_fragment_transfer/test/fragment_random_seed9201/identity.json": "a91f4983097b19ed768feb0e4f95c47a23ccdcf29722e064382c36192571e6e6",
+    "data/results/evaluation/natv_fragment_transfer/test/fragment_random_seed9201/evaluation.json": "ae72adbc7badb5ec981359a67f9de4b7ba80535e92633e77a75aa16dddd444ec",
+    "data/results/training/natv_fragment_transfer/fragment_random_seed9201/training_summary.json": "efb9b41bacfdaebdb157acf7e45d36e7c90a517dfc6525164d3f6de1e4829529",
+    "data/weights/qvae/fragment_random_seed9201/best.pt": "2ed241ac1af3e5c3e36d343a37a3591b12dfc05f383c65576cc571c1ea499490",
+    "data/results/evaluation/natv_fragment_transfer/test/fragment_random_seed9201/per_query.jsonl": "04435badfb52830c5c1f956393a5acdd5314a970ca91b37349b1839fdf95e104",
+    "data/results/evaluation/natv_fragment_transfer/test/fragment_random_seed9202/identity.json": "4cbd9573fdedcec2f1f702ae42920573ed191729c8b1104e0106003f7a443747",
+    "data/results/evaluation/natv_fragment_transfer/test/fragment_random_seed9202/evaluation.json": "805b2406de677f82e0f8326e986796b27a70e5d6d75dbfe19c7b6e9149a35e04",
+    "data/results/training/natv_fragment_transfer/fragment_random_seed9202/training_summary.json": "9dcb52cce3b7d449af277762da28380465889bfe605beafaac1cd9885359aca1",
+    "data/weights/qvae/fragment_random_seed9202/best.pt": "bc065d3df2d0d99f2fe1ca93d4f15096ae4aee8b255940aaeceaad73b16eb684",
+    "data/results/evaluation/natv_fragment_transfer/test/fragment_random_seed9202/per_query.jsonl": "dbe4f8d193196c11fbda69a8ac27852f1b7c87bb7b793d5b39492229a9042411",
+    "data/results/evaluation/natv_fragment_transfer/test/fragment_random_seed9203/identity.json": "de779a8a9a972259eebb4518e3362d2d27026d2937ac63e9d5617eb3d065d706",
+    "data/results/evaluation/natv_fragment_transfer/test/fragment_random_seed9203/evaluation.json": "02ea32dd96c7b969a772120124e8df07a3820166c9fb113962b144d68e4fa8f9",
+    "data/results/training/natv_fragment_transfer/fragment_random_seed9203/training_summary.json": "3937e4de66d8c6db91c0d33cad7cfeaf63f52c5821c8024235f6b2ca280e3ac8",
+    "data/weights/qvae/fragment_random_seed9203/best.pt": "8d59ef6760992aa91c6ce99e5e38711cad93756784c130891d2a62ba6bdb3fab",
+    "data/results/evaluation/natv_fragment_transfer/test/fragment_random_seed9203/per_query.jsonl": "f7e6259eede78ca954654593450c0844a6aee1b3335ab5a524adf1fdee97f819",
+    "data/results/evaluation/natv_fragment_transfer_deterministic/test/random_seed9201/identity.json": "f5225769727724f179b8f6de91a8782724579de7a6c9a803841f81cb8eb34621",
+    "data/results/evaluation/natv_fragment_transfer_deterministic/test/random_seed9201/evaluation.json": "649203791999193c2590d3652e2f5b7c45f008fddf57df78e3a0e7d2185023b2",
+    "data/results/training/natv_fragment_transfer_deterministic/random_seed9201/training_summary.json": "d93922b431e0f687d383e0a72a64d7f1ec7de893264dfcfdf08e873f81e1752a",
+    "data/weights/qvae/random_seed9201/best.pt": "acbf33318d7c74fb4fd3df67c9715bea38ca6e82ad412d69e6746c99b643b3b1",
+    "data/results/evaluation/natv_fragment_transfer_deterministic/test/random_seed9201/per_query.jsonl": "434cdbe04de5a4e1be1e17095791657780efe9d82210b1e387e86b75c903ee63",
+    "data/results/evaluation/natv_fragment_transfer_deterministic/test/random_seed9202/identity.json": "1532c03033ea88cc7ec2f5b5789f84f5fd94b9c2e852f1997565cd3d811f2ea3",
+    "data/results/evaluation/natv_fragment_transfer_deterministic/test/random_seed9202/evaluation.json": "e6eb8931d67489f384ead13ec629cc8ccc5ba77ddf79c20ed1195c9f9247bfc5",
+    "data/results/training/natv_fragment_transfer_deterministic/random_seed9202/training_summary.json": "396880ffba3952814737c8cee7e441ec28ea6e7c5a508e3d6dd6a328cdaebcf1",
+    "data/weights/qvae/random_seed9202/best.pt": "6f22f83f50baf30315cf57a46442e2c6ef05e1dde191148690671350d0697a48",
+    "data/results/evaluation/natv_fragment_transfer_deterministic/test/random_seed9202/per_query.jsonl": "de8b75dd35eb81d73b292777de6850eaf77af7686a6e59126aa395b2af40a0a2",
+    "data/results/evaluation/natv_fragment_transfer_deterministic/test/random_seed9203/identity.json": "8b6a05623f8bc5e18ff074b910fb74b318bcbfceb01d14140a094ddcf552b37b",
+    "data/results/evaluation/natv_fragment_transfer_deterministic/test/random_seed9203/evaluation.json": "fcb0ef9de95928aadd3c73ba9f00deab0c514392922e556ca92b0d033c9482da",
+    "data/results/training/natv_fragment_transfer_deterministic/random_seed9203/training_summary.json": "71555eba87774c8c98d2171fd7b4f09e56744ca5bc81feee12d9681c5f6a3dc7",
+    "data/weights/qvae/random_seed9203/best.pt": "bb9ad9497ce498652ef297c6eac8142375364d0fcb7e0c50670653d64dad4fc7",
+    "data/results/evaluation/natv_fragment_transfer_deterministic/test/random_seed9203/per_query.jsonl": "ed0060f2ba342516eb71611e8acf4fb736682c9a465bae32820eb54d263cc05c",
+    "data/results/preprocessing/natv_sequence_neighbors/nmnat_both_nearest.csv": "f2c56c3f29da5e16ae96eab13f627595a838186c9a89f5683f89a43d3bd6007e",
+    "data/results/preprocessing/natv_sequence_neighbors/nudix_both_nearest.csv": "c5c98f8fc010631fc012e6618a873ac9418f5ffc4c782ef10b762d13c9b4a20c",
+    "data/results/preprocessing/natv_sequence_neighbors/full_length_both_nearest.csv": "12b0756fb1ef2a9a0e6475d6a42a3725c615e58d339e38ce3b948a339f421629"
+  },
+  "implementation_sha256": "0063a7c4f3dc64a9a3dd4b6197151d52babac2aaaa8efeea2ce9777c4e760a5c",
+  "checkpoints": {
+    "QVAE:9201": "2ed241ac1af3e5c3e36d343a37a3591b12dfc05f383c65576cc571c1ea499490",
+    "QVAE:9202": "bc065d3df2d0d99f2fe1ca93d4f15096ae4aee8b255940aaeceaad73b16eb684",
+    "QVAE:9203": "8d59ef6760992aa91c6ce99e5e38711cad93756784c130891d2a62ba6bdb3fab",
+    "deterministic:9201": "acbf33318d7c74fb4fd3df67c9715bea38ca6e82ad412d69e6746c99b643b3b1",
+    "deterministic:9202": "6f22f83f50baf30315cf57a46442e2c6ef05e1dde191148690671350d0697a48",
+    "deterministic:9203": "bb9ad9497ce498652ef297c6eac8142375364d0fcb7e0c50670653d64dad4fc7"
+  },
+  "effects": {
+    "QVAE": {
+      "task_marginal_minus_esm": {
+        "NMNAT": {
+          "groups": 44,
+          "mean": 0.07256838186201481,
+          "ci95": [
+            0.02868313579337684,
+            0.1148764885307689
+          ],
+          "method_mean": 1.77877154269699,
+          "reference_mean": 1.706203160834975,
+          "per_seed": [
+            0.0635169325456959,
+            0.06787506668239524,
+            0.0863131463579533
+          ]
+        },
+        "Nudix": {
+          "groups": 44,
+          "mean": -0.14149420106465802,
+          "ci95": [
+            -0.2125942913653217,
+            -0.06951983006491673
+          ],
+          "method_mean": 1.3791298307139137,
+          "reference_mean": 1.5206240317785713,
+          "per_seed": [
+            -0.1452040064840437,
+            -0.1303814743729144,
+            -0.14889712233701588
+          ]
+        },
+        "global": {
+          "groups": 44,
+          "mean": -0.026023645541154116,
+          "ci95": [
+            -0.08093939482349186,
+            0.030923130774696064
+          ],
+          "method_mean": 1.5677375422431972,
+          "reference_mean": 1.593761187784351,
+          "per_seed": [
+            -0.03506949126423315,
+            -0.011607883816708103,
+            -0.031393561542521105
+          ]
+        },
+        "linker": {
+          "groups": 44,
+          "mean": -0.18898045762138516,
+          "ci95": [
+            -0.28181793245851594,
+            -0.09499648428576957
+          ],
+          "method_mean": 1.614181824955842,
+          "reference_mean": 1.8031622825772275,
+          "per_seed": [
+            -0.18855494207542625,
+            -0.21129561251194226,
+            -0.16709081827678698
+          ]
+        },
+        "random": {
+          "groups": 44,
+          "mean": -0.03508511102369233,
+          "ci95": [
+            -0.08415010123947253,
+            0.014750151996860224
+          ],
+          "method_mean": 1.643174070972051,
+          "reference_mean": 1.6782591819957433,
+          "per_seed": [
+            -0.03234862668125728,
+            -0.03636159437633417,
+            -0.03654511201348555
+          ]
+        },
+        "all_panels": {
+          "groups": 44,
+          "mean": -0.06200813819939487,
+          "ci95": [
+            -0.1113337034176156,
+            -0.009522154541609635
+          ],
+          "method_mean": 1.599509906607377,
+          "reference_mean": 1.6615180448067717,
+          "per_seed": [
+            -0.06533306428494073,
+            -0.06260475559767792,
+            -0.058086594715565945
+          ]
+        }
+      },
+      "global_mixture_minus_esm": {
+        "NMNAT": {
+          "groups": 44,
+          "mean": -0.05017453128749602,
+          "ci95": [
+            -0.07140254312146134,
+            -0.03014740522271711
+          ],
+          "method_mean": 1.6560286295474789,
+          "reference_mean": 1.706203160834975,
+          "per_seed": [
+            -0.05117185917072224,
+            -0.056470322381598034,
+            -0.042881412310167774
+          ]
+        },
+        "Nudix": {
+          "groups": 44,
+          "mean": -0.20422144895273583,
+          "ci95": [
+            -0.23969776391997322,
+            -0.17046135423504402
+          ],
+          "method_mean": 1.3164025828258357,
+          "reference_mean": 1.5206240317785713,
+          "per_seed": [
+            -0.19152287347581867,
+            -0.2066830488647132,
+            -0.21445842451767555
+          ]
+        },
+        "global": {
+          "groups": 44,
+          "mean": -0.11793117176389677,
+          "ci95": [
+            -0.14342670522334267,
+            -0.09193069839352552
+          ],
+          "method_mean": 1.4758300160204543,
+          "reference_mean": 1.593761187784351,
+          "per_seed": [
+            -0.11357289485690378,
+            -0.1170094569039397,
+            -0.12321116353084681
+          ]
+        },
+        "linker": {
+          "groups": 44,
+          "mean": -0.20384113219060723,
+          "ci95": [
+            -0.24929562640128144,
+            -0.15828143599391828
+          ],
+          "method_mean": 1.59932115038662,
+          "reference_mean": 1.8031622825772275,
+          "per_seed": [
+            -0.20038440325284482,
+            -0.22300895788658168,
+            -0.18813003543239518
+          ]
+        },
+        "random": {
+          "groups": 44,
+          "mean": -0.12275620965750494,
+          "ci95": [
+            -0.14645681937624733,
+            -0.09868366720480651
+          ],
+          "method_mean": 1.5555029723382383,
+          "reference_mean": 1.6782591819957433,
+          "per_seed": [
+            -0.11528270045593804,
+            -0.12997045962746331,
+            -0.12301546888911355
+          ]
+        },
+        "all_panels": {
+          "groups": 44,
+          "mean": -0.13872060570088926,
+          "ci95": [
+            -0.1626577093735787,
+            -0.11421601656560101
+          ],
+          "method_mean": 1.5227974391058823,
+          "reference_mean": 1.6615180448067717,
+          "per_seed": [
+            -0.13319293088078882,
+            -0.1455873247887721,
+            -0.1373815614331069
+          ]
+        }
+      },
+      "global_mixture_minus_task_marginal": {
+        "NMNAT": {
+          "groups": 44,
+          "mean": -0.1227429131495108,
+          "ci95": [
+            -0.14555530903128758,
+            -0.0995645140006616
+          ],
+          "method_mean": 1.6560286295474789,
+          "reference_mean": 1.77877154269699,
+          "per_seed": [
+            -0.11468879171641815,
+            -0.12434538906399327,
+            -0.12919455866812107
+          ]
+        },
+        "Nudix": {
+          "groups": 44,
+          "mean": -0.06272724788807782,
+          "ci95": [
+            -0.10539713098022362,
+            -0.02317864733844722
+          ],
+          "method_mean": 1.3164025828258357,
+          "reference_mean": 1.3791298307139137,
+          "per_seed": [
+            -0.046318866991775,
+            -0.07630157449179882,
+            -0.06556130218065971
+          ]
+        },
+        "global": {
+          "groups": 44,
+          "mean": -0.09190752622274266,
+          "ci95": [
+            -0.12485312046411375,
+            -0.061843466605322785
+          ],
+          "method_mean": 1.4758300160204543,
+          "reference_mean": 1.5677375422431972,
+          "per_seed": [
+            -0.07850340359267063,
+            -0.10540157308723161,
+            -0.09181760198832571
+          ]
+        },
+        "linker": {
+          "groups": 44,
+          "mean": -0.014860674569222042,
+          "ci95": [
+            -0.0667776921145474,
+            0.03386581146195998
+          ],
+          "method_mean": 1.59932115038662,
+          "reference_mean": 1.614181824955842,
+          "per_seed": [
+            -0.011829461177418565,
+            -0.011713345374639405,
+            -0.02103921715560814
+          ]
+        },
+        "random": {
+          "groups": 44,
+          "mean": -0.08767109863381263,
+          "ci95": [
+            -0.11410501529183731,
+            -0.06267738423973655
+          ],
+          "method_mean": 1.5555029723382383,
+          "reference_mean": 1.643174070972051,
+          "per_seed": [
+            -0.08293407377468076,
+            -0.0936088652511291,
+            -0.08647035687562797
+          ]
+        },
+        "all_panels": {
+          "groups": 44,
+          "mean": -0.0767124675014944,
+          "ci95": [
+            -0.10471555595244758,
+            -0.049873742736121066
+          ],
+          "method_mean": 1.5227974391058823,
+          "reference_mean": 1.599509906607377,
+          "per_seed": [
+            -0.06785986659584807,
+            -0.08298256919109417,
+            -0.07929496671754094
+          ]
+        }
+      },
+      "region_mixture_minus_esm": {
+        "NMNAT": {
+          "groups": 44,
+          "mean": -0.0506220250941134,
+          "ci95": [
+            -0.06483029956835092,
+            -0.03717270791951657
+          ],
+          "method_mean": 1.6555811357408616,
+          "reference_mean": 1.706203160834975,
+          "per_seed": [
+            -0.05103540957655223,
+            -0.05506886467986225,
+            -0.04576180102592573
+          ]
+        },
+        "Nudix": {
+          "groups": 44,
+          "mean": -0.2130891173064838,
+          "ci95": [
+            -0.2531509566416897,
+            -0.17415913920409914
+          ],
+          "method_mean": 1.3075349144720878,
+          "reference_mean": 1.5206240317785713,
+          "per_seed": [
+            -0.20105478212647235,
+            -0.21441664985562275,
+            -0.22379591993735629
+          ]
+        },
+        "global": {
+          "groups": 44,
+          "mean": -0.11193362749724028,
+          "ci95": [
+            -0.13371860562429067,
+            -0.09008971382792577
+          ],
+          "method_mean": 1.481827560287111,
+          "reference_mean": 1.593761187784351,
+          "per_seed": [
+            -0.10735244810440339,
+            -0.1117334574545097,
+            -0.11671497693280776
+          ]
+        },
+        "linker": {
+          "groups": 44,
+          "mean": -0.21816685207078323,
+          "ci95": [
+            -0.2707868259002946,
+            -0.16546166298107462
+          ],
+          "method_mean": 1.584995430506444,
+          "reference_mean": 1.8031622825772275,
+          "per_seed": [
+            -0.21463586086706146,
+            -0.2391293032605898,
+            -0.20073539208469854
+          ]
+        },
+        "random": {
+          "groups": 44,
+          "mean": -0.12021614643173285,
+          "ci95": [
+            -0.14215124053602887,
+            -0.0980624611567925
+          ],
+          "method_mean": 1.5580430355640105,
+          "reference_mean": 1.6782591819957433,
+          "per_seed": [
+            -0.1129309427955533,
+            -0.1272514835423208,
+            -0.12046601295732443
+          ]
+        },
+        "all_panels": {
+          "groups": 44,
+          "mean": -0.14139371572704962,
+          "ci95": [
+            -0.16508831559375245,
+            -0.1173876618764561
+          ],
+          "method_mean": 1.5201243290797217,
+          "reference_mean": 1.6615180448067717,
+          "per_seed": [
+            -0.13587245457535507,
+            -0.14812817249506477,
+            -0.14018052011072893
+          ]
+        }
+      },
+      "region_mixture_minus_task_marginal": {
+        "NMNAT": {
+          "groups": 44,
+          "mean": -0.12319040695612822,
+          "ci95": [
+            -0.15268712028889386,
+            -0.09329009400498266
+          ],
+          "method_mean": 1.6555811357408616,
+          "reference_mean": 1.77877154269699,
+          "per_seed": [
+            -0.11455234212224812,
+            -0.12294393136225748,
+            -0.13207494738387904
+          ]
+        },
+        "Nudix": {
+          "groups": 44,
+          "mean": -0.07159491624182579,
+          "ci95": [
+            -0.10984499746871743,
+            -0.036728561046169
+          ],
+          "method_mean": 1.3075349144720878,
+          "reference_mean": 1.3791298307139137,
+          "per_seed": [
+            -0.05585077564242866,
+            -0.08403517548270828,
+            -0.07489879760034045
+          ]
+        },
+        "global": {
+          "groups": 44,
+          "mean": -0.08590998195608618,
+          "ci95": [
+            -0.1222531813242307,
+            -0.052144052281292874
+          ],
+          "method_mean": 1.481827560287111,
+          "reference_mean": 1.5677375422431972,
+          "per_seed": [
+            -0.07228295684017029,
+            -0.10012557363780163,
+            -0.08532141539028665
+          ]
+        },
+        "linker": {
+          "groups": 44,
+          "mean": -0.029186394449398082,
+          "ci95": [
+            -0.07397668151544583,
+            0.013024570157043827
+          ],
+          "method_mean": 1.584995430506444,
+          "reference_mean": 1.614181824955842,
+          "per_seed": [
+            -0.026080918791635155,
+            -0.02783369074864753,
+            -0.03364457380791157
+          ]
+        },
+        "random": {
+          "groups": 44,
+          "mean": -0.08513103540804051,
+          "ci95": [
+            -0.11322735919990179,
+            -0.05828239387478915
+          ],
+          "method_mean": 1.5580430355640105,
+          "reference_mean": 1.643174070972051,
+          "per_seed": [
+            -0.08058231611429602,
+            -0.09088988916598663,
+            -0.08392090094383887
+          ]
+        },
+        "all_panels": {
+          "groups": 44,
+          "mean": -0.07938557752765474,
+          "ci95": [
+            -0.10753463660400178,
+            -0.0523728635691978
+          ],
+          "method_mean": 1.5201243290797217,
+          "reference_mean": 1.599509906607377,
+          "per_seed": [
+            -0.07053939029041438,
+            -0.08552341689738689,
+            -0.08209392539516298
+          ]
+        }
+      },
+      "region_mixture_minus_global_mixture": {
+        "NMNAT": {
+          "groups": 44,
+          "mean": -0.0004474938066173826,
+          "ci95": [
+            -0.0072537776459432775,
+            0.00661859891296443
+          ],
+          "method_mean": 1.6555811357408616,
+          "reference_mean": 1.6560286295474789,
+          "per_seed": [
+            0.0001364495941700244,
+            0.0014014577017357856,
+            -0.002880388715757959
+          ]
+        },
+        "Nudix": {
+          "groups": 44,
+          "mean": -0.008867668353747957,
+          "ci95": [
+            -0.013936630500352248,
+            -0.0036799453439782504
+          ],
+          "method_mean": 1.3075349144720878,
+          "reference_mean": 1.3164025828258357,
+          "per_seed": [
+            -0.009531908650653648,
+            -0.007733600990909465,
+            -0.009337495419680758
+          ]
+        },
+        "global": {
+          "groups": 44,
+          "mean": 0.005997544266656465,
+          "ci95": [
+            0.001817891222574365,
+            0.009921394083778618
+          ],
+          "method_mean": 1.481827560287111,
+          "reference_mean": 1.4758300160204543,
+          "per_seed": [
+            0.006220446752500361,
+            0.005275999449429974,
+            0.006496186598039058
+          ]
+        },
+        "linker": {
+          "groups": 44,
+          "mean": -0.014325719880176047,
+          "ci95": [
+            -0.021747565543335,
+            -0.00679072189718812
+          ],
+          "method_mean": 1.584995430506444,
+          "reference_mean": 1.59932115038662,
+          "per_seed": [
+            -0.014251457614216584,
+            -0.01612034537400813,
+            -0.01260535665230343
+          ]
+        },
+        "random": {
+          "groups": 44,
+          "mean": 0.002540063225772105,
+          "ci95": [
+            0.0006657078705067673,
+            0.004405986902818332
+          ],
+          "method_mean": 1.5580430355640105,
+          "reference_mean": 1.5555029723382383,
+          "per_seed": [
+            0.0023517576603847316,
+            0.0027189760851424783,
+            0.0025494559317891037
+          ]
+        },
+        "all_panels": {
+          "groups": 44,
+          "mean": -0.0026731100261603432,
+          "ci95": [
+            -0.0044049697167187025,
+            -0.0009716464840743666
+          ],
+          "method_mean": 1.5201243290797217,
+          "reference_mean": 1.5227974391058823,
+          "per_seed": [
+            -0.002679523694566285,
+            -0.0025408477062927137,
+            -0.002798958677622032
+          ]
+        }
+      }
+    },
+    "deterministic": {
+      "task_marginal_minus_esm": {
+        "NMNAT": {
+          "groups": 44,
+          "mean": 0.0743076326328397,
+          "ci95": [
+            0.030314594417216345,
+            0.11708696315172987
+          ],
+          "method_mean": 1.7805107934678146,
+          "reference_mean": 1.706203160834975,
+          "per_seed": [
+            0.06502281192393454,
+            0.06795638284847137,
+            0.0899437031261132
+          ]
+        },
+        "Nudix": {
+          "groups": 44,
+          "mean": -0.14094103290244248,
+          "ci95": [
+            -0.21213732197560548,
+            -0.06866961952641515
+          ],
+          "method_mean": 1.3796829988761292,
+          "reference_mean": 1.5206240317785713,
+          "per_seed": [
+            -0.1456243326418016,
+            -0.13073154841025747,
+            -0.14646721765526835
+          ]
+        },
+        "global": {
+          "groups": 44,
+          "mean": -0.025249829666115144,
+          "ci95": [
+            -0.08016333553316086,
+            0.031942301957613974
+          ],
+          "method_mean": 1.5685113581182357,
+          "reference_mean": 1.593761187784351,
+          "per_seed": [
+            -0.0343192415009425,
+            -0.011950167841722486,
+            -0.029480079655680468
+          ]
+        },
+        "linker": {
+          "groups": 44,
+          "mean": -0.1885091062919538,
+          "ci95": [
+            -0.2807385344627865,
+            -0.09505041213848898
+          ],
+          "method_mean": 1.6146531762852736,
+          "reference_mean": 1.8031622825772275,
+          "per_seed": [
+            -0.1894645141824429,
+            -0.2097734340236533,
+            -0.16628937066976512
+          ]
+        },
+        "random": {
+          "groups": 44,
+          "mean": -0.033452308466832836,
+          "ci95": [
+            -0.08257426364901903,
+            0.01685494795217928
+          ],
+          "method_mean": 1.6448068735289105,
+          "reference_mean": 1.6782591819957433,
+          "per_seed": [
+            -0.031099515072226348,
+            -0.03589258505867784,
+            -0.03336482526959433
+          ]
+        },
+        "all_panels": {
+          "groups": 44,
+          "mean": -0.06093664015939668,
+          "ci95": [
+            -0.11035201318895672,
+            -0.008634514048772647
+          ],
+          "method_mean": 1.6005814046473748,
+          "reference_mean": 1.6615180448067717,
+          "per_seed": [
+            -0.06484711809329148,
+            -0.06231666515726224,
+            -0.05564613722763632
+          ]
+        }
+      },
+      "global_mixture_minus_esm": {
+        "NMNAT": {
+          "groups": 44,
+          "mean": -0.049883810102353786,
+          "ci95": [
+            -0.0713112861865618,
+            -0.02964946512866051
+          ],
+          "method_mean": 1.6563193507326213,
+          "reference_mean": 1.706203160834975,
+          "per_seed": [
+            -0.05072159054196445,
+            -0.05668235474723707,
+            -0.04224748501785984
+          ]
+        },
+        "Nudix": {
+          "groups": 44,
+          "mean": -0.2045777893262742,
+          "ci95": [
+            -0.23996244286987903,
+            -0.17054034909110266
+          ],
+          "method_mean": 1.3160462424522974,
+          "reference_mean": 1.5206240317785713,
+          "per_seed": [
+            -0.19173832188657255,
+            -0.2071646993628982,
+            -0.2148303467293519
+          ]
+        },
+        "global": {
+          "groups": 44,
+          "mean": -0.11817196075911598,
+          "ci95": [
+            -0.14382085371138154,
+            -0.09215367610945911
+          ],
+          "method_mean": 1.475589227025235,
+          "reference_mean": 1.593761187784351,
+          "per_seed": [
+            -0.11373788926930738,
+            -0.11721379032756248,
+            -0.12356420268047806
+          ]
+        },
+        "linker": {
+          "groups": 44,
+          "mean": -0.2041501200541812,
+          "ci95": [
+            -0.24901158393890788,
+            -0.15852448847700507
+          ],
+          "method_mean": 1.599012162523046,
+          "reference_mean": 1.8031622825772275,
+          "per_seed": [
+            -0.20137765750084666,
+            -0.22211328482173814,
+            -0.1889594178399587
+          ]
+        },
+        "random": {
+          "groups": 44,
+          "mean": -0.12264452487233163,
+          "ci95": [
+            -0.14641854994568454,
+            -0.0985099911934551
+          ],
+          "method_mean": 1.5556146571234115,
+          "reference_mean": 1.6782591819957433,
+          "per_seed": [
+            -0.11503954289971463,
+            -0.13000969118022276,
+            -0.12288434053705743
+          ]
+        },
+        "all_panels": {
+          "groups": 44,
+          "mean": -0.1388080712634439,
+          "ci95": [
+            -0.16271076114174277,
+            -0.11424040146837777
+          ],
+          "method_mean": 1.5227099735433276,
+          "reference_mean": 1.6615180448067717,
+          "per_seed": [
+            -0.13330528432468333,
+            -0.14559757203119986,
+            -0.13752135743444843
+          ]
+        }
+      },
+      "global_mixture_minus_task_marginal": {
+        "NMNAT": {
+          "groups": 44,
+          "mean": -0.12419144273519347,
+          "ci95": [
+            -0.14702653225916978,
+            -0.1009758456277722
+          ],
+          "method_mean": 1.6563193507326213,
+          "reference_mean": 1.7805107934678146,
+          "per_seed": [
+            -0.11574440246589898,
+            -0.12463873759570845,
+            -0.13219118814397304
+          ]
+        },
+        "Nudix": {
+          "groups": 44,
+          "mean": -0.06363675642383174,
+          "ci95": [
+            -0.10641323607578689,
+            -0.023957097173945577
+          ],
+          "method_mean": 1.3160462424522974,
+          "reference_mean": 1.3796829988761292,
+          "per_seed": [
+            -0.04611398924477093,
+            -0.07643315095264075,
+            -0.06836312907408354
+          ]
+        },
+        "global": {
+          "groups": 44,
+          "mean": -0.09292213109300085,
+          "ci95": [
+            -0.1259261518659863,
+            -0.06278959198273394
+          ],
+          "method_mean": 1.475589227025235,
+          "reference_mean": 1.5685113581182357,
+          "per_seed": [
+            -0.07941864776836487,
+            -0.10526362248584,
+            -0.09408412302479761
+          ]
+        },
+        "linker": {
+          "groups": 44,
+          "mean": -0.015641013762227398,
+          "ci95": [
+            -0.06728880708627867,
+            0.03315453173094524
+          ],
+          "method_mean": 1.599012162523046,
+          "reference_mean": 1.6146531762852736,
+          "per_seed": [
+            -0.011913143318403764,
+            -0.012339850798084834,
+            -0.022670047170193587
+          ]
+        },
+        "random": {
+          "groups": 44,
+          "mean": -0.08919221640549878,
+          "ci95": [
+            -0.11578521526630363,
+            -0.0639809310505863
+          ],
+          "method_mean": 1.5556146571234115,
+          "reference_mean": 1.6448068735289105,
+          "per_seed": [
+            -0.08394002782748827,
+            -0.09411710612154495,
+            -0.0895195152674631
+          ]
+        },
+        "all_panels": {
+          "groups": 44,
+          "mean": -0.0778714311040472,
+          "ci95": [
+            -0.10608587271053901,
+            -0.05113792086178425
+          ],
+          "method_mean": 1.5227099735433276,
+          "reference_mean": 1.6005814046473748,
+          "per_seed": [
+            -0.06845816623139188,
+            -0.08328090687393762,
+            -0.08187522020681215
+          ]
+        }
+      },
+      "region_mixture_minus_esm": {
+        "NMNAT": {
+          "groups": 44,
+          "mean": -0.050516038703280336,
+          "ci95": [
+            -0.06483496383884488,
+            -0.036992793759589436
+          ],
+          "method_mean": 1.6556871221316944,
+          "reference_mean": 1.706203160834975,
+          "per_seed": [
+            -0.05080877305247453,
+            -0.05523611910678376,
+            -0.045503223950582705
+          ]
+        },
+        "Nudix": {
+          "groups": 44,
+          "mean": -0.21339835747087746,
+          "ci95": [
+            -0.2534017427347307,
+            -0.17412074334508174
+          ],
+          "method_mean": 1.3072256743076942,
+          "reference_mean": 1.5206240317785713,
+          "per_seed": [
+            -0.20129505947395743,
+            -0.2149234986232347,
+            -0.22397651431544024
+          ]
+        },
+        "global": {
+          "groups": 44,
+          "mean": -0.11220763133688641,
+          "ci95": [
+            -0.1342011658532677,
+            -0.0903445998554693
+          ],
+          "method_mean": 1.481553556447465,
+          "reference_mean": 1.593761187784351,
+          "per_seed": [
+            -0.10756877336048998,
+            -0.11189629225619573,
+            -0.11715782839397355
+          ]
+        },
+        "linker": {
+          "groups": 44,
+          "mean": -0.21836756675826594,
+          "ci95": [
+            -0.27081276956674355,
+            -0.16588885520570942
+          ],
+          "method_mean": 1.5847947158189615,
+          "reference_mean": 1.8031622825772275,
+          "per_seed": [
+            -0.21563454276301783,
+            -0.23799448868178566,
+            -0.2014736688299944
+          ]
+        },
+        "random": {
+          "groups": 44,
+          "mean": -0.12015268819233536,
+          "ci95": [
+            -0.14210072852694441,
+            -0.09794385275418274
+          ],
+          "method_mean": 1.558106493803408,
+          "reference_mean": 1.6782591819957433,
+          "per_seed": [
+            -0.11272376770487061,
+            -0.12730378218391789,
+            -0.12043051468821754
+          ]
+        },
+        "all_panels": {
+          "groups": 44,
+          "mean": -0.14150497097357959,
+          "ci95": [
+            -0.16516914300847238,
+            -0.11748100779493266
+          ],
+          "method_mean": 1.520013073833192,
+          "reference_mean": 1.6615180448067717,
+          "per_seed": [
+            -0.13605103229808144,
+            -0.1480853952962295,
+            -0.14037848532642783
+          ]
+        }
+      },
+      "region_mixture_minus_task_marginal": {
+        "NMNAT": {
+          "groups": 44,
+          "mean": -0.12482367133612002,
+          "ci95": [
+            -0.15436700490149238,
+            -0.0948040534910428
+          ],
+          "method_mean": 1.6556871221316944,
+          "reference_mean": 1.7805107934678146,
+          "per_seed": [
+            -0.11583158497640905,
+            -0.12319250195525512,
+            -0.1354469270766959
+          ]
+        },
+        "Nudix": {
+          "groups": 44,
+          "mean": -0.072457324568435,
+          "ci95": [
+            -0.11065710334770083,
+            -0.03734028161133815
+          ],
+          "method_mean": 1.3072256743076942,
+          "reference_mean": 1.3796829988761292,
+          "per_seed": [
+            -0.055670726832155897,
+            -0.08419195021297718,
+            -0.07750929666017191
+          ]
+        },
+        "global": {
+          "groups": 44,
+          "mean": -0.08695780167077126,
+          "ci95": [
+            -0.12346236525095007,
+            -0.05303189043485342
+          ],
+          "method_mean": 1.481553556447465,
+          "reference_mean": 1.5685113581182357,
+          "per_seed": [
+            -0.07324953185954747,
+            -0.09994612441447324,
+            -0.0876777487382931
+          ]
+        },
+        "linker": {
+          "groups": 44,
+          "mean": -0.029858460466312173,
+          "ci95": [
+            -0.07413532941925424,
+            0.012263419895931852
+          ],
+          "method_mean": 1.5847947158189615,
+          "reference_mean": 1.6146531762852736,
+          "per_seed": [
+            -0.026170028580574912,
+            -0.028221054658132353,
+            -0.03518429816022925
+          ]
+        },
+        "random": {
+          "groups": 44,
+          "mean": -0.0867003797255025,
+          "ci95": [
+            -0.11507966285692717,
+            -0.05970920661716528
+          ],
+          "method_mean": 1.558106493803408,
+          "reference_mean": 1.6448068735289105,
+          "per_seed": [
+            -0.08162425263264424,
+            -0.09141119712524004,
+            -0.08706568941862321
+          ]
+        },
+        "all_panels": {
+          "groups": 44,
+          "mean": -0.08056833081418291,
+          "ci95": [
+            -0.10893574346669833,
+            -0.053481566195672646
+          ],
+          "method_mean": 1.520013073833192,
+          "reference_mean": 1.6005814046473748,
+          "per_seed": [
+            -0.07120391420478994,
+            -0.08576873013896726,
+            -0.08473234809879152
+          ]
+        }
+      },
+      "region_mixture_minus_global_mixture": {
+        "NMNAT": {
+          "groups": 44,
+          "mean": -0.0006322286009265433,
+          "ci95": [
+            -0.007502180235837495,
+            0.006445155730701237
+          ],
+          "method_mean": 1.6556871221316944,
+          "reference_mean": 1.6563193507326213,
+          "per_seed": [
+            -8.718251051007744e-05,
+            0.0014462356404533144,
+            -0.0032557389327228666
+          ]
+        },
+        "Nudix": {
+          "groups": 44,
+          "mean": -0.008820568144603254,
+          "ci95": [
+            -0.01392531755795362,
+            -0.0035866805142895325
+          ],
+          "method_mean": 1.3072256743076942,
+          "reference_mean": 1.3160462424522974,
+          "per_seed": [
+            -0.009556737587384968,
+            -0.007758799260336417,
+            -0.009146167586088372
+          ]
+        },
+        "global": {
+          "groups": 44,
+          "mean": 0.005964329422229562,
+          "ci95": [
+            0.0017676298514150298,
+            0.009871100910504117
+          ],
+          "method_mean": 1.481553556447465,
+          "reference_mean": 1.475589227025235,
+          "per_seed": [
+            0.006169115908817408,
+            0.0053174980713667575,
+            0.006406374286504524
+          ]
+        },
+        "linker": {
+          "groups": 44,
+          "mean": -0.014217446704084778,
+          "ci95": [
+            -0.021606036316700498,
+            -0.006766063476925913
+          ],
+          "method_mean": 1.5847947158189615,
+          "reference_mean": 1.599012162523046,
+          "per_seed": [
+            -0.014256885262171145,
+            -0.01588120386004752,
+            -0.012514250990035664
+          ]
+        },
+        "random": {
+          "groups": 44,
+          "mean": 0.0024918366799962714,
+          "ci95": [
+            0.0006070721992618669,
+            0.0043574054212826355
+          ],
+          "method_mean": 1.558106493803408,
+          "reference_mean": 1.5556146571234115,
+          "per_seed": [
+            0.0023157751948440293,
+            0.0027059089963049014,
+            0.0024538258488398827
+          ]
+        },
+        "all_panels": {
+          "groups": 44,
+          "mean": -0.0026968997101356907,
+          "ci95": [
+            -0.004413880468569052,
+            -0.0009985354621526849
+          ],
+          "method_mean": 1.520013073833192,
+          "reference_mean": 1.5227099735433276,
+          "per_seed": [
+            -0.00274574797339808,
+            -0.00248782326502963,
+            -0.0028571278919793637
+          ]
+        }
+      }
+    }
+  },
+  "probability_definition": "(1-alpha)*p_ESM(site) + alpha*p_task_marginal(site); product across sites",
+  "mc_definition": "Compute mixture NLL in each stored repeat then average NLL; no new samples",
+  "aggregation": "Equal components; equal queries within component/region; panel-weighted queries for all_panels. Single global alpha optimizes all_panels, not equal regions.",
+  "normalization_check": "Stored target-label probabilities alone cannot verify full 20AA normalization; new complete-distribution export checks it at every site.",
+  "interpretation": "Exploratory complementarity diagnostic, not an architecture-causal or independent-generalization test",
+  "calibration": "Validation leave-one-component-out weights only; original checkpoints were selected using validation",
+  "uncertainty": "Equal component bootstrap conditional on fitted heads, weights and stored MC draws",
+  "identity_use": "Descriptive strata only; full-query nearest identity is never a mixture predictor"
+}

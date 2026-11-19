@@ -1,0 +1,427 @@
+{
+  "status": "COMPLETED",
+  "purpose": "exploratory_head_mixture_generation",
+  "alpha": 0.5,
+  "seeds": [
+    9201,
+    9202,
+    9203
+  ],
+  "backgrounds": 45,
+  "held_out_components": 44,
+  "draws_per_mask": 64,
+  "attempts": 155520,
+  "parity": {
+    "reference": "data/results/generation/natv_six_cell",
+    "checked": 51840,
+    "mismatches": 0,
+    "definition": "task arm sequence SHA256 equals six-cell deterministic factorized candidates per draw"
+  },
+  "generation_batch_sha256": "3bbaebf3aae0e2b323f11be1a1bdcd2407b2bec54eada0c9adf8a1e1abfe0de3",
+  "probabilities_identity_sha256": "ccd53e5853b3847ea8edece51432b05092a9c5189525a029cc05df819e6eb6fd",
+  "backgrounds_manifest_sha256": "b0465fda59133cae80505841746bb2635b8c0db3909d003ae5ec0590a2fd34ba",
+  "input_sha256": {
+    "config/natv_head_generation.yaml": "5bdf957460bee46712752b4ff471dfb18ea67648f4ebd566c0a8fe33292f7453",
+    "config/fragment_generation.yaml": "051ed232b4bbb131cfef58c34486a2f5e76ecfb85d2cb1ad332cd59cdbd68ce7",
+    "config/sources.yaml": "ffb78879a371eeec2c14c47ad090e976d1573b6ddfc75dc2adbdfcf26c6433f9",
+    "config/target.yaml": "97cce8e36ffb435107ce21d5ebcb77fee67bb5cd90cb96b9f95dde84cbc91553",
+    "data/results/preprocessing/natv_generation_backgrounds/backgrounds.json": "b0465fda59133cae80505841746bb2635b8c0db3909d003ae5ec0590a2fd34ba",
+    "data/results/generation/natv_head_generation/runs/batch_generation.json": "3bbaebf3aae0e2b323f11be1a1bdcd2407b2bec54eada0c9adf8a1e1abfe0de3"
+  },
+  "code_sha256": {
+    "head_generation.py": "0339c640b564efd602ac082839d0399adefdd97fbe6067fa9551dd7cbcbf7ff5",
+    "generation_comparison.py": "29ae159b593d855e3796e1a9f9a7bd9241e51b2675f18e3af4db65a567667333",
+    "evaluate.py": "39eff7fab9cc4197af2b68aa5ab6041127e482ec13a4d08640980343f145ca71",
+    "data.py": "4cb18f0b9d1cc0f45c695fa5e972ccb0743c36f4d168043fb4174f00541c68ee"
+  },
+  "git_revision": "d6fe043594f44b284a55e6ee665864eaee42069d",
+  "bootstrap": {
+    "repeats": 2000,
+    "seed": 8803,
+    "unit": "held-out component, seed-averaged"
+  },
+  "definitions": {
+    "mean_Hamming": "mean edits per draw relative to the background sequence",
+    "unique_sequences": "distinct full-sequence SHA256 among 384 draws per background and seed",
+    "mean_site_edit_rate": "mean over masked sites of the fraction of draws editing that site",
+    "mean_site_entropy": "mean over masked sites of the entropy of sampled residues across draws",
+    "mean_pair_edit_covariance": "mean covariance of site-edit indicators across draws within masks",
+    "sample_identity_fraction": "fraction of paired draws (same background, mask, seed, uniform) with identical sequences",
+    "composition_tv": "total variation distance between sampled masked-residue compositions of the two arms",
+    "probability_diagnostics": "site-level mixture vs head total variation and top-1 agreement from exported probabilities"
+  },
+  "arm_levels_held_out": {
+    "esm": {
+      "mean_Hamming": 11.971275252525254,
+      "unique_sequences": 383.1666666666667,
+      "mean_site_edit_rate": 0.641318317099567,
+      "mean_site_entropy": 1.5435951824962495
+    },
+    "task": {
+      "mean_Hamming": 11.575935132575758,
+      "unique_sequences": 382.7348484848485,
+      "mean_site_edit_rate": 0.6201393821022727,
+      "mean_site_entropy": 1.3790607152961984
+    },
+    "mixture": {
+      "mean_Hamming": 11.773516414141413,
+      "unique_sequences": 383.4621212121212,
+      "mean_site_edit_rate": 0.6307240936147186,
+      "mean_site_entropy": 1.5302478142136096
+    }
+  },
+  "effects": {
+    "mixture_minus_task": {
+      "mean_Hamming": {
+        "groups": 44,
+        "mean": 0.19758128156565655,
+        "ci95": [
+          0.126568418560606,
+          0.2653177280618686
+        ],
+        "per_seed_mean": [
+          0.12784090909090898,
+          0.229107481060606,
+          0.23579545454545467
+        ],
+        "left_mean": 11.773516414141413,
+        "right_mean": 11.575935132575758
+      },
+      "unique_sequences": {
+        "groups": 44,
+        "mean": 0.7272727272727273,
+        "ci95": [
+          0.46212121212121215,
+          1.0151515151515151
+        ],
+        "per_seed_mean": [
+          0.06818181818181818,
+          1.3863636363636365,
+          0.7272727272727273
+        ],
+        "left_mean": 383.4621212121212,
+        "right_mean": 382.7348484848485
+      },
+      "mean_site_edit_rate": {
+        "groups": 44,
+        "mean": 0.010584711512445891,
+        "ci95": [
+          0.006780450994318182,
+          0.014213449717600113
+        ],
+        "per_seed_mean": [
+          0.0068486201298701335,
+          0.012273615056818184,
+          0.012631899350649355
+        ],
+        "left_mean": 0.6307240936147186,
+        "right_mean": 0.6201393821022727
+      },
+      "mean_site_entropy": {
+        "groups": 44,
+        "mean": 0.15118709891741108,
+        "ci95": [
+          0.14282996321144073,
+          0.15919512261173668
+        ],
+        "per_seed_mean": [
+          0.12385470272049139,
+          0.16504220713509213,
+          0.16466438689664975
+        ],
+        "left_mean": 1.5302478142136096,
+        "right_mean": 1.3790607152961984
+      },
+      "mean_pair_edit_covariance": {
+        "groups": 44,
+        "mean": -3.276633247017928e-05,
+        "ci95": [
+          -0.00010862244559887012,
+          4.465773395959791e-05
+        ],
+        "per_seed_mean": [
+          -4.0839446728543216e-05,
+          -3.558804529794253e-05,
+          -2.187150538405208e-05
+        ],
+        "left_mean": -5.6254758283779165e-05,
+        "right_mean": -2.34884258135999e-05
+      },
+      "sample_identity_fraction": {
+        "groups": 44,
+        "mean": 0.022628630050505052,
+        "ci95": [
+          0.019511521464646464,
+          0.02604166666666666
+        ],
+        "per_seed_mean": [
+          0.022549715909090915,
+          0.02225378787878788,
+          0.023082386363636364
+        ]
+      },
+      "composition_tv": {
+        "groups": 44,
+        "mean": 0.05800717836850649,
+        "ci95": [
+          0.05594403155438313,
+          0.06040427468039772
+        ],
+        "per_seed_mean": [
+          0.06422483766233765,
+          0.055144074675324666,
+          0.05465262276785714
+        ]
+      }
+    },
+    "mixture_minus_esm": {
+      "mean_Hamming": {
+        "groups": 44,
+        "mean": -0.19775883838383848,
+        "ci95": [
+          -0.26749970407196993,
+          -0.12771316682449493
+        ],
+        "per_seed_mean": [
+          -0.12612452651515163,
+          -0.22679924242424257,
+          -0.24035274621212113
+        ],
+        "left_mean": 11.773516414141413,
+        "right_mean": 11.971275252525254
+      },
+      "unique_sequences": {
+        "groups": 44,
+        "mean": 0.29545454545454547,
+        "ci95": [
+          -0.007575757575757559,
+          0.6818181818181818
+        ],
+        "per_seed_mean": [
+          0.3409090909090909,
+          0.2727272727272727,
+          0.2727272727272727
+        ],
+        "left_mean": 383.4621212121212,
+        "right_mean": 383.1666666666667
+      },
+      "mean_site_edit_rate": {
+        "groups": 44,
+        "mean": -0.010594223484848482,
+        "ci95": [
+          -0.014330341289569797,
+          -0.0068417767941693726
+        ],
+        "per_seed_mean": [
+          -0.006756671063311689,
+          -0.01214995941558441,
+          -0.012876039975649343
+        ],
+        "left_mean": 0.6307240936147186,
+        "right_mean": 0.641318317099567
+      },
+      "mean_site_entropy": {
+        "groups": 44,
+        "mean": -0.0133473682826398,
+        "ci95": [
+          -0.020722118808536798,
+          -0.005479588367246007
+        ],
+        "per_seed_mean": [
+          0.008862024495666436,
+          -0.023841175799787985,
+          -0.025062953543797853
+        ],
+        "left_mean": 1.5302478142136096,
+        "right_mean": 1.5435951824962495
+      },
+      "mean_pair_edit_covariance": {
+        "groups": 44,
+        "mean": 7.561903181171174e-06,
+        "ci95": [
+          -6.901683408886885e-05,
+          9.047452415783647e-05
+        ],
+        "per_seed_mean": [
+          1.546557107125203e-06,
+          3.1521332459150906e-05,
+          -1.0382180022762573e-05
+        ],
+        "left_mean": -5.6254758283779165e-05,
+        "right_mean": -6.381666146495035e-05
+      },
+      "sample_identity_fraction": {
+        "groups": 44,
+        "mean": 0.021109532828282828,
+        "ci95": [
+          0.018090573705808077,
+          0.024345012626262628
+        ],
+        "per_seed_mean": [
+          0.023851799242424244,
+          0.019708806818181823,
+          0.019767992424242428
+        ]
+      },
+      "composition_tv": {
+        "groups": 44,
+        "mean": 0.058292537540584416,
+        "ci95": [
+          0.05622418556378518,
+          0.06073293974905303
+        ],
+        "per_seed_mean": [
+          0.06419313108766232,
+          0.0555277242288961,
+          0.05515675730519481
+        ]
+      }
+    },
+    "task_minus_esm": {
+      "mean_Hamming": {
+        "groups": 44,
+        "mean": -0.395340119949495,
+        "ci95": [
+          -0.5323755129419192,
+          -0.2554218947285355
+        ],
+        "per_seed_mean": [
+          -0.2539654356060606,
+          -0.4559067234848487,
+          -0.47614820075757563
+        ],
+        "left_mean": 11.575935132575758,
+        "right_mean": 11.971275252525254
+      },
+      "unique_sequences": {
+        "groups": 44,
+        "mean": -0.4318181818181818,
+        "ci95": [
+          -0.856060606060606,
+          0.030492424242423266
+        ],
+        "per_seed_mean": [
+          0.2727272727272727,
+          -1.1136363636363635,
+          -0.45454545454545453
+        ],
+        "left_mean": 382.7348484848485,
+        "right_mean": 383.1666666666667
+      },
+      "mean_site_edit_rate": {
+        "groups": 44,
+        "mean": -0.021178934997294372,
+        "ci95": [
+          -0.028520116764745675,
+          -0.013683315789028679
+        ],
+        "per_seed_mean": [
+          -0.013605291193181821,
+          -0.02442357447240259,
+          -0.0255079393262987
+        ],
+        "left_mean": 0.6201393821022727,
+        "right_mean": 0.641318317099567
+      },
+      "mean_site_entropy": {
+        "groups": 44,
+        "mean": -0.16453446720005088,
+        "ci95": [
+          -0.17985982390671562,
+          -0.14883761142803167
+        ],
+        "per_seed_mean": [
+          -0.11499267822482495,
+          -0.1888833829348802,
+          -0.18972734044044762
+        ],
+        "left_mean": 1.3790607152961984,
+        "right_mean": 1.5435951824962495
+      },
+      "mean_pair_edit_covariance": {
+        "groups": 44,
+        "mean": 4.032823565135047e-05,
+        "ci95": [
+          -5.329537028178597e-05,
+          0.00014171715220690607
+        ],
+        "per_seed_mean": [
+          4.2386003835668406e-05,
+          6.710937775709348e-05,
+          1.1489325361289558e-05
+        ],
+        "left_mean": -2.34884258135999e-05,
+        "right_mean": -6.381666146495035e-05
+      },
+      "sample_identity_fraction": {
+        "groups": 44,
+        "mean": 0.002525252525252525,
+        "ci95": [
+          0.0017755681818181818,
+          0.0033735795454545455
+        ],
+        "per_seed_mean": [
+          0.0023674242424242425,
+          0.002544981060606061,
+          0.002663352272727273
+        ]
+      },
+      "composition_tv": {
+        "groups": 44,
+        "mean": 0.11351693553841992,
+        "ci95": [
+          0.10966849719291126,
+          0.11815891018161528
+        ],
+        "per_seed_mean": [
+          0.1265948407061688,
+          0.10763113839285715,
+          0.10632482751623379
+        ]
+      }
+    }
+  },
+  "kvp40": {
+    "mixture_minus_task": {
+      "mean_Hamming": 0.01475694444444405,
+      "unique_sequences": 0.3333333333333333,
+      "mean_site_edit_rate": 0.0007905505952381006,
+      "mean_site_entropy": 0.1743763126882545,
+      "mean_pair_edit_covariance": 0.0003450445013263458,
+      "sample_identity_fraction": 0.009548611111111112,
+      "composition_tv": 0.07900855654761903
+    },
+    "mixture_minus_esm": {
+      "mean_Hamming": 0.09027777777777739,
+      "unique_sequences": 0.3333333333333333,
+      "mean_site_edit_rate": 0.004836309523809534,
+      "mean_site_entropy": -0.014589805915442122,
+      "mean_pair_edit_covariance": 0.00013717114308359215,
+      "sample_identity_fraction": 0.008680555555555554,
+      "composition_tv": 0.07859002976190475
+    },
+    "task_minus_esm": {
+      "mean_Hamming": 0.07552083333333333,
+      "unique_sequences": 0.0,
+      "mean_site_edit_rate": 0.004045758928571434,
+      "mean_site_entropy": -0.1889661186036966,
+      "mean_pair_edit_covariance": -0.00020787335824275362,
+      "sample_identity_fraction": 0.0,
+      "composition_tv": 0.15708705357142852
+    }
+  },
+  "probability_diagnostics_mean": {
+    "tv_mixture_task": 0.13763623069699746,
+    "tv_mixture_esm": 0.13763623069699746,
+    "top1_agreement_mixture_task": 0.8160849567099567,
+    "top1_agreement_mixture_esm": 0.7406655844155844
+  },
+  "limits": [
+    "Exploratory comparison designed after the six-cell and prediction-head results; not a pre-registered primary endpoint.",
+    "Held-out backgrounds have prior evaluation history; one representative per component does not describe within-component variation.",
+    "The fixed alpha was fitted on validation for prediction, not for generation; no generation-level fitting was performed.",
+    "KVP40 is a single application background and is reported separately, not pooled into component intervals.",
+    "Same-uniform pairing reduces sampling variance but does not create independent biological replicates.",
+    "Sequence proxies do not establish enzyme activity, net accumulation, or design advantage."
+  ]
+}

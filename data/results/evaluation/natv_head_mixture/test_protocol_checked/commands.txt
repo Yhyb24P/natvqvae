@@ -1,0 +1,9 @@
+# From repository root; CPU only, saved per-query scores and frozen validation fit.
+/home/yhshy/miniconda3/envs/nad_data/bin/python -m natvqvae.cli head-mixture-evaluate \
+  --config config/natv_head_mixture.yaml \
+  --fit data/results/evaluation/natv_head_mixture/validation_protocol_checked/fitted_weights.json \
+  --output data/results/evaluation/natv_head_mixture/test_protocol_checked
+# Executed 2026-11-12; status COMPLETED. stratified_group_scores.csv is a local intermediate
+# (not committed); regenerate with the same command into a new empty directory.
+# Stratified display estimates and denominators: manuscript-figures CLI, figure_identity.json
+# "mixture_identity" block; cross-check vs natv_head_calibration/test single_mixture max |diff| 2.7e-8.

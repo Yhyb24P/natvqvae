@@ -21,7 +21,9 @@ latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build manuscript.te
 - 清洗后三条件 QVAE 的验证分数、实际训练量和分层分数：[分层比较](../../data/results/evaluation/natv_fragment_transfer/validation_stratified_comparison/REPORT.md)；MC 标准误及64/128/256样本敏感性：[分析报告](../../data/results/evaluation/natv_fragment_transfer/validation_latent_sample_sensitivity/REPORT.md)。
 - 六格完整预测：[保留集报告](../../data/results/evaluation/natv_six_cell/test/REPORT.md)、[验证报告](../../data/results/evaluation/natv_six_cell/validation/REPORT.md)与[保留集MC分析](../../data/results/evaluation/natv_six_cell/test_latent_precision/REPORT.md)；完整旧预测对比数据仍保存在该目录；本轮主图由下述正式绘图入口读取冻结结果重组。
 - 六格固定背景生成：[生成报告](../../data/results/evaluation/natv_six_cell_generation/REPORT.md)、`component_effects.csv`、`hamming_paired.csv`、`candidate_distances.csv`；完整比较保留，现已改为补充图，并增加每384次尝试的绝对替换数/唯一序列数图。
+- 50:50 混合头的固定背景抽样附录使用[本地生成报告](../../data/results/evaluation/natv_head_generation/REPORT.md)及同目录的 `summary.json`、`group_scores.csv`。后两者分别记录输入身份、条件区间和逐组分数，可用存档逐组分数复算区间。
 - 预测头互补与温度对照：[验证报告](../../data/results/evaluation/natv_head_calibration/validation_protocol_checked/REPORT.md)、[冻结参数保留集报告](../../data/results/evaluation/natv_head_calibration/test/REPORT.md)；对应summary与group_scores记录全部对比、逐seed和逐组结果。初始QVAE/确定性目标概率混合见 `natv_head_mixture/validation_protocol_checked/`，没有追加QVAE温度导出或训练。
+- 混合头的同源距离分层：[保留集报告](../../data/results/evaluation/natv_head_mixture/test_protocol_checked/REPORT.md)与同目录 summary/group_scores；分层效应与分母见 `natv_prediction_figures/figure_identity.json` 的 `mixture_identity` 块及 RESULTS.md 2026-11-12 节。
 - 预测头互补的位点分解：[保留集报告](../../data/results/evaluation/natv_head_complementarity/test/REPORT.md)、[验证报告](../../data/results/evaluation/natv_head_complementarity/validation/REPORT.md)，同目录CSV和summary记录可加贡献、Jensen项、top-1/真实残基排序、逐组稳健性及输入/源码哈希；命令见 `data/results/evaluation/natv_head_complementarity/commands.txt`。分解复用现有完整概率，没有新增训练、前向或生成。
 - 历史分组重建：[图重建记录](../../data/results/preprocessing/natv_split_relations/historical_components.json)；全长与域最近邻：[搜索汇总](../../data/results/preprocessing/natv_sequence_neighbors/summary.json)。
 - test 序列的历史用途：[逐项核查记录](../../data/results/preprocessing/natv_test_recovered/historical_use.json)。记录包含原始逐序列表、模型种子与执行时间；本轮未重新计算或汇总旧模型分数。
@@ -76,6 +78,6 @@ python -m natvqvae.cli manuscript-figures --config config/manuscript_figures.yam
 
 复算使用新的空输出目录。输入是六格汇总、最近训练近邻表、两种划分的冻结预测头逐组评分和贡献分解，以及原六格生成汇总；不需要完整概率导出、训练或ESM前向。`figure_identity.json` 记录所有输入及实现/输出校验值、四象限计数、同源距离分布和本轮总体accuracy条件区间。配置中的2,000次bootstrap以seed平均后的component为单位，概率层accuracy仅作描述，不套用NLL区间。
 
-`study_design`、`pretraining_and_identity`、`head_mixture_test`、`head_decomposition_test` 是正文四图。QVAE路径、完整六格各类对比、原生成差值与绝对量级、验证集两张对应图进入补充材料。图件均提供PDF、SVG和PNG，按170 mm实际宽度绘制，统计图最小字号8.5 pt；架构图和PDF采用同一语义几何，SVG经过fireworks-tech-graph检查，并借鉴diagram-design的减少冗余节点与限制视觉焦点原则。稿件版心为170 mm，保留双倍行距、页码及行号，不改动原模板类文件。旧完整矩阵及数据包保持原记录。
+`study_design`、`pretraining_and_identity`、`head_mixture_test`、`head_decomposition_test` 是正文四图。QVAE路径、完整六格各类对比、原生成差值与绝对量级、验证集两张对应图、混合头按域身份分层的保留集/验证两张图进入补充材料。图件均提供PDF、SVG和PNG，按170 mm实际宽度绘制，统计图最小字号8.5 pt；架构图和PDF采用同一语义几何，SVG经过fireworks-tech-graph检查，并借鉴diagram-design的减少冗余节点与限制视觉焦点原则。稿件版心为170 mm，保留双倍行距、页码及行号，不改动原模板类文件。旧完整矩阵及数据包保持原记录。
 
-本次图件/稿件快照使用 `natv-prediction-figures-2026-11-10`；数据发布时的原始源码与文稿tag继续保留。后续查看当前论文使用这一图件修订快照，不把原数据发布tag中的旧图件当成这次版本。图件重排没有新增混合头在同源距离上的分层结论，也没有新增混合生成或候选功能证据。
+本次图件/稿件快照使用 `natv-prediction-figures-2026-11-10`；数据发布时的原始源码与文稿tag继续保留。后续查看当前论文使用这一图件修订快照，不把原数据发布tag中的旧图件当成这次版本。2026-11-12 增补混合头按最近训练域身份分层的保留集与验证补充图及正文小节：冻结验证拟合权重在保留集评分后分层，属后设描述分析，分母与六格 task−ESM 分层一致，稀疏层与空层在图和正文中注明；没有新增混合生成或候选功能证据。分层逐组CSV为本地中间产物，复算命令见 `data/results/evaluation/natv_head_mixture/test_protocol_checked/` 的运行记录与 RESULTS.md 对应节。
