@@ -1,0 +1,45 @@
+raw_root: data/raw/external_families
+natv:
+  sources: config/sources.yaml
+  study: config/transfer.yaml
+  target: config/target.yaml
+  test_data: data/results/preprocessing/natv_test_recovered
+  neighbors_dir: data/results/preprocessing/natv_sequence_neighbors
+  intervention_thresholds: [0.75, 0.70, 0.65, 0.60]
+families:
+  RibD:
+    uniprot_query: "xref:pfam-PF00383 AND xref:pfam-PF01872 AND fragment:false"
+    pdb_reference: 2G6V
+    min_length: 250
+    max_length: 500
+    min_hmm_coverage: 0.60
+    min_domain_length: 60
+    max_per_component: 35
+    max_total_sequences: 2200
+    domain_a:
+      name: Deaminase
+      pfam: PF00383
+    domain_b:
+      name: Reductase
+      pfam: PF01872
+    intervention_thresholds: [0.70, 0.65, 0.60, 0.55]
+  TrpCF:
+    uniprot_query: "xref:pfam-PF00218 AND xref:pfam-PF00697 AND fragment:false"
+    pdb_reference: 1PII
+    min_length: 350
+    max_length: 600
+    min_hmm_coverage: 0.60
+    min_domain_length: 80
+    max_per_component: 35
+    max_total_sequences: 2200
+    domain_a:
+      name: IGPS_TrpC
+      pfam: PF00218
+    domain_b:
+      name: PRAI_TrpF
+      pfam: PF00697
+    intervention_thresholds: [0.70, 0.65, 0.60, 0.55]
+tools:
+  mmseqs: /home/yhshy/miniconda3/envs/nad_data/bin/mmseqs
+  hmmsearch: /home/yhshy/miniconda3/envs/alphafold3/bin/hmmsearch
+  threads: 8

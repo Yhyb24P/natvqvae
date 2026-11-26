@@ -1,0 +1,53 @@
+{
+  "status": "COMPLETED",
+  "seconds": 429.5769829279743,
+  "n_folded": 49,
+  "pool_summary": {
+    "WT": {
+      "n": 1,
+      "mean_ptm": 0.5121,
+      "mean_ligand_iptm": 0.7414,
+      "mean_nmnat_plddt": 0.6851,
+      "mean_flank_plddt": 0.6791,
+      "mean_nmnat_rmsd_A": 0.0,
+      "mean_flank_rmsd_A": 0.0
+    },
+    "oneshot_esm": {
+      "n": 12,
+      "mean_ptm": 0.5087416666666666,
+      "mean_ligand_iptm": 0.7271333333333333,
+      "mean_nmnat_plddt": 0.6556083333333333,
+      "mean_flank_plddt": 0.60825,
+      "mean_nmnat_rmsd_A": 10.201916666666667,
+      "mean_flank_rmsd_A": 7.48975
+    },
+    "oneshot_mixture_50_50": {
+      "n": 12,
+      "mean_ptm": 0.5203250000000001,
+      "mean_ligand_iptm": 0.7258416666666667,
+      "mean_nmnat_plddt": 0.6493999999999999,
+      "mean_flank_plddt": 0.5932916666666667,
+      "mean_nmnat_rmsd_A": 9.474083333333331,
+      "mean_flank_rmsd_A": 7.572166666666667
+    },
+    "iterative_residual": {
+      "n": 12,
+      "mean_ptm": 0.50775,
+      "mean_ligand_iptm": 0.7440166666666665,
+      "mean_nmnat_plddt": 0.6354916666666666,
+      "mean_flank_plddt": 0.5745,
+      "mean_nmnat_rmsd_A": 10.273,
+      "mean_flank_rmsd_A": 7.893416666666667
+    },
+    "iterative_gated_esm_profile": {
+      "n": 12,
+      "mean_ptm": 0.497325,
+      "mean_ligand_iptm": 0.7296166666666668,
+      "mean_nmnat_plddt": 0.6449166666666667,
+      "mean_flank_plddt": 0.5914499999999999,
+      "mean_nmnat_rmsd_A": 10.150916666666665,
+      "mean_flank_rmsd_A": 8.028
+    }
+  },
+  "disclaimer": "Controlled zero-MSA (msa: empty) Boltz-2 structural ablation; does not measure enzymatic activity."
+}

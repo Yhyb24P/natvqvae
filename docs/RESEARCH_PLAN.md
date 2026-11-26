@@ -153,3 +153,15 @@ A 类多编辑是有效研究对象，不是设计缺陷；它只限制单点归
 分层之后留下的混合头生成问题已按独立协议执行，不再是开放状态。用户指示继续展开研究后，先通过 AIA 发送设计供复核（gpt 离线，消息持久化），再实现新模块 `head_generation.py` 与 `config/natv_head_generation.yaml`；未改动哈希绑定的冻结实现。三臂（冻结 ESM 头、随机初始化确定性任务头 9201–9203、原始 50:50 混合）在 44 个保留集 component 代表背景 + KVP40 上复用六格固定掩码与残基均匀种子做因子化采样，共 155,520 候选；task 臂与既有六格确定性因子化生成逐序列一致（51,840 检查、0 失配）。终点在查看结果前固定：Hamming、唯一序列、位点编辑率/熵、同样本率、组成 TV 与概率层 top-1 一致率；44 component 等权 bootstrap，KVP40 单列。
 
 现有分析回答了固定背景下替换数和经验位点熵如何变化，作为探索性结果列入稿件附录。域距离是另外一个终点，本轮比较没有测量。结果与证据范围见 [RESULTS.md](RESULTS.md) 对应节与 [生成比较报告](../data/results/evaluation/natv_head_generation/REPORT.md)。
+
+## 跨家族同源因果干预、实测 DMS 与 NatV 设计路线升级（2026-11-26）
+
+针对既有稿件“单家族案例较扎实但机制解释和跨家族泛化证据偏窄”的核心短板，经用户批准将研究主线升级为可独立检验的通用计算问题：**在双结构域酶中，家族适配相对通用蛋白语言模型出现分域优劣反转，是否由该结构域在训练集中的局部近缘同源支持度因果驱动？零训练局部检索谱与先验保留残差头在序列恢复与实测突变效应排序上各自处于什么边界？**
+
+本轮按决策门控依次完成四阶段及高杠杆验证，全部代码统一归口 `src/natvqvae/` 与 `cli.py`（8 个已发布冻结核心模块逐字节不变，由 `tests/test_frozen_integrity.py` 锁定）：
+1. **NatV 零泄漏同源谱与零初始化先验保留残差头**（`family_profile.py`、`residual_adapter.py`）：训练集单独建 MSA/HMM，查询遮蔽位点先置中性 `X` 再比对；比较静态全局谱、局部可见一致率加权谱、2 参数可见一致率门控 $\sigma(5s-3)$、3 种子 `ResidualConditionalModel`（$\ell_{\text{ESM}}+\Delta_\theta$）及既有 `ESM-2` / 从零训练神经头。
+2. **三家族固定测试集同源因果干预**（`multidomain_corpus.py`、`domain_intervention.py`）：新增两个与 NatV 端位不对称互为镜像的细菌双结构域酶家族 **RibD**（Deaminase/Reductase，PDB 2G6V）与 **TrpCF**（IGPS_TrpC/PRAI_TrpF，PDB 1PII），均满足 0 条跨划分 70/80 边；在三家族同一固定测试蛋白上对比 `Full`、`MatchedRandom`（等样本量与多样性匹配）与 `Depleted`（定向剥离目标域近邻 $\ge \tau$），直接识别纯局部同源因果效应 `Depleted − MatchedRandom`。
+3. **主干规模边界与公开实测 DMS 基准**（`backbone_and_structure_checks.py`、`dms_benchmark.py`）：在 NatV 保留集评估 10× 规模冻结主干 `biohub/ESMC-6B`；在公开实测 **MTHFR**（催化域 1–356 / 调控域 357–656，严格限定 `exp.score != NA`、剔除全部插补）与 **NUDT15**（活性与稳定性）上检验自然序列恢复排序能否外推至单点功能效应排序。
+4. **双功能协同特异性、迭代上位解码与 KVP40 活性口袋二层壳层设计**（`iterative_design.py`）：检验真实 vs 跨组置换 Nudix 伙伴域对 NMNAT 预测的耦合效应、44 组代表上精确链式解掩码 vs 一次性解码的上位增益，以及 KVP40 NMNAT 二层壳层 12 位点重设计在 512 行 WT-MSA 与零 MSA（`msa: empty`）两种 Boltz-2 `ATP+NMN+MG` 条件下的结构自洽边界。
+
+具体结论、数值与边界见 [RESULTS.md](RESULTS.md) 首节与修订后的 [manuscript.tex](manuscript/manuscript.tex)。全套纯计算证据已足以支撑向 *PLOS Computational Biology* 或 *Bioinformatics* 投稿（目标定位以实证发现为依据，不以计算指标替代 KVP40 湿实验酶活）。

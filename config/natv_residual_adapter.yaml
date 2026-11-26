@@ -1,0 +1,22 @@
+sources: config/sources.yaml
+study: config/transfer.yaml
+target: config/target.yaml
+test_data: data/results/preprocessing/natv_test_recovered
+weight_root: data/weights/residual
+training_root: data/results/training/natv_residual_adapter
+profile_evaluation_dir: data/results/evaluation/natv_family_profile
+probabilities:
+  validation: data/results/evaluation/natv_head_calibration/validation_probabilities
+  test: data/results/evaluation/natv_head_calibration/test_probabilities
+seeds: [9201, 9202, 9203]
+model:
+  hidden: 256
+  factors: 16
+  states: 8
+  feature_dim: 1280
+  dropout: 0.1
+learning_rate: 0.00015
+weight_decay: 0.01
+delta_l2_weight: 0.001
+bootstrap_repeats: 2000
+bootstrap_seed: 20261126

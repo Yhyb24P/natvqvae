@@ -13,6 +13,10 @@ dist/
 # Wet-lab raw data stays local; force-add selected metadata if needed.
 /data/raw/wetlab/
 
+# Reproducible public UniProt/InterPro/MaveDB downloads specified by config/*.yaml.
+/data/raw/external_families/
+/data/raw/dms_benchmarks/
+
 # Local YI / Ratchet virtual environment
 /.cache/
 

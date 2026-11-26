@@ -1,0 +1,1237 @@
+{
+  "status": "COMPLETED",
+  "targets": {
+    "MTHFR": {
+      "uniprot_accession": "P42898",
+      "wt_length": 656,
+      "wt_sha256": "4a70a57c4d4fc49ae1e808f3102a8ddc9539eb4e0084d2972e02a22aa2fcf85f",
+      "family": {
+        "raw_counts": {
+          "raw_records": 4611,
+          "filtered_length": 0,
+          "filtered_nonstandard_aa": 28,
+          "unique_eligible_length": 4400
+        },
+        "excluded_wt_near": 194,
+        "max_wt_identity": 0.9,
+        "train_sequences": 1218,
+        "train_components": 327,
+        "val_sequences": 182,
+        "val_components": 36,
+        "wt_nearest_training_identity": {
+          "full_length": 0.887,
+          "Catalytic_1_356": 0.89,
+          "Regulatory_357_656": 0.945
+        }
+      },
+      "profile_hyperparams": {
+        "global_lambda": 15.0,
+        "local_tau": 20.0,
+        "local_lambda": 0.5,
+        "wt_mapped_fraction": 0.9192073170731707,
+        "wt_median_max_visible_identity": 0.9121212363243103,
+        "domain_median_max_visible_identity": {
+          "Catalytic_1_356": 0.9090909361839294,
+          "Regulatory_357_656": 0.9550561904907227
+        }
+      },
+      "assays": {
+        "WT_25ug_folate": {
+          "urn": "urn:mavedb:00000049-a-6",
+          "primary": true,
+          "score_column": "exp.score",
+          "csv_sha256": "a035e194177e178b2e919969697ab70aa7fa5ace0197abb1a0745409a75ea153",
+          "load_stats": {
+            "loaded": 11737,
+            "skipped_na_or_imputed": 727,
+            "skipped_non_missense": 1240,
+            "mismatched_wt": 0
+          },
+          "domains": {
+            "Catalytic_1_356": {
+              "methods": {
+                "esm": {
+                  "spearman": 0.4619991551642915,
+                  "ci95": [
+                    0.42046125266761114,
+                    0.5005882967882459
+                  ],
+                  "n_variants": 6360,
+                  "n_positions": 355
+                },
+                "profile_global": {
+                  "spearman": 0.4496600170572854,
+                  "ci95": [
+                    0.4082631840450218,
+                    0.4874727276578511
+                  ],
+                  "n_variants": 6360,
+                  "n_positions": 355
+                },
+                "profile_local": {
+                  "spearman": 0.3298713717303819,
+                  "ci95": [
+                    0.292714427885031,
+                    0.36464127976482197
+                  ],
+                  "n_variants": 6360,
+                  "n_positions": 355
+                },
+                "esm_plus_profile_global": {
+                  "spearman": 0.45165208668391377,
+                  "ci95": [
+                    0.41114396591471175,
+                    0.48843469145060214
+                  ],
+                  "n_variants": 6360,
+                  "n_positions": 355
+                },
+                "esm_plus_profile_local": {
+                  "spearman": 0.4015666203036686,
+                  "ci95": [
+                    0.36243456336357815,
+                    0.4377132816935874
+                  ],
+                  "n_variants": 6360,
+                  "n_positions": 355
+                },
+                "gated_esm_plus_profile_local": {
+                  "spearman": 0.37314597850091474,
+                  "ci95": [
+                    0.33493797727328023,
+                    0.40900726183099095
+                  ],
+                  "n_variants": 6360,
+                  "n_positions": 355
+                },
+                "deterministic": {
+                  "spearman": 0.4296231313833892,
+                  "ci95": [
+                    0.38632933810758796,
+                    0.4678072043366602
+                  ],
+                  "n_variants": 6360,
+                  "n_positions": 355
+                },
+                "esm_plus_deterministic": {
+                  "spearman": 0.437239225172699,
+                  "ci95": [
+                    0.39628762631130626,
+                    0.4750258072819518
+                  ],
+                  "n_variants": 6360,
+                  "n_positions": 355
+                },
+                "residual": {
+                  "spearman": 0.45344246698622476,
+                  "ci95": [
+                    0.41030328815011063,
+                    0.4933276028058263
+                  ],
+                  "n_variants": 6360,
+                  "n_positions": 355
+                }
+              },
+              "contrasts": {
+                "esm_plus_profile_local_minus_esm": {
+                  "diff": -0.060432534860622944,
+                  "ci95": [
+                    -0.08201297260419348,
+                    -0.039389592521061736
+                  ]
+                },
+                "gated_esm_plus_profile_local_minus_esm": {
+                  "diff": -0.08885317666337678,
+                  "ci95": [
+                    -0.1158823712004484,
+                    -0.062747556467428
+                  ]
+                },
+                "esm_plus_deterministic_minus_esm": {
+                  "diff": -0.024759929991592544,
+                  "ci95": [
+                    -0.04179055287944788,
+                    -0.009571389139111867
+                  ]
+                },
+                "residual_minus_esm": {
+                  "diff": -0.008556688178066763,
+                  "ci95": [
+                    -0.01872209673204274,
+                    0.0010152714422102468
+                  ]
+                },
+                "residual_minus_esm_plus_profile_local": {
+                  "diff": 0.05187584668255618,
+                  "ci95": [
+                    0.029966827580826805,
+                    0.07413277412470964
+                  ]
+                },
+                "esm_plus_deterministic_minus_esm_plus_profile_local": {
+                  "diff": 0.0356726048690304,
+                  "ci95": [
+                    0.013243094201546197,
+                    0.05737202168348124
+                  ]
+                },
+                "residual_minus_esm_plus_deterministic": {
+                  "diff": 0.01620324181352578,
+                  "ci95": [
+                    0.0017308910938108686,
+                    0.030909285617336527
+                  ]
+                }
+              }
+            },
+            "Regulatory_357_656": {
+              "methods": {
+                "esm": {
+                  "spearman": 0.14417034868626538,
+                  "ci95": [
+                    0.09730319525638594,
+                    0.18827834993484627
+                  ],
+                  "n_variants": 5377,
+                  "n_positions": 300
+                },
+                "profile_global": {
+                  "spearman": 0.09676832219938836,
+                  "ci95": [
+                    0.05472301009650566,
+                    0.14001232527305146
+                  ],
+                  "n_variants": 5377,
+                  "n_positions": 300
+                },
+                "profile_local": {
+                  "spearman": 0.012660757634622832,
+                  "ci95": [
+                    -0.02375062661374976,
+                    0.04937028957738296
+                  ],
+                  "n_variants": 5377,
+                  "n_positions": 300
+                },
+                "esm_plus_profile_global": {
+                  "spearman": 0.10834929007204566,
+                  "ci95": [
+                    0.06636142898572799,
+                    0.1500548741879781
+                  ],
+                  "n_variants": 5377,
+                  "n_positions": 300
+                },
+                "esm_plus_profile_local": {
+                  "spearman": 0.07097351821914273,
+                  "ci95": [
+                    0.03002581853943827,
+                    0.11130147935654267
+                  ],
+                  "n_variants": 5377,
+                  "n_positions": 300
+                },
+                "gated_esm_plus_profile_local": {
+                  "spearman": 0.03896428331659065,
+                  "ci95": [
+                    0.0013573300798544914,
+                    0.07723186004883119
+                  ],
+                  "n_variants": 5377,
+                  "n_positions": 300
+                },
+                "deterministic": {
+                  "spearman": 0.12608176788029896,
+                  "ci95": [
+                    0.08007955766743427,
+                    0.17307100649886986
+                  ],
+                  "n_variants": 5377,
+                  "n_positions": 300
+                },
+                "esm_plus_deterministic": {
+                  "spearman": 0.1294475311204363,
+                  "ci95": [
+                    0.08331495483865986,
+                    0.17493626450152777
+                  ],
+                  "n_variants": 5377,
+                  "n_positions": 300
+                },
+                "residual": {
+                  "spearman": 0.14139409293022792,
+                  "ci95": [
+                    0.093599775940393,
+                    0.18778439389130985
+                  ],
+                  "n_variants": 5377,
+                  "n_positions": 300
+                }
+              },
+              "contrasts": {
+                "esm_plus_profile_local_minus_esm": {
+                  "diff": -0.07319683046712265,
+                  "ci95": [
+                    -0.09498736312701851,
+                    -0.05181971081683297
+                  ]
+                },
+                "gated_esm_plus_profile_local_minus_esm": {
+                  "diff": -0.10520606536967472,
+                  "ci95": [
+                    -0.13542828490011816,
+                    -0.07392683209054764
+                  ]
+                },
+                "esm_plus_deterministic_minus_esm": {
+                  "diff": -0.014722817565829077,
+                  "ci95": [
+                    -0.02692944963176128,
+                    -0.0034899547430678976
+                  ]
+                },
+                "residual_minus_esm": {
+                  "diff": -0.00277625575603746,
+                  "ci95": [
+                    -0.011292599804470184,
+                    0.0055775202610860745
+                  ]
+                },
+                "residual_minus_esm_plus_profile_local": {
+                  "diff": 0.07042057471108519,
+                  "ci95": [
+                    0.04793321155721612,
+                    0.0936319030428112
+                  ]
+                },
+                "esm_plus_deterministic_minus_esm_plus_profile_local": {
+                  "diff": 0.05847401290129357,
+                  "ci95": [
+                    0.03638049546355269,
+                    0.0817373032268169
+                  ]
+                },
+                "residual_minus_esm_plus_deterministic": {
+                  "diff": 0.011946561809791617,
+                  "ci95": [
+                    0.000862746481789009,
+                    0.023579848767087623
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "WT_100ug_folate": {
+          "urn": "urn:mavedb:00000049-a-1",
+          "primary": false,
+          "score_column": "exp.score",
+          "csv_sha256": "02c3125053e5324ecf4224695c42c36a3e0e5a1c8840e36d7976f667026d3265",
+          "load_stats": {
+            "loaded": 11737,
+            "skipped_na_or_imputed": 727,
+            "skipped_non_missense": 1240,
+            "mismatched_wt": 0
+          },
+          "domains": {
+            "Catalytic_1_356": {
+              "methods": {
+                "esm": {
+                  "spearman": 0.4403664997370456,
+                  "ci95": [
+                    0.3956178307175671,
+                    0.48143119837215953
+                  ],
+                  "n_variants": 6360,
+                  "n_positions": 355
+                },
+                "profile_global": {
+                  "spearman": 0.4237222473051318,
+                  "ci95": [
+                    0.3807817588199324,
+                    0.4635118782885901
+                  ],
+                  "n_variants": 6360,
+                  "n_positions": 355
+                },
+                "profile_local": {
+                  "spearman": 0.3064575356354927,
+                  "ci95": [
+                    0.2691804712184982,
+                    0.34245683787409953
+                  ],
+                  "n_variants": 6360,
+                  "n_positions": 355
+                },
+                "esm_plus_profile_global": {
+                  "spearman": 0.42401244060156984,
+                  "ci95": [
+                    0.38177140708608714,
+                    0.46304913142806164
+                  ],
+                  "n_variants": 6360,
+                  "n_positions": 355
+                },
+                "esm_plus_profile_local": {
+                  "spearman": 0.37299884662781607,
+                  "ci95": [
+                    0.33226881639723543,
+                    0.41124360251546344
+                  ],
+                  "n_variants": 6360,
+                  "n_positions": 355
+                },
+                "gated_esm_plus_profile_local": {
+                  "spearman": 0.34649379794237045,
+                  "ci95": [
+                    0.3082543309772898,
+                    0.38421972524418535
+                  ],
+                  "n_variants": 6360,
+                  "n_positions": 355
+                },
+                "deterministic": {
+                  "spearman": 0.41004245248969384,
+                  "ci95": [
+                    0.36503137712961087,
+                    0.45040487889789177
+                  ],
+                  "n_variants": 6360,
+                  "n_positions": 355
+                },
+                "esm_plus_deterministic": {
+                  "spearman": 0.41726368523664215,
+                  "ci95": [
+                    0.3733644782310771,
+                    0.4576227735014604
+                  ],
+                  "n_variants": 6360,
+                  "n_positions": 355
+                },
+                "residual": {
+                  "spearman": 0.43238663592618093,
+                  "ci95": [
+                    0.3869236475914747,
+                    0.47436608926966334
+                  ],
+                  "n_variants": 6360,
+                  "n_positions": 355
+                }
+              },
+              "contrasts": {
+                "esm_plus_profile_local_minus_esm": {
+                  "diff": -0.06736765310922954,
+                  "ci95": [
+                    -0.08840722267283554,
+                    -0.047063781981024455
+                  ]
+                },
+                "gated_esm_plus_profile_local_minus_esm": {
+                  "diff": -0.09387270179467516,
+                  "ci95": [
+                    -0.12000472927880423,
+                    -0.06877933304448988
+                  ]
+                },
+                "esm_plus_deterministic_minus_esm": {
+                  "diff": -0.023102814500403468,
+                  "ci95": [
+                    -0.040748620884729296,
+                    -0.007475965383488213
+                  ]
+                },
+                "residual_minus_esm": {
+                  "diff": -0.007979863810864685,
+                  "ci95": [
+                    -0.018501061628626324,
+                    0.0015916685872342702
+                  ]
+                },
+                "residual_minus_esm_plus_profile_local": {
+                  "diff": 0.05938778929836486,
+                  "ci95": [
+                    0.03766349692172381,
+                    0.08153324419533084
+                  ]
+                },
+                "esm_plus_deterministic_minus_esm_plus_profile_local": {
+                  "diff": 0.044264838608826074,
+                  "ci95": [
+                    0.022777524973217667,
+                    0.06558485657267947
+                  ]
+                },
+                "residual_minus_esm_plus_deterministic": {
+                  "diff": 0.015122950689538783,
+                  "ci95": [
+                    0.0011704315802930994,
+                    0.02979738092020361
+                  ]
+                }
+              }
+            },
+            "Regulatory_357_656": {
+              "methods": {
+                "esm": {
+                  "spearman": 0.1486582976969425,
+                  "ci95": [
+                    0.10306910794886731,
+                    0.1902692674899768
+                  ],
+                  "n_variants": 5377,
+                  "n_positions": 300
+                },
+                "profile_global": {
+                  "spearman": 0.10943901767060947,
+                  "ci95": [
+                    0.06880762943399764,
+                    0.15122613102525784
+                  ],
+                  "n_variants": 5377,
+                  "n_positions": 300
+                },
+                "profile_local": {
+                  "spearman": 0.027246823259764588,
+                  "ci95": [
+                    -0.00910710780574281,
+                    0.06500606080562184
+                  ],
+                  "n_variants": 5377,
+                  "n_positions": 300
+                },
+                "esm_plus_profile_global": {
+                  "spearman": 0.11797970136868774,
+                  "ci95": [
+                    0.07662617292598124,
+                    0.158479275466158
+                  ],
+                  "n_variants": 5377,
+                  "n_positions": 300
+                },
+                "esm_plus_profile_local": {
+                  "spearman": 0.08157341127917503,
+                  "ci95": [
+                    0.040531824613820884,
+                    0.12212741320384038
+                  ],
+                  "n_variants": 5377,
+                  "n_positions": 300
+                },
+                "gated_esm_plus_profile_local": {
+                  "spearman": 0.051807989220413374,
+                  "ci95": [
+                    0.013866836221887082,
+                    0.08931913480169766
+                  ],
+                  "n_variants": 5377,
+                  "n_positions": 300
+                },
+                "deterministic": {
+                  "spearman": 0.13231807439943558,
+                  "ci95": [
+                    0.08713414577954431,
+                    0.17600130514456722
+                  ],
+                  "n_variants": 5377,
+                  "n_positions": 300
+                },
+                "esm_plus_deterministic": {
+                  "spearman": 0.13574748102301396,
+                  "ci95": [
+                    0.09080949787727124,
+                    0.17864552742598505
+                  ],
+                  "n_variants": 5377,
+                  "n_positions": 300
+                },
+                "residual": {
+                  "spearman": 0.1442629504780273,
+                  "ci95": [
+                    0.09886878876474925,
+                    0.18796550392853822
+                  ],
+                  "n_variants": 5377,
+                  "n_positions": 300
+                }
+              },
+              "contrasts": {
+                "esm_plus_profile_local_minus_esm": {
+                  "diff": -0.06708488641776747,
+                  "ci95": [
+                    -0.08807194903984275,
+                    -0.045795188000150436
+                  ]
+                },
+                "gated_esm_plus_profile_local_minus_esm": {
+                  "diff": -0.09685030847652912,
+                  "ci95": [
+                    -0.12656342018070688,
+                    -0.06532234638581988
+                  ]
+                },
+                "esm_plus_deterministic_minus_esm": {
+                  "diff": -0.012910816673928543,
+                  "ci95": [
+                    -0.02485605602570063,
+                    -0.0020437423177499525
+                  ]
+                },
+                "residual_minus_esm": {
+                  "diff": -0.004395347218915185,
+                  "ci95": [
+                    -0.0127136651431925,
+                    0.003933876717863373
+                  ]
+                },
+                "residual_minus_esm_plus_profile_local": {
+                  "diff": 0.06268953919885228,
+                  "ci95": [
+                    0.04107022079451706,
+                    0.08484938849625538
+                  ]
+                },
+                "esm_plus_deterministic_minus_esm_plus_profile_local": {
+                  "diff": 0.054174069743838926,
+                  "ci95": [
+                    0.0321052572015844,
+                    0.07672678694050147
+                  ]
+                },
+                "residual_minus_esm_plus_deterministic": {
+                  "diff": 0.008515469455013358,
+                  "ci95": [
+                    -0.0028473117501023734,
+                    0.02008562324576319
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "WT_12ug_folate": {
+          "urn": "urn:mavedb:00000049-a-4",
+          "primary": false,
+          "score_column": "exp.score",
+          "csv_sha256": "42885269f1c222a37451bc0880010c33f54f42ce70e731b09cbfdfe557488561",
+          "load_stats": {
+            "loaded": 11737,
+            "skipped_na_or_imputed": 727,
+            "skipped_non_missense": 1240,
+            "mismatched_wt": 0
+          },
+          "domains": {
+            "Catalytic_1_356": {
+              "methods": {
+                "esm": {
+                  "spearman": 0.45688827400314624,
+                  "ci95": [
+                    0.4174502174803133,
+                    0.49541383455263693
+                  ],
+                  "n_variants": 6360,
+                  "n_positions": 355
+                },
+                "profile_global": {
+                  "spearman": 0.4614983398169537,
+                  "ci95": [
+                    0.4196854291973258,
+                    0.4991222826881023
+                  ],
+                  "n_variants": 6360,
+                  "n_positions": 355
+                },
+                "profile_local": {
+                  "spearman": 0.3401690681944115,
+                  "ci95": [
+                    0.30354175888432355,
+                    0.3743580550660306
+                  ],
+                  "n_variants": 6360,
+                  "n_positions": 355
+                },
+                "esm_plus_profile_global": {
+                  "spearman": 0.4576910719396556,
+                  "ci95": [
+                    0.41890841469511664,
+                    0.4933144523664982
+                  ],
+                  "n_variants": 6360,
+                  "n_positions": 355
+                },
+                "esm_plus_profile_local": {
+                  "spearman": 0.40644554643254804,
+                  "ci95": [
+                    0.3679364617635446,
+                    0.4416402677123306
+                  ],
+                  "n_variants": 6360,
+                  "n_positions": 355
+                },
+                "gated_esm_plus_profile_local": {
+                  "spearman": 0.3821031399905685,
+                  "ci95": [
+                    0.34382939252322947,
+                    0.41673296793572223
+                  ],
+                  "n_variants": 6360,
+                  "n_positions": 355
+                },
+                "deterministic": {
+                  "spearman": 0.4250228378439904,
+                  "ci95": [
+                    0.3819495881467261,
+                    0.4632374286844831
+                  ],
+                  "n_variants": 6360,
+                  "n_positions": 355
+                },
+                "esm_plus_deterministic": {
+                  "spearman": 0.43293773213149056,
+                  "ci95": [
+                    0.3919570046219804,
+                    0.47041898886631817
+                  ],
+                  "n_variants": 6360,
+                  "n_positions": 355
+                },
+                "residual": {
+                  "spearman": 0.4505832361783575,
+                  "ci95": [
+                    0.40964711830079553,
+                    0.4909043581160994
+                  ],
+                  "n_variants": 6360,
+                  "n_positions": 355
+                }
+              },
+              "contrasts": {
+                "esm_plus_profile_local_minus_esm": {
+                  "diff": -0.0504427275705982,
+                  "ci95": [
+                    -0.07055865614431898,
+                    -0.030539981173255206
+                  ]
+                },
+                "gated_esm_plus_profile_local_minus_esm": {
+                  "diff": -0.07478513401257775,
+                  "ci95": [
+                    -0.100701854064606,
+                    -0.049773416181926246
+                  ]
+                },
+                "esm_plus_deterministic_minus_esm": {
+                  "diff": -0.023950541871655684,
+                  "ci95": [
+                    -0.041528761098703494,
+                    -0.00841617892465224
+                  ]
+                },
+                "residual_minus_esm": {
+                  "diff": -0.006305037824788751,
+                  "ci95": [
+                    -0.01660292866297136,
+                    0.003322237999623227
+                  ]
+                },
+                "residual_minus_esm_plus_profile_local": {
+                  "diff": 0.04413768974580945,
+                  "ci95": [
+                    0.022376656737427177,
+                    0.06557809077970404
+                  ]
+                },
+                "esm_plus_deterministic_minus_esm_plus_profile_local": {
+                  "diff": 0.026492185698942516,
+                  "ci95": [
+                    0.0044529627753993,
+                    0.04797726916015498
+                  ]
+                },
+                "residual_minus_esm_plus_deterministic": {
+                  "diff": 0.017645504046866933,
+                  "ci95": [
+                    0.0032229083521672142,
+                    0.032750360553131505
+                  ]
+                }
+              }
+            },
+            "Regulatory_357_656": {
+              "methods": {
+                "esm": {
+                  "spearman": 0.13437789213183207,
+                  "ci95": [
+                    0.08623286846294127,
+                    0.17893731273050847
+                  ],
+                  "n_variants": 5377,
+                  "n_positions": 300
+                },
+                "profile_global": {
+                  "spearman": 0.10226637403508115,
+                  "ci95": [
+                    0.060655315831379945,
+                    0.14513377624777787
+                  ],
+                  "n_variants": 5377,
+                  "n_positions": 300
+                },
+                "profile_local": {
+                  "spearman": 0.025511354984990173,
+                  "ci95": [
+                    -0.011055460581411335,
+                    0.06282116189589508
+                  ],
+                  "n_variants": 5377,
+                  "n_positions": 300
+                },
+                "esm_plus_profile_global": {
+                  "spearman": 0.10787507022774331,
+                  "ci95": [
+                    0.06522340506813083,
+                    0.1496452450714034
+                  ],
+                  "n_variants": 5377,
+                  "n_positions": 300
+                },
+                "esm_plus_profile_local": {
+                  "spearman": 0.07457172271214839,
+                  "ci95": [
+                    0.033624013867976296,
+                    0.11576859285115791
+                  ],
+                  "n_variants": 5377,
+                  "n_positions": 300
+                },
+                "gated_esm_plus_profile_local": {
+                  "spearman": 0.04761055219725232,
+                  "ci95": [
+                    0.010500708921958138,
+                    0.08636344500288735
+                  ],
+                  "n_variants": 5377,
+                  "n_positions": 300
+                },
+                "deterministic": {
+                  "spearman": 0.12093402311423675,
+                  "ci95": [
+                    0.0748019112267058,
+                    0.16500878577753644
+                  ],
+                  "n_variants": 5377,
+                  "n_positions": 300
+                },
+                "esm_plus_deterministic": {
+                  "spearman": 0.12364096251925674,
+                  "ci95": [
+                    0.07787388843247418,
+                    0.1673486771641678
+                  ],
+                  "n_variants": 5377,
+                  "n_positions": 300
+                },
+                "residual": {
+                  "spearman": 0.13092369911998583,
+                  "ci95": [
+                    0.08225295932349667,
+                    0.17702980294981427
+                  ],
+                  "n_variants": 5377,
+                  "n_positions": 300
+                }
+              },
+              "contrasts": {
+                "esm_plus_profile_local_minus_esm": {
+                  "diff": -0.05980616941968368,
+                  "ci95": [
+                    -0.082922883156322,
+                    -0.03805448266287294
+                  ]
+                },
+                "gated_esm_plus_profile_local_minus_esm": {
+                  "diff": -0.08676733993457975,
+                  "ci95": [
+                    -0.11848258194092562,
+                    -0.05477126613763261
+                  ]
+                },
+                "esm_plus_deterministic_minus_esm": {
+                  "diff": -0.01073692961257533,
+                  "ci95": [
+                    -0.023416851988889542,
+                    0.0008484313467276661
+                  ]
+                },
+                "residual_minus_esm": {
+                  "diff": -0.0034541930118462405,
+                  "ci95": [
+                    -0.011539175755252115,
+                    0.005274086202718589
+                  ]
+                },
+                "residual_minus_esm_plus_profile_local": {
+                  "diff": 0.05635197640783744,
+                  "ci95": [
+                    0.03372995674155749,
+                    0.08014064785962238
+                  ]
+                },
+                "esm_plus_deterministic_minus_esm_plus_profile_local": {
+                  "diff": 0.04906923980710835,
+                  "ci95": [
+                    0.02651945989999126,
+                    0.07144223518297332
+                  ]
+                },
+                "residual_minus_esm_plus_deterministic": {
+                  "diff": 0.0072827366007290895,
+                  "ci95": [
+                    -0.004486048122140261,
+                    0.019749939305533343
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "NUDT15": {
+      "uniprot_accession": "Q9NV35",
+      "wt_length": 164,
+      "wt_sha256": "267c1c632798986003fc9c48da619e04066eb5c2483bc277efbf906c0c71a4f7",
+      "family": {
+        "raw_counts": {
+          "raw_records": 6550,
+          "filtered_length": 0,
+          "filtered_nonstandard_aa": 56,
+          "unique_eligible_length": 5829
+        },
+        "excluded_wt_near": 82,
+        "max_wt_identity": 0.9,
+        "train_sequences": 277,
+        "train_components": 123,
+        "val_sequences": 19,
+        "val_components": 14,
+        "wt_nearest_training_identity": {
+          "full_length": 0.89,
+          "Full_Nudix_1_164": 0.89
+        }
+      },
+      "profile_hyperparams": {
+        "global_lambda": 50.0,
+        "local_tau": 20.0,
+        "local_lambda": 0.5,
+        "wt_mapped_fraction": 0.9390243902439024,
+        "wt_median_max_visible_identity": 0.9428571462631226,
+        "domain_median_max_visible_identity": {
+          "Full_Nudix_1_164": 0.9428571462631226
+        }
+      },
+      "assays": {
+        "NUDT15_activity": {
+          "urn": "urn:mavedb:00000055-b-1",
+          "primary": true,
+          "score_column": "score",
+          "csv_sha256": "5685a9f55cd5d9235efe293cad15e1faee029104ff43e4e8a345a3c375d59447",
+          "load_stats": {
+            "loaded": 2934,
+            "skipped_na_or_imputed": 142,
+            "skipped_non_missense": 24,
+            "mismatched_wt": 0
+          },
+          "domains": {
+            "Full_Nudix_1_164": {
+              "methods": {
+                "esm": {
+                  "spearman": 0.524861287124766,
+                  "ci95": [
+                    0.4376557557915833,
+                    0.601800649365486
+                  ],
+                  "n_variants": 2934,
+                  "n_positions": 163
+                },
+                "profile_global": {
+                  "spearman": 0.43285625608116096,
+                  "ci95": [
+                    0.36446926297490545,
+                    0.49403340988296607
+                  ],
+                  "n_variants": 2934,
+                  "n_positions": 163
+                },
+                "profile_local": {
+                  "spearman": 0.20044619487627416,
+                  "ci95": [
+                    0.1390777664914481,
+                    0.26012341618000695
+                  ],
+                  "n_variants": 2934,
+                  "n_positions": 163
+                },
+                "esm_plus_profile_global": {
+                  "spearman": 0.5087535340526567,
+                  "ci95": [
+                    0.43418901292745965,
+                    0.5762086079547794
+                  ],
+                  "n_variants": 2934,
+                  "n_positions": 163
+                },
+                "esm_plus_profile_local": {
+                  "spearman": 0.5183500282295181,
+                  "ci95": [
+                    0.4433293967568366,
+                    0.5852649117635927
+                  ],
+                  "n_variants": 2934,
+                  "n_positions": 163
+                },
+                "gated_esm_plus_profile_local": {
+                  "spearman": 0.4317440703820724,
+                  "ci95": [
+                    0.3655246035626618,
+                    0.4913426152183466
+                  ],
+                  "n_variants": 2934,
+                  "n_positions": 163
+                },
+                "deterministic": {
+                  "spearman": 0.5171759941112338,
+                  "ci95": [
+                    0.43788975030736316,
+                    0.5854503784615149
+                  ],
+                  "n_variants": 2934,
+                  "n_positions": 163
+                },
+                "esm_plus_deterministic": {
+                  "spearman": 0.5392354580560098,
+                  "ci95": [
+                    0.4595811942055556,
+                    0.6080889878002815
+                  ],
+                  "n_variants": 2934,
+                  "n_positions": 163
+                },
+                "residual": {
+                  "spearman": 0.5248612774472012,
+                  "ci95": [
+                    0.4376557180598972,
+                    0.601800649365486
+                  ],
+                  "n_variants": 2934,
+                  "n_positions": 163
+                }
+              },
+              "contrasts": {
+                "esm_plus_profile_local_minus_esm": {
+                  "diff": -0.00651125889524784,
+                  "ci95": [
+                    -0.033677334916631545,
+                    0.026643515273200743
+                  ]
+                },
+                "gated_esm_plus_profile_local_minus_esm": {
+                  "diff": -0.09311721674269358,
+                  "ci95": [
+                    -0.13569715198479584,
+                    -0.04582231989597512
+                  ]
+                },
+                "esm_plus_deterministic_minus_esm": {
+                  "diff": 0.014374170931243824,
+                  "ci95": [
+                    -0.008160604191151982,
+                    0.03927154284397151
+                  ]
+                },
+                "residual_minus_esm": {
+                  "diff": -9.677564749566159e-09,
+                  "ci95": [
+                    -2.8489630051614645e-07,
+                    1.8600257906953292e-07
+                  ]
+                },
+                "residual_minus_esm_plus_profile_local": {
+                  "diff": 0.0065112492176830905,
+                  "ci95": [
+                    -0.026643515273200753,
+                    0.03367733465096024
+                  ]
+                },
+                "esm_plus_deterministic_minus_esm_plus_profile_local": {
+                  "diff": 0.020885429826491664,
+                  "ci95": [
+                    -0.004215176029183112,
+                    0.042379206124731145
+                  ]
+                },
+                "residual_minus_esm_plus_deterministic": {
+                  "diff": -0.014374180608808573,
+                  "ci95": [
+                    -0.03927154173477263,
+                    0.00816060971240215
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "NUDT15_stability": {
+          "urn": "urn:mavedb:00000055-a-1",
+          "primary": false,
+          "score_column": "score",
+          "csv_sha256": "f42c775fa969057a720e083a1c20453450d17a0016a1bcec32e5009201450acd",
+          "load_stats": {
+            "loaded": 2922,
+            "skipped_na_or_imputed": 154,
+            "skipped_non_missense": 24,
+            "mismatched_wt": 0
+          },
+          "domains": {
+            "Full_Nudix_1_164": {
+              "methods": {
+                "esm": {
+                  "spearman": 0.37757928589936235,
+                  "ci95": [
+                    0.2736540013092227,
+                    0.48262098042375706
+                  ],
+                  "n_variants": 2922,
+                  "n_positions": 163
+                },
+                "profile_global": {
+                  "spearman": 0.3581599242189796,
+                  "ci95": [
+                    0.2660754019920907,
+                    0.44341822986517637
+                  ],
+                  "n_variants": 2922,
+                  "n_positions": 163
+                },
+                "profile_local": {
+                  "spearman": 0.2192760401803899,
+                  "ci95": [
+                    0.14151025951814175,
+                    0.29570607896950085
+                  ],
+                  "n_variants": 2922,
+                  "n_positions": 163
+                },
+                "esm_plus_profile_global": {
+                  "spearman": 0.37947319852685213,
+                  "ci95": [
+                    0.27629554405336315,
+                    0.4793491488619733
+                  ],
+                  "n_variants": 2922,
+                  "n_positions": 163
+                },
+                "esm_plus_profile_local": {
+                  "spearman": 0.3692657910804984,
+                  "ci95": [
+                    0.2726507977462371,
+                    0.47264974237918445
+                  ],
+                  "n_variants": 2922,
+                  "n_positions": 163
+                },
+                "gated_esm_plus_profile_local": {
+                  "spearman": 0.3316223926784294,
+                  "ci95": [
+                    0.23967252607921546,
+                    0.4237012979923087
+                  ],
+                  "n_variants": 2922,
+                  "n_positions": 163
+                },
+                "deterministic": {
+                  "spearman": 0.34793177110898804,
+                  "ci95": [
+                    0.23981883287312777,
+                    0.45316112420522375
+                  ],
+                  "n_variants": 2922,
+                  "n_positions": 163
+                },
+                "esm_plus_deterministic": {
+                  "spearman": 0.3684544239964367,
+                  "ci95": [
+                    0.26242457788636947,
+                    0.47301103571985403
+                  ],
+                  "n_variants": 2922,
+                  "n_positions": 163
+                },
+                "residual": {
+                  "spearman": 0.377579276084366,
+                  "ci95": [
+                    0.27365400134111373,
+                    0.48262070075811414
+                  ],
+                  "n_variants": 2922,
+                  "n_positions": 163
+                }
+              },
+              "contrasts": {
+                "esm_plus_profile_local_minus_esm": {
+                  "diff": -0.008313494818863953,
+                  "ci95": [
+                    -0.05591238915235261,
+                    0.039624890222870766
+                  ]
+                },
+                "gated_esm_plus_profile_local_minus_esm": {
+                  "diff": -0.04595689322093294,
+                  "ci95": [
+                    -0.10900871890453034,
+                    0.017085949298432306
+                  ]
+                },
+                "esm_plus_deterministic_minus_esm": {
+                  "diff": -0.009124861902925663,
+                  "ci95": [
+                    -0.0451013536479745,
+                    0.025189794426480366
+                  ]
+                },
+                "residual_minus_esm": {
+                  "diff": -9.814996371204643e-09,
+                  "ci95": [
+                    -7.276522183782829e-07,
+                    6.996284035915012e-07
+                  ]
+                },
+                "residual_minus_esm_plus_profile_local": {
+                  "diff": 0.008313485003867582,
+                  "ci95": [
+                    -0.03962430578329134,
+                    0.0559123979695986
+                  ]
+                },
+                "esm_plus_deterministic_minus_esm_plus_profile_local": {
+                  "diff": -0.0008113670840617093,
+                  "ci95": [
+                    -0.043079267949465254,
+                    0.039185001821485724
+                  ]
+                },
+                "residual_minus_esm_plus_deterministic": {
+                  "diff": 0.009124852087929292,
+                  "ci95": [
+                    -0.02518832372711889,
+                    0.04510135364797449
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "seconds": 852.9050151030533,
+  "code_sha256": "4de953d375874eb17f3d765602c8ea2d4398e38af9163dcfee0d1def43f1d893"
+}

@@ -1,0 +1,36 @@
+sources: config/sources.yaml
+study: config/transfer.yaml
+target: config/target.yaml
+test_data: data/results/preprocessing/natv_test_recovered
+backgrounds: data/results/preprocessing/natv_generation_backgrounds/backgrounds.json
+deterministic_training: data/results/training/natv_fragment_transfer_deterministic
+residual_training: data/results/training/natv_residual_adapter
+profile_dir: data/results/preprocessing/natv_family_profile
+profile_evaluation_dir: data/results/evaluation/natv_family_profile
+seeds: [9201, 9202, 9203]
+primary_seed: 9201
+shuffle_seed: 20261126
+bootstrap_repeats: 2000
+bootstrap_seed: 20261126
+kvp40_draws: 64
+kvp40_temperature: 0.8
+# 12 KVP40 NMNAT active-site second-shell residues (4.5-7.5 A from ATP+NMN, excluding first-shell & anchors)
+kvp40_second_shell_1based: [11, 15, 18, 19, 23, 37, 40, 42, 48, 76, 80, 86]
+# 20 immutable first-shell pocket residues (<=4.5 A from ATP+NMN, including H14/H17/T135/R138)
+kvp40_flank_probe_1based: [9, 10, 14, 16, 17, 38, 39, 78, 79, 82, 85, 101, 102, 104, 107, 108, 125, 133, 135, 138]
+boltz:
+  python: /home/yhshy/miniconda3/envs/boltz2/bin/python
+  boltz_bin: /home/yhshy/miniconda3/envs/boltz2/bin/boltz
+  msa_source: data/results/generation/natv_dual_domain_design/source_msa_WT_512.a3m
+  cache: /mnt/e/models/boltz2
+  checkpoint: /mnt/e/models/boltz2/boltz2_conf.ckpt
+  checkpoint_sha256: 090e82ac8c92f5e943fa1b39e7410a44027bea7243c0bbb3caa67a77fc1428e1
+  stage_dir: /tmp/natv_boltz_stage
+  pools_to_fold: [oneshot_esm, oneshot_mixture_50_50, iterative_residual, iterative_gated_esm_profile]
+  candidates_per_pool: 12
+  seed: 20261126
+  diffusion_samples: 1
+  sampling_steps: 200
+  recycling_steps: 3
+tools:
+  hmmalign: /home/yhshy/miniconda3/envs/alphafold3/bin/hmmalign

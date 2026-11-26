@@ -1,0 +1,75 @@
+esm_model: data/weights/esm2
+raw_root: data/raw/dms_benchmarks
+weight_root: data/weights/dms_benchmarks
+seeds: [9201, 9202]
+mask_seed: 7401
+transfer_gate_a: 5.0
+transfer_gate_b: -3.0
+model:
+  hidden: 256
+  factors: 16
+  states: 8
+  feature_dim: 1280
+  dropout: 0.1
+training:
+  batch_size: 32
+  max_steps: 1300
+  learning_rate: 0.00015
+  weight_decay: 0.01
+  learning_rate_warmup_steps: 200
+  gradient_clip: 1.0
+  selection_interval_steps: 200
+  min_improvement: 0.0001
+  delta_l2_weight: 0.001
+bootstrap_repeats: 2000
+bootstrap_seed: 20261126
+tools:
+  mmseqs: /home/yhshy/miniconda3/envs/nad_data/bin/mmseqs
+  kalign: /home/yhshy/miniconda3/envs/nad_data/bin/kalign
+  hmmbuild: /home/yhshy/miniconda3/envs/alphafold3/bin/hmmbuild
+  hmmalign: /home/yhshy/miniconda3/envs/alphafold3/bin/hmmalign
+  threads: 8
+targets:
+  MTHFR:
+    uniprot_accession: P42898
+    uniprot_query: "xref:pfam-PF02219 AND taxonomy_id:2759 AND length:[550 TO 760] AND fragment:false"
+    min_length: 550
+    max_length: 760
+    max_wt_identity: 0.90
+    max_per_component: 20
+    max_total_sequences: 1400
+    domains_1based:
+      Catalytic_1_356: [1, 356]
+      Regulatory_357_656: [357, 656]
+    assays:
+      - name: WT_25ug_folate
+        urn: urn:mavedb:00000049-a-6
+        score_column: exp.score
+        primary: true
+      - name: WT_100ug_folate
+        urn: urn:mavedb:00000049-a-1
+        score_column: exp.score
+        primary: false
+      - name: WT_12ug_folate
+        urn: urn:mavedb:00000049-a-4
+        score_column: exp.score
+        primary: false
+  NUDT15:
+    uniprot_accession: Q9NV35
+    uniprot_query: "xref:pfam-PF00293 AND taxonomy_id:33208 AND length:[120 TO 230] AND fragment:false"
+    min_length: 120
+    max_length: 230
+    max_wt_identity: 0.90
+    max_per_component: 20
+    max_total_sequences: 1400
+    domains_1based:
+      Full_Nudix_1_164: [1, 164]
+    assays:
+      - name: NUDT15_activity
+        urn: urn:mavedb:00000055-b-1
+        score_column: score
+        primary: true
+      - name: NUDT15_stability
+        urn: urn:mavedb:00000055-a-1
+        score_column: score
+        primary: false

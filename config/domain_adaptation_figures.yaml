@@ -1,0 +1,11 @@
+natv_profile_dir: data/results/evaluation/natv_family_profile
+natv_residual_dir: data/results/evaluation/natv_residual_adapter
+natv_neighbors_dir: data/results/preprocessing/natv_sequence_neighbors
+intervention_dir: data/results/evaluation/domain_homology_intervention
+dms_dir: data/results/evaluation/dms_benchmarks
+partner_dir: data/results/evaluation/natv_partner_specificity
+iterative_dir: data/results/evaluation/natv_iterative_design
+boltz_dir: data/results/evaluation/kvp40_boltz_pocket_yield
+esmc6b_dir: data/results/evaluation/natv_esmc6b_scaling
+single_seq_dir: data/results/evaluation/kvp40_boltz_single_seq
+pymol_closeup_png: data/results/evaluation/domain_adaptation_figures/kvp40_pocket_closeup_3d.png

@@ -1,5 +1,39 @@
 # 已完成结果与证据边界
 
+## 跨家族局部同源因果机制、主干边界、实测 DMS 与 NatV 设计（2026-11-26）
+
+本轮围绕双结构域酶分域优劣反转的因果来源、零训练检索与神经适配的边界、以及 KVP40 多位点设计完成全部正式计算与检验，核心结论如下（均对应冻结权重、输入 SHA-256 与 2,000 次组/位点级 bootstrap 95% 区间）：
+
+1. **NatV 配对域不对称、零泄漏同源谱与零初始化残差头**（[natv_family_profile](../data/results/evaluation/natv_family_profile/REPORT.md)、[natv_residual_adapter](../data/results/evaluation/natv_residual_adapter/REPORT.md)）：
+   - 保留集 **231/231** 条蛋白（验证集 224/227）的 Nudix 最近训练一致率均高于自身 NMNAT（中位数 `0.740` vs `0.607`，逐蛋白差中位 `+0.158`）；同时落入 50–70% 区间的仅 10 条 / 8 组。
+   - 零训练静态列频率 `profile_global` 单独即复现跨结构域符号反转（`profile_global − esm`：NMNAT `+0.17266 [+0.12939, +0.21907]`，Nudix `-0.14397 [-0.22058, -0.05877]`），且 `ESM-2 + profile_global`（NMNAT `1.65237`、Nudix `1.28598`、all_panels `1.49553`）追平并优于从零训练神经混合 `ESM-2 + task`（`1.65632 / 1.31605 / 1.52271`）。
+   - 零初始化先验保留残差头 `ResidualConditionalModel`（3 种子 9201–9203，峰值在 epoch 10–15）消除了从零训练的单头灾难性遗忘（`residual − task`：NMNAT `-0.08522 [-0.10739, -0.06256]`；`residual − esm`：NMNAT `-0.01091 [-0.03480, +0.01410]`、Nudix `-0.15938 [-0.21344, -0.10649]`），但仍显著弱于零训练可见上下文局部检索 `ESM-2 + profile_local`（`1.62181 / 1.23090 / 1.45116`，Top-1 `51.25% / 64.53%`；`residual − esm_plus_profile_local` 为 NMNAT `+0.07348`、Nudix `+0.13034`）。
+   - 验证集冻结的 2 参数无域标签可见一致率门控 `gated_esm_plus_profile_local`（$\alpha(q)=\sigma(5.0 s_{\text{vis}}^{\max}(q)-3.0)$，拐点 60%）进一步领先固定与分域混合（NMNAT `1.60875`、Nudix `1.21283`、all_panels `1.44741`）。
+
+2. **三家族固定测试蛋白的训练集同源距离因果干预**（[external_families](../data/results/preprocessing/external_families/REPORT.md)、[domain_homology_intervention](../data/results/evaluation/domain_homology_intervention/REPORT.md)）：
+   - 独立建库两个与 NatV 端位不对称互为镜像的双结构域酶：**RibD**（235 测试 / 66 组，N 端 Deaminase `0.718` > C 端 Reductase `0.542`，96.6% 同向）与 **TrpCF**（117 测试 / 102 组，N 端 IGPS_TrpC `0.652` > C 端 PRAI_TrpF `0.507`，97.4% 同向），跨划分 70/80 边均为 0。
+   - 固定测试集上控制样本量与多样性的纯同源因果效应 `Depleted − MatchedRandom` 在**全部 3 家族 × 4 类适配方法（12/12 对比）**上严格大于 0（95% 组 bootstrap 区间全部不含零）：
+     - NatV（Nudix $\tau=0.75$）：`gated +0.02316 [+0.00689, +0.03999]`、`deterministic +0.07910 [+0.05553, +0.10203]`、`esm_plus_det +0.01740`、`residual +0.02856`；剥离后 `deterministic` 相对 ESM 优势由 `-0.13695` 塌缩至 `-0.03869`（跨零）。
+     - RibD（Deaminase $\tau=0.70$）：`gated +0.01849 [+0.00925, +0.02849]`、`deterministic +0.02436 [+0.00662, +0.04239]`、`esm_plus_det +0.00693`、`residual +0.00338`（在 `Depleted` 上自动早停于第 0 步退回 ESM-2）。
+     - TrpCF（IGPS_TrpC $\tau=0.65$）：`gated +0.05741 [+0.02905, +0.08281]`、`deterministic +0.03008 [+0.00672, +0.05466]`、`esm_plus_det +0.00959`、`residual +0.04457`（优势由 `-0.12356` 塌缩至 `-0.00210` 跨零；伙伴域 PRAI_TrpF 神经头退化近零 `deterministic -0.0012`、`residual +0.0091` 跨零）。
+   - 在 3 个家族的全部 6/6 结构域上，零训练 `esm_plus_profile_local` 均优于训练后的 `esm_plus_deterministic` 与 `residual`。
+
+3. **边界条件一：10× 规模基础模型 `ESMC-6B`**（[natv_esmc6b_scaling](../data/results/evaluation/natv_esmc6b_scaling/REPORT.md)）：
+   - 冻结 `biohub/ESMC-6B`（60 亿参数，80 层，含 20 亿 JGI 宏基因组簇）单独将 NatV 保留集 NLL 从 `ESM-2` 的 `1.70620 / 1.52062 / 1.66152` 降至 **`1.35883 / 0.93849 / 1.18088`**（Top-1 达 `56.87% / 70.22%`），大幅超过所有基于 `ESM-2` 的适配方法。
+   - 不经重新校准直接沿用 `ESM-2` 拟合门控 $\sigma(5s-3)$ 反而令 `ESMC-6B` NLL 变差 `+0.05004 [+0.03588, +0.06220]`（探索性权重扫描显示最优固定权重从 `0.55` 下移至 `~0.05`，净收益仅 `~-0.004` nats），表明最优检索融合权重同时依赖局部同源支持度与主干语言模型容量。
+
+4. **边界条件二：公开实测 DMS 突变效应基准（MTHFR + NUDT15）**（[dms_benchmarks](../data/results/evaluation/dms_benchmarks/REPORT.md)）：
+   - **MTHFR**（主终点 `WT_25ug_folate`，严格 `exp.score != NA` 共 11,737 条实测单突变，剔除 727 条插补/NA；WT 最近训练同源 89%–95%）：催化域 1–356（6,360 变异）上 `ESM-2` Spearman $\rho=+0.4620$、`residual` $+0.4534$（差值 `-0.0086 [-0.0187, +0.0010]`）、`ESM + profile_global` $+0.4517$、`profile_global` $+0.4497$（在 `12 ug/ml` 下 `profile_global` 达 `+0.4615`），而遮蔽恢复最优的窄分支 `profile_local` 跌至 `+0.3299`（`gated_esm_plus_profile_local` `+0.3731`，较 ESM 差 `-0.0889`）；调控域 357–656（5,377 变异）全模型降至 `0.01–0.14`。
+   - **NUDT15**（活性 2,934 条 / 稳定性 2,922 条）：活性上 `ESM + deterministic` 最高（$\rho=+0.5392$ vs `ESM-2 +0.5249`、`residual` 自动早停保底 `+0.5249`），`profile_local` 同样跌至 `+0.2004`（`gated` `+0.4317`）；稳定性上 `ESM + profile_global` (`+0.3795`) 与 `ESM-2`/`residual` (`+0.3776`) 并列领先。
+   - **结论**：当 WT 附近存在 89%–95% 近缘同源时，窄分支局部检索把权重集中到几乎无突变的近亲 ortholog，造成 19 种非 WT 替换的排序信号塌缩；天然残基遮蔽恢复最优的方法不等价于单点功能效应排序最优。
+
+5. **双功能伙伴域协同、迭代上位解码与 KVP40 活性口袋重设计**（[natv_partner_specificity](../data/results/evaluation/natv_partner_specificity/REPORT.md)、[natv_iterative_design](../data/results/evaluation/natv_iterative_design/REPORT.md)、[kvp40_boltz_pocket_yield](../data/results/evaluation/kvp40_boltz_pocket_yield/REPORT.md)、[kvp40_boltz_single_seq](../data/results/evaluation/kvp40_boltz_single_seq/REPORT.md)）：
+   - 保持 NMNAT 不变、仅用跨组等长 Nudix 替换真实伙伴 Nudix，在 231 测试蛋白 / 44 组上所有模型 NMNAT NLL 均显著变差（`Shuffled − Cognate`：`esm +0.01093 [+0.00349, +0.02007]`、`deterministic +0.01392`、`mixture +0.01185`、`residual +0.01189`，29–34/44 组受益于真实伙伴域）。
+   - 44 组代表 8/16 位点 NMNAT 掩码上，置信度排序链式迭代解掩码相对一次性解码增益微弱且区间跨零（`-0.00071` 至 `-0.00699` nats），条件分布选择效应（`gated_esm_profile − esm = -0.09435 [-0.13159, -0.06137]`）大于解码顺序效应一个数量级。
+   - KVP40 二层壳层 12 位点重设计（保留 H14/H17/T135/R138 及第一壳层 20 位点不变，每池均约 8.2 突变）：四池在 512 行 WT-MSA 的 Boltz-2 `ATP+NMN+MG` 共折叠中全部 48/48（100%）通过结构自洽门控（`pTM 0.9487–0.9507`、`ligand_ipTM 0.9609–0.9621`），其中 `gated_esm_profile` 兼具更高位点多样性（平均熵 `1.42–1.48` vs ESM `1.20`）；而移除共享 MSA（`msa: empty`）的同模型消融中，连 WT 自身 pTM 亦降至 `0.5121`（四池 `0.497–0.520`、NMNAT CA-RMSD `9.5–10.3 Å`），直接揭示了共享 MSA 结构预测的天花板效应与零 MSA 单序列折叠在噬菌体 NatV 上的置信度局限。所有结构与序列指标均不解释为酶学活性。
+
+四张汇总出版主图（含 PyMOL 3.1 KVP40 活性口袋 3D 架构图）见 [domain_adaptation_figures](../data/results/evaluation/domain_adaptation_figures/figure_manifest.json)。
+
 ## 预测头互补与温度对照（2026-11-10）
 
 已有六格结果没有支持增加同类训练、扩大生成池来弥补主要证据缺口。18个下游运行均训练52轮，最佳checkpoint分别在第10轮（2个）、15轮（12个）和20轮（4个）；最后一轮的384-query NMNAT选模NLL较各自最佳值高0.10059–0.18320。因此本轮改问：原ESM头和家族任务头是否提供互补预测，以及有限的标量温度校准能否解释这种互补。

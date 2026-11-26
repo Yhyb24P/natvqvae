@@ -1,0 +1,335 @@
+{
+  "uniprot_accession": "Q9NV35",
+  "wt_length": 164,
+  "wt_sha256": "267c1c632798986003fc9c48da619e04066eb5c2483bc277efbf906c0c71a4f7",
+  "family": {
+    "raw_counts": {
+      "raw_records": 6550,
+      "filtered_length": 0,
+      "filtered_nonstandard_aa": 56,
+      "unique_eligible_length": 5829
+    },
+    "excluded_wt_near": 82,
+    "max_wt_identity": 0.9,
+    "train_sequences": 277,
+    "train_components": 123,
+    "val_sequences": 19,
+    "val_components": 14,
+    "wt_nearest_training_identity": {
+      "full_length": 0.89,
+      "Full_Nudix_1_164": 0.89
+    }
+  },
+  "profile_hyperparams": {
+    "global_lambda": 50.0,
+    "local_tau": 20.0,
+    "local_lambda": 0.5,
+    "wt_mapped_fraction": 0.9390243902439024,
+    "wt_median_max_visible_identity": 0.9428571462631226,
+    "domain_median_max_visible_identity": {
+      "Full_Nudix_1_164": 0.9428571462631226
+    }
+  },
+  "assays": {
+    "NUDT15_activity": {
+      "urn": "urn:mavedb:00000055-b-1",
+      "primary": true,
+      "score_column": "score",
+      "csv_sha256": "5685a9f55cd5d9235efe293cad15e1faee029104ff43e4e8a345a3c375d59447",
+      "load_stats": {
+        "loaded": 2934,
+        "skipped_na_or_imputed": 142,
+        "skipped_non_missense": 24,
+        "mismatched_wt": 0
+      },
+      "domains": {
+        "Full_Nudix_1_164": {
+          "methods": {
+            "esm": {
+              "spearman": 0.524861287124766,
+              "ci95": [
+                0.4376557557915833,
+                0.601800649365486
+              ],
+              "n_variants": 2934,
+              "n_positions": 163
+            },
+            "profile_global": {
+              "spearman": 0.43285625608116096,
+              "ci95": [
+                0.36446926297490545,
+                0.49403340988296607
+              ],
+              "n_variants": 2934,
+              "n_positions": 163
+            },
+            "profile_local": {
+              "spearman": 0.20044619487627416,
+              "ci95": [
+                0.1390777664914481,
+                0.26012341618000695
+              ],
+              "n_variants": 2934,
+              "n_positions": 163
+            },
+            "esm_plus_profile_global": {
+              "spearman": 0.5087535340526567,
+              "ci95": [
+                0.43418901292745965,
+                0.5762086079547794
+              ],
+              "n_variants": 2934,
+              "n_positions": 163
+            },
+            "esm_plus_profile_local": {
+              "spearman": 0.5183500282295181,
+              "ci95": [
+                0.4433293967568366,
+                0.5852649117635927
+              ],
+              "n_variants": 2934,
+              "n_positions": 163
+            },
+            "gated_esm_plus_profile_local": {
+              "spearman": 0.4317440703820724,
+              "ci95": [
+                0.3655246035626618,
+                0.4913426152183466
+              ],
+              "n_variants": 2934,
+              "n_positions": 163
+            },
+            "deterministic": {
+              "spearman": 0.5171759941112338,
+              "ci95": [
+                0.43788975030736316,
+                0.5854503784615149
+              ],
+              "n_variants": 2934,
+              "n_positions": 163
+            },
+            "esm_plus_deterministic": {
+              "spearman": 0.5392354580560098,
+              "ci95": [
+                0.4595811942055556,
+                0.6080889878002815
+              ],
+              "n_variants": 2934,
+              "n_positions": 163
+            },
+            "residual": {
+              "spearman": 0.5248612774472012,
+              "ci95": [
+                0.4376557180598972,
+                0.601800649365486
+              ],
+              "n_variants": 2934,
+              "n_positions": 163
+            }
+          },
+          "contrasts": {
+            "esm_plus_profile_local_minus_esm": {
+              "diff": -0.00651125889524784,
+              "ci95": [
+                -0.033677334916631545,
+                0.026643515273200743
+              ]
+            },
+            "gated_esm_plus_profile_local_minus_esm": {
+              "diff": -0.09311721674269358,
+              "ci95": [
+                -0.13569715198479584,
+                -0.04582231989597512
+              ]
+            },
+            "esm_plus_deterministic_minus_esm": {
+              "diff": 0.014374170931243824,
+              "ci95": [
+                -0.008160604191151982,
+                0.03927154284397151
+              ]
+            },
+            "residual_minus_esm": {
+              "diff": -9.677564749566159e-09,
+              "ci95": [
+                -2.8489630051614645e-07,
+                1.8600257906953292e-07
+              ]
+            },
+            "residual_minus_esm_plus_profile_local": {
+              "diff": 0.0065112492176830905,
+              "ci95": [
+                -0.026643515273200753,
+                0.03367733465096024
+              ]
+            },
+            "esm_plus_deterministic_minus_esm_plus_profile_local": {
+              "diff": 0.020885429826491664,
+              "ci95": [
+                -0.004215176029183112,
+                0.042379206124731145
+              ]
+            },
+            "residual_minus_esm_plus_deterministic": {
+              "diff": -0.014374180608808573,
+              "ci95": [
+                -0.03927154173477263,
+                0.00816060971240215
+              ]
+            }
+          }
+        }
+      }
+    },
+    "NUDT15_stability": {
+      "urn": "urn:mavedb:00000055-a-1",
+      "primary": false,
+      "score_column": "score",
+      "csv_sha256": "f42c775fa969057a720e083a1c20453450d17a0016a1bcec32e5009201450acd",
+      "load_stats": {
+        "loaded": 2922,
+        "skipped_na_or_imputed": 154,
+        "skipped_non_missense": 24,
+        "mismatched_wt": 0
+      },
+      "domains": {
+        "Full_Nudix_1_164": {
+          "methods": {
+            "esm": {
+              "spearman": 0.37757928589936235,
+              "ci95": [
+                0.2736540013092227,
+                0.48262098042375706
+              ],
+              "n_variants": 2922,
+              "n_positions": 163
+            },
+            "profile_global": {
+              "spearman": 0.3581599242189796,
+              "ci95": [
+                0.2660754019920907,
+                0.44341822986517637
+              ],
+              "n_variants": 2922,
+              "n_positions": 163
+            },
+            "profile_local": {
+              "spearman": 0.2192760401803899,
+              "ci95": [
+                0.14151025951814175,
+                0.29570607896950085
+              ],
+              "n_variants": 2922,
+              "n_positions": 163
+            },
+            "esm_plus_profile_global": {
+              "spearman": 0.37947319852685213,
+              "ci95": [
+                0.27629554405336315,
+                0.4793491488619733
+              ],
+              "n_variants": 2922,
+              "n_positions": 163
+            },
+            "esm_plus_profile_local": {
+              "spearman": 0.3692657910804984,
+              "ci95": [
+                0.2726507977462371,
+                0.47264974237918445
+              ],
+              "n_variants": 2922,
+              "n_positions": 163
+            },
+            "gated_esm_plus_profile_local": {
+              "spearman": 0.3316223926784294,
+              "ci95": [
+                0.23967252607921546,
+                0.4237012979923087
+              ],
+              "n_variants": 2922,
+              "n_positions": 163
+            },
+            "deterministic": {
+              "spearman": 0.34793177110898804,
+              "ci95": [
+                0.23981883287312777,
+                0.45316112420522375
+              ],
+              "n_variants": 2922,
+              "n_positions": 163
+            },
+            "esm_plus_deterministic": {
+              "spearman": 0.3684544239964367,
+              "ci95": [
+                0.26242457788636947,
+                0.47301103571985403
+              ],
+              "n_variants": 2922,
+              "n_positions": 163
+            },
+            "residual": {
+              "spearman": 0.377579276084366,
+              "ci95": [
+                0.27365400134111373,
+                0.48262070075811414
+              ],
+              "n_variants": 2922,
+              "n_positions": 163
+            }
+          },
+          "contrasts": {
+            "esm_plus_profile_local_minus_esm": {
+              "diff": -0.008313494818863953,
+              "ci95": [
+                -0.05591238915235261,
+                0.039624890222870766
+              ]
+            },
+            "gated_esm_plus_profile_local_minus_esm": {
+              "diff": -0.04595689322093294,
+              "ci95": [
+                -0.10900871890453034,
+                0.017085949298432306
+              ]
+            },
+            "esm_plus_deterministic_minus_esm": {
+              "diff": -0.009124861902925663,
+              "ci95": [
+                -0.0451013536479745,
+                0.025189794426480366
+              ]
+            },
+            "residual_minus_esm": {
+              "diff": -9.814996371204643e-09,
+              "ci95": [
+                -7.276522183782829e-07,
+                6.996284035915012e-07
+              ]
+            },
+            "residual_minus_esm_plus_profile_local": {
+              "diff": 0.008313485003867582,
+              "ci95": [
+                -0.03962430578329134,
+                0.0559123979695986
+              ]
+            },
+            "esm_plus_deterministic_minus_esm_plus_profile_local": {
+              "diff": -0.0008113670840617093,
+              "ci95": [
+                -0.043079267949465254,
+                0.039185001821485724
+              ]
+            },
+            "residual_minus_esm_plus_deterministic": {
+              "diff": 0.009124852087929292,
+              "ci95": [
+                -0.02518832372711889,
+                0.04510135364797449
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "status": "COMPLETED",
+  "seconds": 437.0434046119917,
+  "n_total_folded": 48,
+  "pool_yield": {
+    "oneshot_esm": {
+      "n": 12,
+      "mean_Hamming": 8.333333333333334,
+      "mean_ptm": 0.9507499999999999,
+      "mean_iptm": 0.9618583333333334,
+      "both_in_nmnat_rate": 1.0,
+      "zero_clash_rate": 1.0,
+      "anchors_ok_rate": 1.0,
+      "passed_all_rate": 1.0
+    },
+    "oneshot_mixture_50_50": {
+      "n": 12,
+      "mean_Hamming": 8.166666666666666,
+      "mean_ptm": 0.9493666666666667,
+      "mean_iptm": 0.9616083333333333,
+      "both_in_nmnat_rate": 1.0,
+      "zero_clash_rate": 1.0,
+      "anchors_ok_rate": 1.0,
+      "passed_all_rate": 1.0
+    },
+    "iterative_residual": {
+      "n": 12,
+      "mean_Hamming": 8.25,
+      "mean_ptm": 0.9502,
+      "mean_iptm": 0.9620500000000001,
+      "both_in_nmnat_rate": 1.0,
+      "zero_clash_rate": 1.0,
+      "anchors_ok_rate": 1.0,
+      "passed_all_rate": 1.0
+    },
+    "iterative_gated_esm_profile": {
+      "n": 12,
+      "mean_Hamming": 8.166666666666666,
+      "mean_ptm": 0.948675,
+      "mean_iptm": 0.960875,
+      "both_in_nmnat_rate": 1.0,
+      "zero_clash_rate": 1.0,
+      "anchors_ok_rate": 1.0,
+      "passed_all_rate": 1.0
+    }
+  },
+  "disclaimer": "In silico Boltz-2 ATP+NMN structural pocket self-consistency yield only; does not measure catalytic activity or NAD+ accumulation."
+}

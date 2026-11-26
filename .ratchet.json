@@ -207,10 +207,10 @@
     }
   },
   "ceilings": {
-    "tests": 4455,
-    "docs": 7057,
-    "maintenance": 205,
-    "source": 19721
+    "tests": 4708,
+    "docs": 7510,
+    "maintenance": 208,
+    "source": 24175
   },
   "file_ceilings": {
     "data/results/preprocessing/pf01467_8849/aux_high_confidence_ids.txt": 4079

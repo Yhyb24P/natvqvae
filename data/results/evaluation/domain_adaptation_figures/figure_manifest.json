@@ -1,0 +1,63 @@
+{
+  "status": "COMPLETED",
+  "code_sha256": "88a1d52198e7a2ed8839ac9c95b1476fdea4b68fc31eb8059518c557ce12a508",
+  "config_sha256": "a274cbecce6d4acc482ae96dd8e4b1fde5db3a31e28ceeb30b51849faaca7082",
+  "figures": {
+    "fig1_natv_profile_and_residual": {
+      "pdf": {
+        "path": "/home/yhshy/git_files/natvqvae/data/results/evaluation/domain_adaptation_figures/fig1_natv_profile_and_residual.pdf",
+        "sha256": "bdfb59b17ac5ac4799385f9469ca3512a85d914aa71471025c0df5b8f422dde9"
+      },
+      "svg": {
+        "path": "/home/yhshy/git_files/natvqvae/data/results/evaluation/domain_adaptation_figures/fig1_natv_profile_and_residual.svg",
+        "sha256": "7454e762036611c486f175233fc2520fa3e3e29f1d65684a493938430722dc44"
+      },
+      "png": {
+        "path": "/home/yhshy/git_files/natvqvae/data/results/evaluation/domain_adaptation_figures/fig1_natv_profile_and_residual.png",
+        "sha256": "8c717b6610d37c881cb3ac6cd8917a3be31d3a6ac4e33a49cbe0fa1b43d343dd"
+      }
+    },
+    "fig2_cross_family_causal_intervention": {
+      "pdf": {
+        "path": "/home/yhshy/git_files/natvqvae/data/results/evaluation/domain_adaptation_figures/fig2_cross_family_causal_intervention.pdf",
+        "sha256": "dbec8ae18ad70b01490908fbe45683643e742922c6747b337474988c290b99b5"
+      },
+      "svg": {
+        "path": "/home/yhshy/git_files/natvqvae/data/results/evaluation/domain_adaptation_figures/fig2_cross_family_causal_intervention.svg",
+        "sha256": "63ae6c69f05f8255d6bea8b8223e20ea4ba43447650f8e6916a86ddc7099c0bd"
+      },
+      "png": {
+        "path": "/home/yhshy/git_files/natvqvae/data/results/evaluation/domain_adaptation_figures/fig2_cross_family_causal_intervention.png",
+        "sha256": "14becdbc659163df51db0a4d17955049cfe6bbbed53e89403fb67af006cae778"
+      }
+    },
+    "fig3_experimental_dms_validation": {
+      "pdf": {
+        "path": "/home/yhshy/git_files/natvqvae/data/results/evaluation/domain_adaptation_figures/fig3_experimental_dms_validation.pdf",
+        "sha256": "9df4535894b0d7a1d166adcfe2c47774f4a14fa3cbd872b11a24288756357b73"
+      },
+      "svg": {
+        "path": "/home/yhshy/git_files/natvqvae/data/results/evaluation/domain_adaptation_figures/fig3_experimental_dms_validation.svg",
+        "sha256": "9f8623376e3b37a43904a3c009ab59d90fa15432e79b1df0cde6d97bd13bb705"
+      },
+      "png": {
+        "path": "/home/yhshy/git_files/natvqvae/data/results/evaluation/domain_adaptation_figures/fig3_experimental_dms_validation.png",
+        "sha256": "ba5b2ce9f58ad8b2a378a35d083b75b64d0ee60baa81fa5a460a58786443d929"
+      }
+    },
+    "fig4_natv_design_and_boltz_yield": {
+      "pdf": {
+        "path": "/home/yhshy/git_files/natvqvae/data/results/evaluation/domain_adaptation_figures/fig4_natv_design_and_boltz_yield.pdf",
+        "sha256": "231cf7a9fbb1897fc650a6a33311f1c3e48f88e12517dbc3e5ff06f89fe0317f"
+      },
+      "svg": {
+        "path": "/home/yhshy/git_files/natvqvae/data/results/evaluation/domain_adaptation_figures/fig4_natv_design_and_boltz_yield.svg",
+        "sha256": "f8b0373a288b8830931a2049f960647dd75b695d322c81dec98d605ba62a718d"
+      },
+      "png": {
+        "path": "/home/yhshy/git_files/natvqvae/data/results/evaluation/domain_adaptation_figures/fig4_natv_design_and_boltz_yield.png",
+        "sha256": "8486ff6fb4eb59ebcd9d55ee0cee1e6fcba4561ab5e46ad00a643f0647095047"
+      }
+    }
+  }
+}

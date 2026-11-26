@@ -1,0 +1,25 @@
+sources: config/sources.yaml
+study: config/transfer.yaml
+target: config/target.yaml
+test_data: data/results/preprocessing/natv_test_recovered
+test_probabilities: data/results/evaluation/natv_head_calibration/test_probabilities
+natv_profile_dir: data/results/evaluation/natv_family_profile
+iterative_design_dir: data/results/evaluation/natv_iterative_design
+boltz_yield_dir: data/results/evaluation/kvp40_boltz_pocket_yield
+esmfold2_python: /home/yhshy/miniconda3/envs/esmfold2/bin/python
+py_shim_dir: .cache/py_shims
+esmc6b_snapshot: /home/yhshy/.cache/huggingface/hub/models--biohub--ESMC-6B/snapshots/45b0fa5d7fb06faefbd5e3b89bdcef35d564e79a
+esmc6b_batch_size: 16
+seed: 20261126
+bootstrap_repeats: 2000
+bootstrap_seed: 20261126
+kvp40_second_shell_1based: [11, 15, 18, 19, 23, 37, 40, 42, 48, 76, 80, 86]
+kvp40_flank_probe_1based: [9, 10, 14, 16, 17, 38, 39, 78, 79, 82, 85, 101, 102, 104, 107, 108, 125, 133, 135, 138]
+boltz:
+  boltz_bin: /home/yhshy/miniconda3/envs/boltz2/bin/boltz
+  cache: /mnt/e/models/boltz2
+  checkpoint: /mnt/e/models/boltz2/boltz2_conf.ckpt
+  checkpoint_sha256: 090e82ac8c92f5e943fa1b39e7410a44027bea7243c0bbb3caa67a77fc1428e1
+  stage_dir: /tmp/natv_boltz_stage
+  sampling_steps: 200
+  recycling_steps: 3

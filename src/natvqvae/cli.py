@@ -173,6 +173,73 @@ def _manuscript_figures(args):
     return _head_run(render_manuscript_figures, args)
 
 
+def _profile_build(args):
+    from .family_profile import build_natv_profiles
+    return build_natv_profiles(args.config, _result_output(args.output, 'preprocessing'))
+
+
+def _profile_evaluate(args):
+    from .family_profile import evaluate_natv_profiles
+    return _head_run(evaluate_natv_profiles, args)
+
+
+def _residual_train(args):
+    from .residual_adapter import train_natv_residual
+    seeds = [int(s) for s in args.seeds.split(',')] if args.seeds else None
+    return train_natv_residual(args.config, _result_output(args.output, 'training'),
+                               device=args.device, seeds=seeds)
+
+
+def _residual_evaluate(args):
+    from .residual_adapter import evaluate_natv_residual
+    return _head_run(evaluate_natv_residual, args, device=args.device)
+
+
+def _external_family_feasibility(args):
+    from .multidomain_corpus import run_external_families_feasibility
+    return run_external_families_feasibility(args.config, _result_output(args.output, 'preprocessing'))
+
+
+def _domain_intervention_run(args):
+    from .domain_intervention import run_domain_intervention_study
+    return _head_run(run_domain_intervention_study, args, device=args.device)
+
+
+def _dms_benchmark_run(args):
+    from .dms_benchmark import run_dms_benchmark
+    return run_dms_benchmark(args.config, _result_output(args.output, 'evaluation'), device=args.device)
+
+
+def _esmc_natv_evaluate(args):
+    from .backbone_and_structure_checks import run_esmc6b_natv_check
+    return _head_run(run_esmc6b_natv_check, args)
+
+
+def _kvp40_single_seq_structure(args):
+    from .backbone_and_structure_checks import run_boltz_single_seq_kvp40_check
+    return _head_run(run_boltz_single_seq_kvp40_check, args)
+
+
+def _domain_adaptation_figures(args):
+    from .domain_adaptation_figures import render_domain_adaptation_figures
+    return render_domain_adaptation_figures(args.config, _result_output(args.output, 'evaluation'))
+
+
+def _partner_specificity_run(args):
+    from .iterative_design import run_partner_domain_specificity
+    return _head_run(run_partner_domain_specificity, args, device=args.device)
+
+
+def _iterative_design_run(args):
+    from .iterative_design import run_iterative_natv_benchmark
+    return _head_run(run_iterative_natv_benchmark, args, device=args.device)
+
+
+def _kvp40_boltz_yield_run(args):
+    from .iterative_design import run_kvp40_boltz_pocket_yield
+    return run_kvp40_boltz_pocket_yield(args.config, args.design_dir, _result_output(args.output, 'evaluation'))
+
+
 def _head_run(function, args, **kwargs):
     from .data import write_json
     output = _result_output(args.output, 'evaluation')
@@ -779,6 +846,92 @@ def build_parser():
     demo_render.add_argument('--output', required=True)
     demo_render.set_defaults(func=lambda args: _structure_demo_render(
         args.config, _result_output(args.output, 'evaluation')))
+
+    prof_build = sub.add_parser(
+        'profile-build', help='build training-only visible-context HMM profiles for NatV')
+    prof_build.add_argument('--config', default='config/natv_family_profile.yaml')
+    prof_build.add_argument('--output', required=True)
+    prof_build.set_defaults(func=_profile_build)
+
+    prof_eval = sub.add_parser(
+        'profile-evaluate', help='evaluate zero-leakage family profiles and mixtures on NatV')
+    prof_eval.add_argument('--config', default='config/natv_family_profile.yaml')
+    prof_eval.add_argument('--output', required=True)
+    prof_eval.set_defaults(func=_profile_evaluate)
+
+    res_train = sub.add_parser(
+        'residual-train', help='train prior-preserving zero-init residual adapter on NatV')
+    res_train.add_argument('--config', default='config/natv_residual_adapter.yaml')
+    res_train.add_argument('--output', required=True)
+    res_train.add_argument('--device', default=None)
+    res_train.add_argument('--seeds', default=None)
+    res_train.set_defaults(func=_residual_train)
+
+    res_eval = sub.add_parser(
+        'residual-evaluate', help='evaluate trained residual adapter against ESM, profiles, and scratch heads')
+    res_eval.add_argument('--config', default='config/natv_residual_adapter.yaml')
+    res_eval.add_argument('--output', required=True)
+    res_eval.add_argument('--device', default=None)
+    res_eval.set_defaults(func=_residual_evaluate)
+
+    ext_feas = sub.add_parser(
+        'external-family-feasibility', help='curate RibD/TrpCF two-domain families and audit intervention feasibility')
+    ext_feas.add_argument('--config', default='config/external_families_feasibility.yaml')
+    ext_feas.add_argument('--output', required=True)
+    ext_feas.set_defaults(func=_external_family_feasibility)
+
+    dom_int = sub.add_parser(
+        'domain-intervention-run', help='run fixed-test controlled training-homology causal interventions')
+    dom_int.add_argument('--config', default='config/domain_homology_intervention.yaml')
+    dom_int.add_argument('--output', required=True)
+    dom_int.add_argument('--device', default=None)
+    dom_int.set_defaults(func=_domain_intervention_run)
+
+    dms_run = sub.add_parser(
+        'dms-benchmark', help='run MTHFR and NUDT15 experimental DMS benchmarks')
+    dms_run.add_argument('--config', default='config/dms_benchmark.yaml')
+    dms_run.add_argument('--output', required=True)
+    dms_run.add_argument('--device', default=None)
+    dms_run.set_defaults(func=_dms_benchmark_run)
+
+    partner_run = sub.add_parser(
+        'partner-specificity', help='test cognate vs shuffled Nudix partner conditioning on NMNAT NLL')
+    partner_run.add_argument('--config', default='config/natv_iterative_design.yaml')
+    partner_run.add_argument('--output', required=True)
+    partner_run.add_argument('--device', default=None)
+    partner_run.set_defaults(func=_partner_specificity_run)
+
+    iter_run = sub.add_parser(
+        'iterative-design', help='run exact chain-rule epistasis NLL and KVP40 second-shell redesign')
+    iter_run.add_argument('--config', default='config/natv_iterative_design.yaml')
+    iter_run.add_argument('--output', required=True)
+    iter_run.add_argument('--device', default=None)
+    iter_run.set_defaults(func=_iterative_design_run)
+
+    boltz_yield = sub.add_parser(
+        'kvp40-boltz-yield', help='run Boltz-2 ATP+NMN pocket self-consistency yield on KVP40 redesign pools')
+    boltz_yield.add_argument('--config', default='config/natv_iterative_design.yaml')
+    boltz_yield.add_argument('--design-dir', required=True)
+    boltz_yield.add_argument('--output', required=True)
+    boltz_yield.set_defaults(func=_kvp40_boltz_yield_run)
+
+    esmc_natv = sub.add_parser(
+        'esmc-natv-evaluate', help='evaluate frozen ESMC-6B + zero-refit gated local profile on held-out NatV')
+    esmc_natv.add_argument('--config', default='config/backbone_and_structure_checks.yaml')
+    esmc_natv.add_argument('--output', required=True)
+    esmc_natv.set_defaults(func=_esmc_natv_evaluate)
+
+    single_seq_kvp = sub.add_parser(
+        'kvp40-single-seq-structure', help='run zero-MSA Boltz-2 single-sequence ablation on WT + 48 KVP40 designs')
+    single_seq_kvp.add_argument('--config', default='config/backbone_and_structure_checks.yaml')
+    single_seq_kvp.add_argument('--output', required=True)
+    single_seq_kvp.set_defaults(func=_kvp40_single_seq_structure)
+
+    fig_run = sub.add_parser(
+        'domain-adaptation-figures', help='render all 4 publication figures from frozen Phase 1-4 summaries')
+    fig_run.add_argument('--config', default='config/domain_adaptation_figures.yaml')
+    fig_run.add_argument('--output', required=True)
+    fig_run.set_defaults(func=_domain_adaptation_figures)
     return parser
 
 

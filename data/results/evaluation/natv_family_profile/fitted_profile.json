@@ -1,0 +1,104 @@
+{
+  "status": "FITTED_ON_VALIDATION",
+  "fit_split": "validation",
+  "lambda_grid": [
+    0.5,
+    2.0,
+    5.0,
+    15.0,
+    50.0
+  ],
+  "tau_grid": [
+    5.0,
+    10.0,
+    20.0,
+    35.0,
+    50.0
+  ],
+  "alpha_grid": [
+    0.0,
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.8,
+    0.85,
+    0.9,
+    0.95,
+    1.0
+  ],
+  "full_fit": {
+    "single": {
+      "all_panels": {
+        "profile_global_lambda": 50.0,
+        "profile_local_tau": 10.0,
+        "profile_local_lambda": 5.0,
+        "alpha_esm_profile_global": 0.5,
+        "alpha_esm_profile_local": 0.55,
+        "alpha_esm_task": 0.5
+      },
+      "gate_esm_profile_local": {
+        "a": 5.0,
+        "b": -3.0
+      },
+      "gate_esm_task": {
+        "a": 5.0,
+        "b": -3.0
+      }
+    },
+    "region": {
+      "NMNAT": {
+        "profile_global_lambda": 50.0,
+        "profile_local_tau": 10.0,
+        "profile_local_lambda": 5.0,
+        "alpha_esm_profile_global": 0.3,
+        "alpha_esm_profile_local": 0.35,
+        "alpha_esm_task": 0.3
+      },
+      "Nudix": {
+        "profile_global_lambda": 50.0,
+        "profile_local_tau": 10.0,
+        "profile_local_lambda": 5.0,
+        "alpha_esm_profile_global": 0.6,
+        "alpha_esm_profile_local": 0.65,
+        "alpha_esm_task": 0.6
+      },
+      "global": {
+        "profile_global_lambda": 50.0,
+        "profile_local_tau": 10.0,
+        "profile_local_lambda": 5.0,
+        "alpha_esm_profile_global": 0.4,
+        "alpha_esm_profile_local": 0.5,
+        "alpha_esm_task": 0.4
+      },
+      "linker": {
+        "profile_global_lambda": 50.0,
+        "profile_local_tau": 10.0,
+        "profile_local_lambda": 15.0,
+        "alpha_esm_profile_global": 0.65,
+        "alpha_esm_profile_local": 0.65,
+        "alpha_esm_task": 0.6
+      },
+      "random": {
+        "profile_global_lambda": 50.0,
+        "profile_local_tau": 10.0,
+        "profile_local_lambda": 5.0,
+        "alpha_esm_profile_global": 0.5,
+        "alpha_esm_profile_local": 0.55,
+        "alpha_esm_task": 0.45
+      }
+    }
+  },
+  "profile_dir": "data/results/preprocessing/natv_family_profile"
+}

@@ -1,0 +1,65 @@
+{
+  "status": "COMPLETED",
+  "n_proteins": 231,
+  "n_components": 44,
+  "n_nmnat_queries": 1386,
+  "arms": {
+    "esm": {
+      "cognate_mean_nll": 1.7060890201354852,
+      "shuffled_mean_nll": 1.7170172181102539,
+      "shuffled_minus_cognate": {
+        "groups": 44,
+        "mean": 0.010928197974768654,
+        "ci95": [
+          0.0034926612247012014,
+          0.020070632067460552
+        ]
+      },
+      "components_helped_by_cognate": 29,
+      "total_components": 44
+    },
+    "deterministic": {
+      "cognate_mean_nll": 1.780477007757328,
+      "shuffled_mean_nll": 1.794395381686209,
+      "shuffled_minus_cognate": {
+        "groups": 44,
+        "mean": 0.013918373928881582,
+        "ci95": [
+          0.005531469230147181,
+          0.02534626317867452
+        ]
+      },
+      "components_helped_by_cognate": 34,
+      "total_components": 44
+    },
+    "mixture": {
+      "cognate_mean_nll": 1.656257247051856,
+      "shuffled_mean_nll": 1.6681091539163413,
+      "shuffled_minus_cognate": {
+        "groups": 44,
+        "mean": 0.011851906864485638,
+        "ci95": [
+          0.00446560181406471,
+          0.02146930582254156
+        ]
+      },
+      "components_helped_by_cognate": 32,
+      "total_components": 44
+    },
+    "residual": {
+      "cognate_mean_nll": 1.6952256640365115,
+      "shuffled_mean_nll": 1.7071184321773791,
+      "shuffled_minus_cognate": {
+        "groups": 44,
+        "mean": 0.011892768140867503,
+        "ci95": [
+          0.003959997743089735,
+          0.021695069701281378
+        ]
+      },
+      "components_helped_by_cognate": 30,
+      "total_components": 44
+    }
+  },
+  "code_sha256": "2f735f2110fad4b653271ede6d8cb4d3d2cacbf7121013531ae3529661020cc1"
+}
