@@ -10,6 +10,12 @@ dist/
 /data/weights/
 /data/results/
 
+# Wet-lab raw data stays local; force-add selected metadata if needed.
+/data/raw/wetlab/
+
+# Local YI / Ratchet virtual environment
+/.cache/
+
 # Local agent settings
 CLAUDE.md
 GEMINI.md
