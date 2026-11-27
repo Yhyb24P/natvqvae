@@ -77,3 +77,112 @@ def test_partner_balanced_splits_match_size_and_partner():
         assert d['delta_target_mean_dep_minus_pm'] < -0.25
     tw = _two_way_bootstrap([[0.1, 0.2, 0.3], [0.15, 0.25, 0.35]], n_repeats=200, seed=1)
     assert tw['ci95_two_way'][0] > 0.0 and tw['n_replicates'] == 2 and tw['n_components'] == 3
+
+
+def test_summarize_retrieval_grids_panel_alignment_and_zero_weight_guard():
+    import numpy as np
+    import pytest
+    from natvqvae.backbone_and_structure_checks import _summarize_retrieval_grids
+
+    regions = ['domain_a', 'domain_b', 'global', 'random', 'all_panels']
+    base_full = np.array([
+        [1.0, 2.0, 1.8, 1.9, 1.675],
+        [1.2, 2.2, 2.0, 2.1, 1.875],
+        [0.8, 1.8, 1.6, 1.7, 1.475],
+    ], dtype=np.float64)
+    # Domain-only model evaluated on domain_a & domain_b only (with bogus all_panels equal to 0.5*(a+b))
+    dom_zero = np.array([
+        [1.0, 2.0, np.nan, np.nan, 1.5],
+        [1.2, 2.2, np.nan, np.nan, 1.7],
+        [0.8, 1.8, np.nan, np.nan, 1.3],
+    ], dtype=np.float64)
+    out_regs, grids, _, means, _, contrasts = _summarize_retrieval_grids(
+        {'esmc6b': base_full, 'esmc6b_plus_profile_local_refit': base_full.copy()},
+        {'esmc6b_plus_msa_pairformer_refit': dom_zero},
+        {'esmc6b': base_full, 'esmc6b_plus_profile_local_refit': base_full.copy()},
+        {'esmc6b_plus_msa_pairformer_refit': dom_zero},
+        regions,
+        {'esmc6b_plus_profile_local_refit': 0.0, 'esmc6b_plus_msa_pairformer_refit': 0.0},
+        boot_repeats=100, boot_seed=42,
+    )
+    assert 'domain_panels' in out_regs
+    assert 'all_panels' not in means['esmc6b_plus_msa_pairformer_refit']
+    assert 'all_panels' not in contrasts['esmc6b_plus_msa_pairformer_refit_minus_esmc6b']
+    assert abs(means['esmc6b']['domain_panels'] - 1.5) < 1e-12
+    assert abs(contrasts['esmc6b_plus_msa_pairformer_refit_minus_esmc6b']['domain_panels']['mean']) < 1e-12
+
+    # Inject a discrepancy at alpha=0 -> guard must raise ValueError
+    bad_dom = dom_zero.copy()
+    bad_dom[0, 0] += 0.05
+    with pytest.raises(ValueError, match='Zero-weight mismatch'):
+        _summarize_retrieval_grids(
+            {'esmc6b': base_full}, {'esmc6b_plus_msa_pairformer_refit': bad_dom},
+            {'esmc6b': base_full}, {'esmc6b_plus_msa_pairformer_refit': bad_dom},
+            regions, {'esmc6b_plus_msa_pairformer_refit': 0.0}, boot_repeats=50, boot_seed=1,
+        )
+
+
+def test_msa_pairformer_fast_logits_exact_parity():
+    import torch
+    from natvqvae.backbone_and_structure_checks import _msa_pairformer_fast_logits
+
+    torch.manual_seed(0)
+
+    class _MockCore(torch.nn.Module):
+        def __init__(self, d_m=8, d_p=4):
+            super().__init__()
+            self.p1 = torch.nn.Linear(d_m, d_m)
+            self.t1 = torch.nn.Linear(d_m, d_m)
+            self.o1 = torch.nn.Linear(d_m, d_p)
+            self.b1 = torch.nn.Linear(d_p, d_p)
+            self.fp = torch.nn.Linear(d_m, d_m)
+            self.ft = torch.nn.Linear(d_m, d_m)
+            self.layers = [(self._pwa, self.t1, self._opm, self._pblk)]
+
+        def _pwa(self, msa, pairwise_repr, mask=None):
+            return self.p1(msa) + pairwise_repr.mean(dim=(2, 3)).unsqueeze(1).unsqueeze(-1)
+
+        def _opm(self, msa, **kwargs):
+            h = self.o1(msa.mean(dim=1))
+            return h.unsqueeze(2) + h.unsqueeze(1), None
+
+        def _pblk(self, pairwise_repr, mask=None):
+            return self.b1(pairwise_repr)
+
+        def final_msa_pwa(self, msa, pairwise_repr, mask=None):
+            return self.fp(msa)
+
+        def final_msa_transition(self, msa):
+            return self.ft(msa)
+
+    class _MockModel(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.proj_m = torch.nn.Linear(6, 8)
+            self.proj_p = torch.nn.Linear(6, 4)
+            self.core_stack = _MockCore()
+            self.lm_head = torch.nn.Linear(8, 20)
+
+        def init_representations(self, msa_oh, mask):
+            m = self.proj_m(msa_oh)
+            p = self.proj_p(msa_oh[:, 0, :, :])
+            return m, p.unsqueeze(2) + p.unsqueeze(1)
+
+        def forward(self, msa_oh):
+            m, p = self.init_representations(msa_oh, None)
+            for pwa, trans, opm, pblk in self.core_stack.layers:
+                m = m + pwa(msa=m, pairwise_repr=p, mask=None)
+                m = m + trans(m)
+                u, _ = opm(m, mask=None)
+                p = p + u
+                p = pblk(pairwise_repr=p, mask=None)
+            m = m + self.core_stack.final_msa_pwa(msa=m, pairwise_repr=p, mask=None)
+            m = m + self.core_stack.final_msa_transition(m)
+            return self.lm_head(m[:, :1, :, :])
+
+    model = _MockModel().eval()
+    x = torch.randn(2, 5, 7, 6)
+    with torch.no_grad():
+        ref = model(x)
+        fast = _msa_pairformer_fast_logits(model, x)
+    assert float((ref - fast).abs().max()) == 0.0

@@ -935,9 +935,10 @@ def run_dms_dissociation_and_models(config_path, output, dms_dir='data/results/e
                 lines.append(f'\n### 区域：{dname}（{dres["methods"]["esm"]["n_variants"]} 变异 / {dres["methods"]["esm"]["n_positions"]} 位点）')
                 lines.append('| 方法 | 同位点 WT 恢复 NLL | 总体 DMS ρ | 位点间敏感度 ρ | 位点内替代排序均值 ρ [95% CI] |')
                 lines.append('|---|---:|---:|---:|---|')
-                for m in ('esm', 'profile_global', 'profile_local', 'esm_plus_profile_local',
-                          'gated_esm_plus_profile_local', 'deterministic', 'esm_plus_deterministic',
-                          'residual', 'msa_pairformer', 'esm_plus_msa_pairformer', 'esmc6b'):
+                for m in ('esm', 'profile_global', 'esm_plus_profile_global', 'profile_local',
+                          'esm_plus_profile_local', 'gated_esm_plus_profile_local', 'deterministic',
+                          'esm_plus_deterministic', 'residual', 'msa_pairformer',
+                          'esm_plus_msa_pairformer', 'esmc6b'):
                     mv = dres['methods'][m]
                     lines.append(
                         f'| {m} | {mv["wt_recovery_nll"]:.4f} | {mv["overall_spearman"]:+.4f} | '

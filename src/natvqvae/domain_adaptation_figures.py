@@ -164,11 +164,12 @@ def _plot_fig2_partner_balanced_intervention(cfg, out_dir):
 
     fams = ['NatV', 'RibD', 'TrpCF']
     methods = ['gated_esm_plus_profile_local', 'esm_plus_profile_local',
-               'deterministic', 'esm_plus_deterministic', 'residual']
-    short_m = ['Gated ESM+Local', 'ESM+Local prof.', 'Scratch neural', 'ESM+Scratch', 'Residual adapter']
+               'deterministic', 'esm_plus_deterministic', 'residual', 'esm_plus_residual']
+    short_m = ['Gated ESM+Local', 'ESM+Local prof.', 'Scratch neural', 'ESM+Scratch',
+               'Residual adapter', 'ESM+Residual']
 
-    fig, axes = plt.subplots(2, 3, figsize=(170 / 25.4, 126 / 25.4),
-                             gridspec_kw={'height_ratios': [0.72, 1.28]})
+    fig, axes = plt.subplots(2, 3, figsize=(170 / 25.4, 134 / 25.4),
+                             gridspec_kw={'height_ratios': [0.68, 1.32]})
 
     # Row 0: Covariate balance shifts (Depleted - Control) comparing MatchedRandom vs PartnerMatched
     h0, l0 = [], []

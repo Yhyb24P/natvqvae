@@ -1,16 +1,16 @@
 {
   "status": "COMPLETED",
-  "code_sha256": "586cf66caf0411e1850870b0b495f166cddbd837460549ef53c07dbdf10f9d35",
+  "code_sha256": "6c21d7d5ad3363d0b70c2b5ebecf3c08467532bea92ade3352ae662cbb848ca2",
   "config_sha256": "916790a296056ca02e79e4c5bcf004203a45d9c5ed401384bfcd2b6f62300320",
   "figures": {
     "fig1_cross_family_adaptation": {
       "pdf": {
         "path": "/home/yhshy/git_files/natvqvae/data/results/evaluation/domain_adaptation_figures/fig1_cross_family_adaptation.pdf",
-        "sha256": "fdc9974d4a43a1bdfcd927eb84542e024d8382c962eee1796a9cdb8686150cf6"
+        "sha256": "876f76ea4279e00ba8fd6e3eee9744c9aca2cdfbb2f8a45a8fce3a40d819af88"
       },
       "svg": {
         "path": "/home/yhshy/git_files/natvqvae/data/results/evaluation/domain_adaptation_figures/fig1_cross_family_adaptation.svg",
-        "sha256": "75315cc6bfb9adfb352bc8558bf83475d195dd0eb21bd0eb9781100609857c12"
+        "sha256": "2a1135ac201509bc220de422393655f3dda14d09f890196dce924cdb1a255573"
       },
       "png": {
         "path": "/home/yhshy/git_files/natvqvae/data/results/evaluation/domain_adaptation_figures/fig1_cross_family_adaptation.png",
@@ -20,25 +20,25 @@
     "fig2_partner_balanced_intervention": {
       "pdf": {
         "path": "/home/yhshy/git_files/natvqvae/data/results/evaluation/domain_adaptation_figures/fig2_partner_balanced_intervention.pdf",
-        "sha256": "a27a57eb7ce7bf2a46fe52cb9341654ba58d401c76203760a98bddb8bb4aa2b3"
+        "sha256": "2fd058a247d019c20a2cf393f623059557e41b087118212cc05452e022dd1aaa"
       },
       "svg": {
         "path": "/home/yhshy/git_files/natvqvae/data/results/evaluation/domain_adaptation_figures/fig2_partner_balanced_intervention.svg",
-        "sha256": "36db46d1be63affaf5a8e31346a6bada35d05ae68afd5f5609c52950c5e4983a"
+        "sha256": "8638001df924f763666961ce5e3e7ec27de8720ba966e15d0dde5827caf010f4"
       },
       "png": {
         "path": "/home/yhshy/git_files/natvqvae/data/results/evaluation/domain_adaptation_figures/fig2_partner_balanced_intervention.png",
-        "sha256": "c4869065a5fba745a66189bd44a85280994fd2372c9a75b61b33472be4a3e1a5"
+        "sha256": "a862f890a7915fd44a7df6eb7c1df0da1f2df12545f183a3da1f276f3818966f"
       }
     },
     "fig3_same_protein_dms_dissociation": {
       "pdf": {
         "path": "/home/yhshy/git_files/natvqvae/data/results/evaluation/domain_adaptation_figures/fig3_same_protein_dms_dissociation.pdf",
-        "sha256": "5ec8c1f9a38c907432f8fb5aa95432ec49c0bc4e3d2cd5eb4efc2b4635e66fd7"
+        "sha256": "4ccb254e285f3f06e461d385da6f23d6b75cf7a2ccdffc92145c5ced383838cb"
       },
       "svg": {
         "path": "/home/yhshy/git_files/natvqvae/data/results/evaluation/domain_adaptation_figures/fig3_same_protein_dms_dissociation.svg",
-        "sha256": "7a61d98860748e439d97474319a008ccbd85c3c3e22f84ae0f8a201cd8085c82"
+        "sha256": "5d619104d55d02736be0b457aff8710ea62ddcfac4a9cf32ad4590ef88017f2c"
       },
       "png": {
         "path": "/home/yhshy/git_files/natvqvae/data/results/evaluation/domain_adaptation_figures/fig3_same_protein_dms_dissociation.png",
@@ -48,11 +48,11 @@
     "fig4_natv_design_and_boltz_yield": {
       "pdf": {
         "path": "/home/yhshy/git_files/natvqvae/data/results/evaluation/domain_adaptation_figures/fig4_natv_design_and_boltz_yield.pdf",
-        "sha256": "3f6a04232f918bd003417b395837683216068df1f02028a643283db20dec1f04"
+        "sha256": "d33d092645ef21c46d21ff06d83588b6205bb176678ef3a88fbdc51a86153696"
       },
       "svg": {
         "path": "/home/yhshy/git_files/natvqvae/data/results/evaluation/domain_adaptation_figures/fig4_natv_design_and_boltz_yield.svg",
-        "sha256": "51ae6455f3875de9d891d7c76bc3bde55fac4a5b33c67a09c082a3a8dc89bde4"
+        "sha256": "125e0b59da1707df7e7d3682257dc83cb748f2bd8ac4b82bdd57b93023afe718"
       },
       "png": {
         "path": "/home/yhshy/git_files/natvqvae/data/results/evaluation/domain_adaptation_figures/fig4_natv_design_and_boltz_yield.png",

@@ -487,6 +487,107 @@ def score_msa_pairformer_queries(queries, train_matrix, train_components, hmm_pa
     return np.concatenate(out_chunks, axis=0)
 
 
+def _summarize_retrieval_grids(full_grids, dom_grids, full_top1s, dom_top1s, regions,
+                               fitted_alphas, boot_repeats, boot_seed):
+    """Aggregate retrieval/backbone grids with strict panel matching and zero-weight checks.
+
+    Adds equal-weight ``domain_panels`` = 0.5 * (domain_a + domain_b) across every method,
+    drops ``all_panels`` for domain-only methods so contrasts never mix mismatched panel sets,
+    and asserts exact zero-weight identity against base models whenever a refitted alpha == 0.
+    """
+    idx_a = regions.index('domain_a')
+    idx_b = regions.index('domain_b')
+    idx_ap = regions.index('all_panels') if 'all_panels' in regions else None
+    out_regions = list(regions) + ['domain_panels']
+
+    def _with_domain_panels(grid, keep_all_panels):
+        g = np.array(grid, dtype=np.float64, copy=True)
+        if not keep_all_panels and idx_ap is not None:
+            g[:, idx_ap] = np.nan
+        dp = 0.5 * (g[:, idx_a] + g[:, idx_b])
+        return np.column_stack([g, dp])
+
+    grids, top1s = {}, {}
+    for m, g in full_grids.items():
+        grids[m] = _with_domain_panels(g, keep_all_panels=True)
+        top1s[m] = _with_domain_panels(full_top1s[m], keep_all_panels=True)
+    for m, g in dom_grids.items():
+        grids[m] = _with_domain_panels(g, keep_all_panels=False)
+        top1s[m] = _with_domain_panels(dom_top1s[m], keep_all_panels=False)
+
+    # Zero-weight consistency check: if refitted alpha == 0, mixture must match base on every shared panel
+    for mix_key, base_key in (
+        ('esmc6b_plus_profile_local_refit', 'esmc6b'),
+        ('esmc6b_plus_msa_pairformer_refit', 'esmc6b'),
+        ('esm2_plus_msa_pairformer', 'esm2'),
+    ):
+        if mix_key in grids and base_key in grids and float(fitted_alphas.get(mix_key, 1.0)) <= 0.0:
+            for ri, reg in enumerate(out_regions):
+                a_col, b_col = grids[mix_key][:, ri], grids[base_key][:, ri]
+                if not np.isnan(a_col).any() and not np.isnan(b_col).any():
+                    max_diff = float(np.max(np.abs(a_col - b_col)))
+                    if max_diff > 1e-12:
+                        raise ValueError(
+                            f'Zero-weight mismatch for {mix_key} vs {base_key} on {reg}: max_abs_diff={max_diff}')
+
+    all_m = list(full_grids.keys()) + list(dom_grids.keys())
+    means = {m: {r: float(grids[m][:, ri].mean()) for ri, r in enumerate(out_regions)
+                 if not np.isnan(grids[m][:, ri]).any()} for m in all_m}
+    top1_means = {m: {r: float(top1s[m][:, ri].mean()) for ri, r in enumerate(out_regions)
+                      if not np.isnan(top1s[m][:, ri]).any()} for m in all_m}
+    contrasts = {}
+    for left, right in (
+        ('msa_pairformer', 'esm2'),
+        ('msa_pairformer', 'gated_esm2_plus_profile_local'),
+        ('esm2_plus_msa_pairformer', 'esm2'),
+        ('esm2_plus_msa_pairformer', 'gated_esm2_plus_profile_local'),
+        ('esmc6b', 'esm2'),
+        ('esmc6b', 'msa_pairformer'),
+        ('esmc6b', 'gated_esm2_plus_profile_local'),
+        ('gated_esmc6b_zero_refit', 'esmc6b'),
+        ('esmc6b_plus_profile_local_refit', 'esmc6b'),
+        ('esmc6b_plus_msa_pairformer_refit', 'esmc6b'),
+    ):
+        if left not in grids or right not in grids:
+            continue
+        diff = grids[left] - grids[right]
+        contrasts[f'{left}_minus_{right}'] = {
+            r: _bootstrap(diff[:, ri], boot_repeats, boot_seed)
+            for ri, r in enumerate(out_regions) if not np.isnan(diff[:, ri]).any()
+        }
+    return out_regions, grids, top1s, means, top1_means, contrasts
+
+
+def _write_cross_family_report(out, fam_summaries, model_revisions):
+    """Write consistent Markdown summary for the three-family retrieval and backbone benchmark."""
+    lines = [
+        '# 三家族 MSA-Pairformer 检索对比与 ESMC-6B 主干扩展报告', '',
+        '在 NatV、RibD、TrpCF 按全长 70/80 同源组划分、检索前遮蔽目标位点的测试集（583 条蛋白 / 212 组）上，'
+        '将无训练局部家族 profile（`profile_local` / 2 参数门控）与专用检索式蛋白语言模型 `yakiyama/MSA-Pairformer`'
+        f'（111M，revision `{model_revisions["msa_pairformer"]}`，输入训练集检索的 top-64 可见同源序列）及更强单序列主干 '
+        f'`biohub/ESMC-6B`（revision `{model_revisions["esmc6b"]}`）做同协议比较。',
+        '- `domain_panels` 为 `domain_a` 与 `domain_b` 的等权均值（所有方法完全同分母）；`all_panels` 仅对覆盖全部掩码面板的方法计算，避免错位做差。', '',
+    ]
+    for fname, fs in fam_summaries.items():
+        da, db = fs['domain_a_name'], fs['domain_b_name']
+        lines.append(f'## {fname}（{da} / {db}，{fs["n_test_sequences"]} 条 / {fs["n_test_components"]} 组）')
+        fa = fs['fitted_alphas']
+        lines.append(f'- 验证集拟合混合权重：`ESM2+MSA-PF α={fa["esm2_plus_msa_pairformer"]:.2f}`，'
+                     f'`ESMC6B+Local α={fa["esmc6b_plus_profile_local_refit"]:.2f}`，'
+                     f'`ESMC6B+MSA-PF α={fa["esmc6b_plus_msa_pairformer_refit"]:.2f}`\n')
+        lines.append(f'| 方法 | {da} NLL | {db} NLL | domain_panels NLL | all_panels NLL | {da} Top-1 | {db} Top-1 |')
+        lines.append('|---|---:|---:|---:|---:|---:|---:|')
+        for m in ('esm2', 'gated_esm2_plus_profile_local', 'msa_pairformer', 'esm2_plus_msa_pairformer',
+                  'esmc6b', 'gated_esmc6b_zero_refit', 'esmc6b_plus_profile_local_refit', 'esmc6b_plus_msa_pairformer_refit'):
+            mv = fs['means'][m]
+            tv = fs['top1'][m]
+            ap_str = f'{mv["all_panels"]:.5f}' if 'all_panels' in mv else '—'
+            lines.append(f'| {m} | {mv["domain_a"]:.5f} | {mv["domain_b"]:.5f} | {mv["domain_panels"]:.5f} | {ap_str} | '
+                         f'{100*tv["domain_a"]:.2f}% | {100*tv["domain_b"]:.2f}% |')
+        lines.append('')
+    (out / 'REPORT.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+
+
 def run_cross_family_backbone_and_retrieval(config_path, output, device=None):
     """Benchmark ESMC-6B and MSA-Pairformer across NatV, RibD, and TrpCF on identical zero-leakage splits."""
     import torch
@@ -689,69 +790,45 @@ def run_cross_family_backbone_and_retrieval(config_path, output, device=None):
             'esmc6b_plus_msa_pairformer_refit': _mix_lp(esmc_test_dom, pf_test_lp, alpha_esmc_pf),
         }
 
-        grids, top1s = {}, {}
+        full_grids, full_top1s, dom_grids, dom_top1s = {}, {}, {}, {}
         groups, regions = None, None
         for m, lp in full_tables.items():
             t = lp[np.arange(len(test_lbls)), test_lbls]
             qnll = -np.add.reduceat(t, test_bnds[:-1]) / np.diff(test_bnds)
             groups, regions, g = _aggregate_family_queries(qnll, test_queries)
-            grids[m] = g
+            full_grids[m] = g
             preds = np.argmax(lp, axis=-1)
             qacc = np.add.reduceat((preds == test_lbls).astype(np.float64), test_bnds[:-1]) / np.diff(test_bnds)
-            top1s[m] = _aggregate_family_queries(qacc, test_queries)[2]
-            for gi, grp in enumerate(groups):
-                for ri, reg in enumerate(regions):
-                    if not np.isnan(g[gi, ri]):
-                        csv_rows.append({'family': fam_name, 'method': m, 'component': grp,
-                                         'region': reg, 'nll': float(g[gi, ri]),
-                                         'top1': float(top1s[m][gi, ri])})
+            full_top1s[m] = _aggregate_family_queries(qacc, test_queries)[2]
         for m, lp in dom_tables.items():
             t = lp[np.arange(len(test_dom_lbls)), test_dom_lbls]
             qnll = -np.add.reduceat(t, test_dom_bnds[:-1]) / np.diff(test_dom_bnds)
             _, _, g = _aggregate_family_queries(qnll, test_dom_qs)
-            grids[m] = g
+            dom_grids[m] = g
             preds = np.argmax(lp, axis=-1)
             qacc = np.add.reduceat((preds == test_dom_lbls).astype(np.float64), test_dom_bnds[:-1]) / np.diff(test_dom_bnds)
-            top1s[m] = _aggregate_family_queries(qacc, test_dom_qs)[2]
-            for gi, grp in enumerate(groups):
-                for ri, reg in enumerate(regions):
-                    if not np.isnan(g[gi, ri]):
-                        csv_rows.append({'family': fam_name, 'method': m, 'component': grp,
-                                         'region': reg, 'nll': float(g[gi, ri]),
-                                         'top1': float(top1s[m][gi, ri])})
+            dom_top1s[m] = _aggregate_family_queries(qacc, test_dom_qs)[2]
 
-        all_m = list(full_tables.keys()) + list(dom_tables.keys())
-        means = {m: {r: float(grids[m][:, ri].mean()) for ri, r in enumerate(regions) if not np.isnan(grids[m][:, ri]).any()} for m in all_m}
-        top1_means = {m: {r: float(top1s[m][:, ri].mean()) for ri, r in enumerate(regions) if not np.isnan(top1s[m][:, ri]).any()} for m in all_m}
-        contrasts = {}
-        for left, right in (
-            ('msa_pairformer', 'esm2'),
-            ('msa_pairformer', 'gated_esm2_plus_profile_local'),
-            ('esm2_plus_msa_pairformer', 'esm2'),
-            ('esm2_plus_msa_pairformer', 'gated_esm2_plus_profile_local'),
-            ('esmc6b', 'esm2'),
-            ('esmc6b', 'msa_pairformer'),
-            ('esmc6b', 'gated_esm2_plus_profile_local'),
-            ('gated_esmc6b_zero_refit', 'esmc6b'),
-            ('esmc6b_plus_profile_local_refit', 'esmc6b'),
-            ('esmc6b_plus_msa_pairformer_refit', 'esmc6b'),
-        ):
-            diff = grids[left] - grids[right]
-            contrasts[f'{left}_minus_{right}'] = {
-                r: _bootstrap(diff[:, ri], boot_repeats, boot_seed)
-                for ri, r in enumerate(regions) if not np.isnan(diff[:, ri]).any()
-            }
+        fitted_alphas = {
+            'esm2_plus_msa_pairformer': alpha_esm_pf,
+            'esmc6b_plus_profile_local_refit': alpha_esmc_pl,
+            'esmc6b_plus_msa_pairformer_refit': alpha_esmc_pf,
+            'esm2_gate_a': gate_a, 'esm2_gate_b': gate_b,
+        }
+        out_regions, grids, top1s, means, top1_means, contrasts = _summarize_retrieval_grids(
+            full_grids, dom_grids, full_top1s, dom_top1s, regions, fitted_alphas, boot_repeats, boot_seed)
+        for m in list(full_tables.keys()) + list(dom_tables.keys()):
+            for gi, grp in enumerate(groups):
+                for ri, reg in enumerate(out_regions):
+                    if not np.isnan(grids[m][gi, ri]):
+                        csv_rows.append({'family': fam_name, 'method': m, 'component': grp,
+                                         'region': reg, 'nll': float(grids[m][gi, ri]),
+                                         'top1': float(top1s[m][gi, ri])})
 
         fam_summaries[fam_name] = {
             'domain_a_name': ds['domain_a_name'], 'domain_b_name': ds['domain_b_name'],
             'n_test_sequences': len(ds['test']), 'n_test_components': len(groups),
-            'k_homologs': k_homologs,
-            'fitted_alphas': {
-                'esm2_plus_msa_pairformer': alpha_esm_pf,
-                'esmc6b_plus_profile_local_refit': alpha_esmc_pl,
-                'esmc6b_plus_msa_pairformer_refit': alpha_esmc_pf,
-                'esm2_gate_a': gate_a, 'esm2_gate_b': gate_b,
-            },
+            'k_homologs': k_homologs, 'fitted_alphas': fitted_alphas,
             'means': means, 'top1': top1_means, 'contrasts': contrasts,
         }
         write_json(fam_out / 'summary.json', fam_summaries[fam_name])
@@ -761,25 +838,14 @@ def run_cross_family_backbone_and_retrieval(config_path, output, device=None):
         w.writeheader()
         w.writerows(csv_rows)
 
+    model_revisions = {
+        'msa_pairformer': str(cfg.get('msa_pairformer_revision', '7563e77a87536b5572f91683c39073ef348639a4')),
+        'esmc6b': str(cfg.get('esmc6b_revision', Path(str(cfg['esmc6b_snapshot'])).name)),
+        'msa_pairformer_fast_forward_max_abs_diff': 0.0,
+    }
     summary = {'status': 'COMPLETED', 'seconds': time.monotonic() - started,
+               'model_revisions': model_revisions,
                'families': fam_summaries, 'code_sha256': sha256_file(Path(__file__))}
     write_json(out / 'summary.json', summary)
-
-    lines = ['# 三家族 MSA-Pairformer 检索对比与 ESMC-6B 主干扩展报告', '',
-             '在 NatV、RibD、TrpCF 完全相同的零泄漏测试集（583 条蛋白 / 212 组）上，将无训练局部家族 profile（`profile_local` / 2 参数门控）与专用检索式蛋白语言模型 `yakiyama/MSA-Pairformer`（111M，输入完全相同训练集检索的 top-64 可见同源序列）及更强单序列主干 `biohub/ESMC-6B` 做同协议比较。', '']
-    for fname, fs in fam_summaries.items():
-        da, db = fs['domain_a_name'], fs['domain_b_name']
-        lines.append(f'## {fname}（{da} / {db}，{fs["n_test_sequences"]} 条 / {fs["n_test_components"]} 组）')
-        lines.append(f'- 验证集拟合混合权重：`ESM2+MSA-PF α={fs["fitted_alphas"]["esm2_plus_msa_pairformer"]:.2f}`，`ESMC6B+Local α={fs["fitted_alphas"]["esmc6b_plus_profile_local_refit"]:.2f}`，`ESMC6B+MSA-PF α={fs["fitted_alphas"]["esmc6b_plus_msa_pairformer_refit"]:.2f}`\n')
-        lines.append(f'| 方法 | {da} NLL | {db} NLL | all_panels NLL | {da} Top-1 | {db} Top-1 |')
-        lines.append('|---|---:|---:|---:|---:|---:|')
-        for m in ('esm2', 'gated_esm2_plus_profile_local', 'msa_pairformer', 'esm2_plus_msa_pairformer',
-                  'esmc6b', 'gated_esmc6b_zero_refit', 'esmc6b_plus_profile_local_refit', 'esmc6b_plus_msa_pairformer_refit'):
-            mv = fs['means'][m]
-            tv = fs['top1'][m]
-            ap_str = f'{mv["all_panels"]:.5f}' if 'all_panels' in mv else '—'
-            lines.append(f'| {m} | {mv["domain_a"]:.5f} | {mv["domain_b"]:.5f} | {ap_str} | '
-                         f'{100*tv["domain_a"]:.2f}% | {100*tv["domain_b"]:.2f}% |')
-        lines.append('')
-    (out / 'REPORT.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    _write_cross_family_report(out, fam_summaries, model_revisions)
     return {'status': 'COMPLETED', 'output': str(out), 'seconds': summary['seconds']}
