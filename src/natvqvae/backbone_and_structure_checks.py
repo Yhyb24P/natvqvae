@@ -341,3 +341,445 @@ def run_boltz_single_seq_kvp40_check(config_path, output):
                      f'{ps["mean_nmnat_rmsd_A"]:.3f} | {ps["mean_flank_rmsd_A"]:.3f} |')
     (out / 'REPORT.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
     return {'status': 'COMPLETED', 'output': str(out), 'seconds': summary['seconds']}
+
+
+def score_esmc6b_queries(queries_payload, cfg, work_dir, tag='esmc6b'):
+    """Run offline biohub/ESMC-6B worker on list of {'sequence': str, 'positions': list[int]}."""
+    work_dir = Path(work_dir)
+    work_dir.mkdir(parents=True, exist_ok=True)
+    in_json = work_dir / f'_{tag}_in.json'
+    out_npz = work_dir / f'{tag}_log_probs.npz'
+    payload = {
+        'snapshot_dir': cfg['esmc6b_snapshot'],
+        'aa_order': AA,
+        'batch_size': int(cfg.get('esmc6b_batch_size', 16)),
+        'queries': queries_payload,
+    }
+    in_json.write_text(json.dumps(payload))
+    proc = subprocess.run(
+        [cfg['esmfold2_python'], '-c', ESMC_WORKER_CODE, str(in_json), str(out_npz)],
+        env=_esmfold2_env(cfg), text=True, capture_output=True,
+    )
+    in_json.unlink(missing_ok=True)
+    (work_dir / f'{tag}_worker.log').write_text(proc.stdout + '\n--- STDERR ---\n' + proc.stderr)
+    if proc.returncode != 0:
+        raise RuntimeError(f'ESMC-6B worker ({tag}) failed ({proc.returncode}): {proc.stderr[-1500:]}')
+    return np.load(out_npz, allow_pickle=False)['esmc6b'].astype(np.float32)
+
+
+def _select_diverse_visible_homologs(ids_row, qual_row, train_components, k_homologs=64):
+    """Select up to k_homologs training rows by descending visible identity with component breadth."""
+    order = np.argsort(-np.where(qual_row, ids_row, -1.0))
+    n_avail = int(len(order))
+    k = min(int(k_homologs), n_avail)
+    n_comps = max(1, len(set(train_components)))
+    cap = max(2, min(4, math.ceil(k / n_comps) + 1))
+    picked, comp_cnt, deferred = [], defaultdict(int), []
+    for idx in order:
+        if not qual_row[idx] and len(picked) >= k:
+            break
+        c = train_components[int(idx)]
+        if comp_cnt[c] < cap:
+            picked.append(int(idx))
+            comp_cnt[c] += 1
+            if len(picked) == k:
+                break
+        else:
+            deferred.append(int(idx))
+    if len(picked) < k:
+        picked.extend(deferred[:k - len(picked)])
+    return picked[:k]
+
+
+def _msa_pairformer_fast_logits(model, msa_oh):
+    """Exact GPU-only MSA-Pairformer forward (zero-padding batch, zero .cpu() pair roundtrips; max diff 0.0)."""
+    msa, pair = model.init_representations(msa_oh, None)
+    cs = model.core_stack
+    for pwa, trans, opm, pblk in cs.layers:
+        msa = msa + pwa(msa=msa, pairwise_repr=pair, mask=None)
+        msa = msa + trans(msa)
+        upd, _ = opm(msa=msa, mask=None, msa_mask=None, full_mask=None, pairwise_mask=None, seq_weights=None)
+        pair = pair + upd
+        pair = pblk(pairwise_repr=pair, mask=None)
+    msa = msa + cs.final_msa_pwa(msa=msa, pairwise_repr=pair, mask=None)
+    msa = msa + cs.final_msa_transition(msa)
+    return model.lm_head(msa[:, :1, :, :])
+
+
+def score_msa_pairformer_queries(queries, train_matrix, train_components, hmm_path, n_match_cols,
+                                 hmmalign_bin, device, k_homologs=64, batch_size=4, weights_dir=None):
+    """Score masked queries with offline yakiyama/MSA-Pairformer under strict zero target leakage.
+
+    Target sites are replaced by 'X' before hmmalign; homologs are selected strictly by visible
+    column identity and mapped onto the query sequence coordinates; row 0 carries <mask> at all
+    target sites. Returns concatenated (total_target_sites, 20) float32 log-probs in AA order.
+    """
+    import torch
+    from MSA_Pairformer.dataset import aa2tok_d
+    from MSA_Pairformer.model import MSAPairformer
+    from .family_profile import align_masked_queries_to_hmm, compute_visible_identities
+
+    wdir = str(weights_dir or (Path.home() / '.cache' / 'huggingface' / 'hub'))
+    pf_aa_ids = torch.tensor([aa2tok_d[c] for c in AA], dtype=torch.long, device=device)
+    aa_to_pf = np.asarray([aa2tok_d[c] for c in AA], dtype=np.int64)
+    gap_tok = int(aa2tok_d['-'])
+    mask_tok = int(aa2tok_d['<mask>'])
+
+    # Align all masked queries to training HMM (zero target leakage)
+    align_reqs = [{'query_id': f'q{i}', 'sequence': q['sequence'], 'local_positions_0based': q['positions']}
+                  for i, q in enumerate(queries)]
+    q_match, _, res_to_cols = align_masked_queries_to_hmm(
+        align_reqs, hmm_path, n_match_cols, hmmalign_bin=hmmalign_bin, return_res_to_col=True)
+    ids_mat, qual_mat, _, _ = compute_visible_identities(q_match, train_matrix)
+
+    model = MSAPairformer.from_pretrained(device=device, weights_dir=wdir).eval().to(torch.bfloat16)
+
+    # Group queries by exact sequence length so batches need zero sequence padding
+    by_len = defaultdict(list)
+    for qi, q in enumerate(queries):
+        by_len[len(q['sequence'])].append(qi)
+
+    out_chunks = [None] * len(queries)
+    done = 0
+    with torch.inference_mode(), torch.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=device.type == 'cuda'):
+        for seq_len in sorted(by_len):
+            q_indices = by_len[seq_len]
+            # Keep VRAM strictly < 8 GB (avoid CUDA allocator fragmentation / WSL2 shared-RAM paging!)
+            eff_bs = min(int(batch_size), 4 if seq_len <= 380 else 2)
+            for start in range(0, len(q_indices), eff_bs):
+                batch_ids = q_indices[start:start + eff_bs]
+                B = len(batch_ids)
+                S = min(int(k_homologs), train_matrix.shape[0]) + 1
+                toks = np.full((B, S, seq_len), gap_tok, dtype=np.int64)
+                for bi, qi in enumerate(batch_ids):
+                    seq = queries[qi]['sequence']
+                    pos = queries[qi]['positions']
+                    q_row = np.asarray([aa2tok_d.get(ch, aa2tok_d['X']) for ch in seq], dtype=np.int64)
+                    q_row[pos] = mask_tok
+                    toks[bi, 0] = q_row
+                    hom_idx = _select_diverse_visible_homologs(ids_mat[qi], qual_mat[qi], train_components, k_homologs=S - 1)
+                    rtc = res_to_cols[qi]
+                    mapped = rtc >= 0
+                    cols_mapped = rtc[mapped]
+                    for hi, tr_i in enumerate(hom_idx):
+                        tr_vals = train_matrix[tr_i, cols_mapped]
+                        row_h = np.full(seq_len, gap_tok, dtype=np.int64)
+                        valid_aa = tr_vals >= 0
+                        m_idx = np.where(mapped)[0][valid_aa]
+                        row_h[m_idx] = aa_to_pf[tr_vals[valid_aa]]
+                        toks[bi, hi + 1] = row_h
+
+                tok_t = torch.from_numpy(toks).to(device)
+                msa_oh = torch.nn.functional.one_hot(tok_t, num_classes=28).to(torch.bfloat16)
+                logits = _msa_pairformer_fast_logits(model, msa_oh)[:, 0]  # (B, L, 26)
+                for bi, qi in enumerate(batch_ids):
+                    pos_t = torch.tensor(queries[qi]['positions'], dtype=torch.long, device=device)
+                    sub = logits[bi].index_select(0, pos_t).index_select(1, pf_aa_ids).float()
+                    out_chunks[qi] = sub.log_softmax(dim=-1).cpu().numpy().astype(np.float32)
+                done += B
+                if done % 400 < B or done == len(queries):
+                    print(json.dumps({'msa_pairformer_done': done, 'total': len(queries)}), flush=True)
+            if device.type == 'cuda':
+                torch.cuda.empty_cache()
+    del model
+    if device.type == 'cuda':
+        torch.cuda.empty_cache()
+    return np.concatenate(out_chunks, axis=0)
+
+
+def run_cross_family_backbone_and_retrieval(config_path, output, device=None):
+    """Benchmark ESMC-6B and MSA-Pairformer across NatV, RibD, and TrpCF on identical zero-leakage splits."""
+    import torch
+    from .domain_intervention import (
+        _aggregate_family_queries,
+        _natv_panels_for_record,
+        generic_two_domain_panels,
+        load_family_dataset,
+    )
+    from .family_profile import DEFAULT_HMMALIGN, evaluate_profiles_on_queries
+    from .model import FrozenEncoder
+
+    cfg = load_yaml(config_path)
+    out = Path(output)
+    if out.exists() and any(out.iterdir()):
+        raise FileExistsError(f'Cross-family retrieval output already contains files: {out}')
+    out.mkdir(parents=True, exist_ok=True)
+
+    int_cfg = load_yaml(cfg['intervention_config'])
+    device = torch.device(device or ('cuda' if torch.cuda.is_available() else 'cpu'))
+    mask_seed = int(int_cfg.get('mask_seed', 7401))
+    boot_repeats = int(cfg.get('bootstrap_repeats', 2000))
+    boot_seed = int(cfg.get('bootstrap_seed', 20261127))
+    k_homologs = int(cfg.get('msa_pairformer_k', 64))
+    pf_batch = int(cfg.get('msa_pairformer_batch_size', 6))
+    alpha_grid = [round(i * 0.05, 2) for i in range(21)]
+    tools_cfg = int_cfg.get('tools', {})
+    hmmalign_bin = tools_cfg.get('hmmalign', DEFAULT_HMMALIGN)
+    int_results_root = Path(cfg.get('intervention_results_dir', 'data/results/evaluation/domain_homology_intervention'))
+
+    started = time.monotonic()
+    fam_summaries = {}
+    csv_rows = []
+
+    for fam_name, fam_spec in int_cfg['families'].items():
+        if not fam_spec.get('enabled', True):
+            continue
+        fam_out = out / fam_name
+        fam_out.mkdir(parents=True, exist_ok=True)
+        ds = load_family_dataset(fam_name, fam_spec)
+        if ds['is_natv']:
+            val_queries = [{'record': r, 'panel': p} for r in ds['validation'] for p in _natv_panels_for_record(r, mask_seed)]
+            test_queries = [{'record': r, 'panel': p} for r in ds['test'] for p in _natv_panels_for_record(r, mask_seed)]
+        else:
+            val_queries = [{'record': r, 'panel': p} for r in ds['validation'] for p in generic_two_domain_panels(r, mask_seed)]
+            test_queries = [{'record': r, 'panel': p} for r in ds['test'] for p in generic_two_domain_panels(r, mask_seed)]
+
+        # 1) Frozen ESM-2 log-probs on val & test
+        encoder = FrozenEncoder(int_cfg['esm_model'], device=device)
+        @torch.no_grad()
+        def _exp_esm(qs):
+            arrs, lbls = [], []
+            with torch.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=device.type == 'cuda'):
+                for s in range(0, len(qs), 8):
+                    b = qs[s:s + 8]
+                    lp, _, _ = encoder.amino_acid_log_probs(
+                        [q['record'].sequence for q in b], [q['panel']['positions'] for q in b])
+                    for bi, q in enumerate(b):
+                        ps = q['panel']['positions']
+                        arrs.append(lp[bi, ps].float().cpu().numpy())
+                        lbls.extend(AA.index(q['record'].sequence[p]) for p in ps)
+            bnds = np.cumsum([0, *[len(q['panel']['positions']) for q in qs]])
+            return np.concatenate(arrs, axis=0), np.asarray(lbls, dtype=np.int64), bnds
+
+        esm_val_lp, val_lbls, val_bnds = _exp_esm(val_queries)
+        esm_test_lp, test_lbls, test_bnds = _exp_esm(test_queries)
+        del encoder
+        if device.type == 'cuda':
+            torch.cuda.empty_cache()
+
+        # 2) Reuse exact Full training HMM profile built in domain_homology_intervention
+        prof_dir = int_results_root / fam_name / 'profiles_Full'
+        hmm_path = prof_dir / 'full_length.hmm'
+        prof_npz = np.load(prof_dir / 'full_length_profile.npz', allow_pickle=False)
+        train_matrix = prof_npz['train_matrix']
+        train_ids_hmm = [str(x) for x in prof_npz['train_ids'].tolist()]
+        comp_by_id = {r.sequence_id: r.component for r in ds['train']}
+        train_comps = [comp_by_id[u] for u in train_ids_hmm]
+        n_match = int(train_matrix.shape[1])
+
+        # Also score zero-leakage profile_local on val & test (reusing the exact Full training HMM!)
+        from .domain_intervention import _component_weights, _two_domain_slicer
+        prof_res = evaluate_profiles_on_queries(
+            ds['train'], ds['validation'], ds['test'], val_queries, test_queries,
+            esm_val_lp, esm_test_lp, val_lbls, test_lbls, val_bnds, test_bnds,
+            _two_domain_slicer, lambda r: r if r in ('domain_a', 'domain_b') else 'full_length',
+            _component_weights(ds['train']), fam_out / 'profiles_cache', tools_cfg,
+            [0.5, 2.0, 5.0, 15.0, 50.0], [5.0, 10.0, 20.0, 35.0, 50.0], alpha_grid,
+        )
+        pl_val_lp = prof_res['val_site_log_probs']['profile_local']
+        pl_test_lp = prof_res['test_site_log_probs']['profile_local']
+        test_max_vid = prof_res['test_max_vis_id']
+        gate_a = float(prof_res['fitted']['gate_a'])
+        gate_b = float(prof_res['fitted']['gate_b'])
+
+        # 3) Score MSA-Pairformer on ALL domain_a + domain_b queries (and 1-per-component balanced val domain queries)
+        #    and score ESMC-6B on ALL panels (domain_a, domain_b, global, random, all_panels)!
+        val_rep_ids = {}
+        for r in sorted(ds['validation'], key=lambda x: x.sequence_id):
+            val_rep_ids.setdefault(r.component, r.sequence_id)
+        val_rep_set = set(val_rep_ids.values())
+        val_dom_idx = [i for i, q in enumerate(val_queries)
+                       if q['record'].sequence_id in val_rep_set and q['panel']['region'] in ('domain_a', 'domain_b')]
+        test_dom_idx = [i for i, q in enumerate(test_queries) if q['panel']['region'] in ('domain_a', 'domain_b')]
+
+        def _slice_sites(site_arr, bnds, q_idx_list):
+            idx_cat = np.concatenate([np.arange(int(bnds[i]), int(bnds[i + 1])) for i in q_idx_list])
+            return site_arr[idx_cat]
+
+        val_dom_qs = [val_queries[i] for i in val_dom_idx]
+        test_dom_qs = [test_queries[i] for i in test_dom_idx]
+        val_dom_bnds = np.cumsum([0, *[len(q['panel']['positions']) for q in val_dom_qs]])
+        test_dom_bnds = np.cumsum([0, *[len(q['panel']['positions']) for q in test_dom_qs]])
+        val_dom_lbls = _slice_sites(val_lbls, val_bnds, val_dom_idx)
+        test_dom_lbls = _slice_sites(test_lbls, test_bnds, test_dom_idx)
+        esm_val_dom = _slice_sites(esm_val_lp, val_bnds, val_dom_idx)
+        pl_val_dom = _slice_sites(pl_val_lp, val_bnds, val_dom_idx)
+        esm_test_dom = _slice_sites(esm_test_lp, test_bnds, test_dom_idx)
+
+        pf_val_lp = score_msa_pairformer_queries(
+            [{'sequence': q['record'].sequence, 'positions': q['panel']['positions']} for q in val_dom_qs],
+            train_matrix, train_comps, hmm_path, n_match, hmmalign_bin, device,
+            k_homologs=k_homologs, batch_size=pf_batch)
+        pf_test_lp = score_msa_pairformer_queries(
+            [{'sequence': q['record'].sequence, 'positions': q['panel']['positions']} for q in test_dom_qs],
+            train_matrix, train_comps, hmm_path, n_match, hmmalign_bin, device,
+            k_homologs=k_homologs, batch_size=pf_batch)
+
+        # 4) Score frozen biohub/ESMC-6B on val calibration subset & ALL test panels
+        val_cal_idx = [i for i, q in enumerate(val_queries) if q['record'].sequence_id in val_rep_set]
+        val_cal_qs = [val_queries[i] for i in val_cal_idx]
+        val_cal_lbls = _slice_sites(val_lbls, val_bnds, val_cal_idx)
+        val_cal_bnds = np.cumsum([0, *[len(q['panel']['positions']) for q in val_cal_qs]])
+        pl_val_cal = _slice_sites(pl_val_lp, val_bnds, val_cal_idx)
+
+        esmc_val_lp = score_esmc6b_queries(
+            [{'sequence': q['record'].sequence, 'positions': q['panel']['positions']} for q in val_cal_qs],
+            cfg, fam_out / 'esmc_val', tag='esmc6b_val')
+        esmc_test_lp = score_esmc6b_queries(
+            [{'sequence': q['record'].sequence, 'positions': q['panel']['positions']} for q in test_queries],
+            cfg, fam_out / 'esmc_test', tag='esmc6b_test')
+        # Extract matching domain sites from ESMC-6B val & test for MSA-Pairformer pairing
+        val_cal_dom_local = [i for i, q in enumerate(val_cal_qs) if q['panel']['region'] in ('domain_a', 'domain_b')]
+        esmc_val_dom = _slice_sites(esmc_val_lp, val_cal_bnds, val_cal_dom_local)
+        esmc_test_dom = _slice_sites(esmc_test_lp, test_bnds, test_dom_idx)
+
+        def _fit_alpha_on(qs_list, lbls_v, bnds_v, base_v, add_v):
+            vgs = sorted({q['record'].component for q in qs_list})
+            g_i = {g: [i for i, q in enumerate(qs_list) if q['record'].component == g] for g in vgs}
+            g_w = {g: [qs_list[i]['panel']['weight'] for i in g_i[g]] for g in vgs}
+            best_a, best_l = 0.0, float('inf')
+            for a in alpha_grid:
+                mlp = base_v if a <= 0 else (add_v if a >= 1 else np.logaddexp(
+                    math.log(1.0 - a) + base_v.astype(np.float64), math.log(a) + add_v.astype(np.float64)))
+                t = mlp[np.arange(len(lbls_v)), lbls_v]
+                qn = -np.add.reduceat(t, bnds_v[:-1]) / np.diff(bnds_v)
+                loss = float(np.mean([np.average(qn[g_i[g]], weights=g_w[g]) for g in vgs]))
+                if loss < best_l:
+                    best_l, best_a = loss, float(a)
+            return best_a
+
+        def _mix_lp(a_lp, b_lp, alpha):
+            if alpha <= 0:
+                return a_lp.astype(np.float64)
+            if alpha >= 1:
+                return b_lp.astype(np.float64)
+            return np.logaddexp(math.log(1.0 - alpha) + a_lp.astype(np.float64),
+                                math.log(alpha) + b_lp.astype(np.float64))
+
+        alpha_esm_pf = _fit_alpha_on(val_dom_qs, val_dom_lbls, val_dom_bnds, esm_val_dom, pf_val_lp)
+        alpha_esmc_pl = _fit_alpha_on(val_cal_qs, val_cal_lbls, val_cal_bnds, esmc_val_lp, pl_val_cal)
+        alpha_esmc_pf = _fit_alpha_on(val_dom_qs, val_dom_lbls, val_dom_bnds, esmc_val_dom, pf_val_lp)
+
+        # Zero-refit transfer of family-fitted ESM-2 gate onto ESMC-6B
+        q_alpha_gate = 1.0 / (1.0 + np.exp(-np.clip(gate_a * test_max_vid + gate_b, -30.0, 30.0)))
+        site_alpha_gate = np.repeat(q_alpha_gate, np.diff(test_bnds))[:, None]
+        gated_esmc_zero_refit = np.logaddexp(
+            np.log(np.clip(1.0 - site_alpha_gate, 1e-12, 1.0)) + esmc_test_lp.astype(np.float64),
+            np.log(np.clip(site_alpha_gate, 1e-12, 1.0)) + pl_test_lp.astype(np.float64),
+        )
+        gated_esm_pl = np.logaddexp(
+            np.log(np.clip(1.0 - site_alpha_gate, 1e-12, 1.0)) + esm_test_lp.astype(np.float64),
+            np.log(np.clip(site_alpha_gate, 1e-12, 1.0)) + pl_test_lp.astype(np.float64),
+        )
+
+        # Full-panel tables (domain_a, domain_b, global, random, all_panels)
+        full_tables = {
+            'esm2': esm_test_lp.astype(np.float64),
+            'profile_local': pl_test_lp.astype(np.float64),
+            'esm2_plus_profile_local': _mix_lp(esm_test_lp, pl_test_lp, float(prof_res['fitted']['alpha_local'])),
+            'gated_esm2_plus_profile_local': gated_esm_pl,
+            'esmc6b': esmc_test_lp.astype(np.float64),
+            'esmc6b_plus_profile_local_refit': _mix_lp(esmc_test_lp, pl_test_lp, alpha_esmc_pl),
+            'gated_esmc6b_zero_refit': gated_esmc_zero_refit,
+        }
+        # Domain-panel tables (complete domain_a & domain_b panels across all 583 test proteins)
+        dom_tables = {
+            'msa_pairformer': pf_test_lp.astype(np.float64),
+            'esm2_plus_msa_pairformer': _mix_lp(esm_test_dom, pf_test_lp, alpha_esm_pf),
+            'esmc6b_plus_msa_pairformer_refit': _mix_lp(esmc_test_dom, pf_test_lp, alpha_esmc_pf),
+        }
+
+        grids, top1s = {}, {}
+        groups, regions = None, None
+        for m, lp in full_tables.items():
+            t = lp[np.arange(len(test_lbls)), test_lbls]
+            qnll = -np.add.reduceat(t, test_bnds[:-1]) / np.diff(test_bnds)
+            groups, regions, g = _aggregate_family_queries(qnll, test_queries)
+            grids[m] = g
+            preds = np.argmax(lp, axis=-1)
+            qacc = np.add.reduceat((preds == test_lbls).astype(np.float64), test_bnds[:-1]) / np.diff(test_bnds)
+            top1s[m] = _aggregate_family_queries(qacc, test_queries)[2]
+            for gi, grp in enumerate(groups):
+                for ri, reg in enumerate(regions):
+                    if not np.isnan(g[gi, ri]):
+                        csv_rows.append({'family': fam_name, 'method': m, 'component': grp,
+                                         'region': reg, 'nll': float(g[gi, ri]),
+                                         'top1': float(top1s[m][gi, ri])})
+        for m, lp in dom_tables.items():
+            t = lp[np.arange(len(test_dom_lbls)), test_dom_lbls]
+            qnll = -np.add.reduceat(t, test_dom_bnds[:-1]) / np.diff(test_dom_bnds)
+            _, _, g = _aggregate_family_queries(qnll, test_dom_qs)
+            grids[m] = g
+            preds = np.argmax(lp, axis=-1)
+            qacc = np.add.reduceat((preds == test_dom_lbls).astype(np.float64), test_dom_bnds[:-1]) / np.diff(test_dom_bnds)
+            top1s[m] = _aggregate_family_queries(qacc, test_dom_qs)[2]
+            for gi, grp in enumerate(groups):
+                for ri, reg in enumerate(regions):
+                    if not np.isnan(g[gi, ri]):
+                        csv_rows.append({'family': fam_name, 'method': m, 'component': grp,
+                                         'region': reg, 'nll': float(g[gi, ri]),
+                                         'top1': float(top1s[m][gi, ri])})
+
+        all_m = list(full_tables.keys()) + list(dom_tables.keys())
+        means = {m: {r: float(grids[m][:, ri].mean()) for ri, r in enumerate(regions) if not np.isnan(grids[m][:, ri]).any()} for m in all_m}
+        top1_means = {m: {r: float(top1s[m][:, ri].mean()) for ri, r in enumerate(regions) if not np.isnan(top1s[m][:, ri]).any()} for m in all_m}
+        contrasts = {}
+        for left, right in (
+            ('msa_pairformer', 'esm2'),
+            ('msa_pairformer', 'gated_esm2_plus_profile_local'),
+            ('esm2_plus_msa_pairformer', 'esm2'),
+            ('esm2_plus_msa_pairformer', 'gated_esm2_plus_profile_local'),
+            ('esmc6b', 'esm2'),
+            ('esmc6b', 'msa_pairformer'),
+            ('esmc6b', 'gated_esm2_plus_profile_local'),
+            ('gated_esmc6b_zero_refit', 'esmc6b'),
+            ('esmc6b_plus_profile_local_refit', 'esmc6b'),
+            ('esmc6b_plus_msa_pairformer_refit', 'esmc6b'),
+        ):
+            diff = grids[left] - grids[right]
+            contrasts[f'{left}_minus_{right}'] = {
+                r: _bootstrap(diff[:, ri], boot_repeats, boot_seed)
+                for ri, r in enumerate(regions) if not np.isnan(diff[:, ri]).any()
+            }
+
+        fam_summaries[fam_name] = {
+            'domain_a_name': ds['domain_a_name'], 'domain_b_name': ds['domain_b_name'],
+            'n_test_sequences': len(ds['test']), 'n_test_components': len(groups),
+            'k_homologs': k_homologs,
+            'fitted_alphas': {
+                'esm2_plus_msa_pairformer': alpha_esm_pf,
+                'esmc6b_plus_profile_local_refit': alpha_esmc_pl,
+                'esmc6b_plus_msa_pairformer_refit': alpha_esmc_pf,
+                'esm2_gate_a': gate_a, 'esm2_gate_b': gate_b,
+            },
+            'means': means, 'top1': top1_means, 'contrasts': contrasts,
+        }
+        write_json(fam_out / 'summary.json', fam_summaries[fam_name])
+
+    with (out / 'group_scores.csv').open('w', newline='') as handle:
+        w = csv.DictWriter(handle, fieldnames=['family', 'method', 'component', 'region', 'nll', 'top1'])
+        w.writeheader()
+        w.writerows(csv_rows)
+
+    summary = {'status': 'COMPLETED', 'seconds': time.monotonic() - started,
+               'families': fam_summaries, 'code_sha256': sha256_file(Path(__file__))}
+    write_json(out / 'summary.json', summary)
+
+    lines = ['# 三家族 MSA-Pairformer 检索对比与 ESMC-6B 主干扩展报告', '',
+             '在 NatV、RibD、TrpCF 完全相同的零泄漏测试集（583 条蛋白 / 212 组）上，将无训练局部家族 profile（`profile_local` / 2 参数门控）与专用检索式蛋白语言模型 `yakiyama/MSA-Pairformer`（111M，输入完全相同训练集检索的 top-64 可见同源序列）及更强单序列主干 `biohub/ESMC-6B` 做同协议比较。', '']
+    for fname, fs in fam_summaries.items():
+        da, db = fs['domain_a_name'], fs['domain_b_name']
+        lines.append(f'## {fname}（{da} / {db}，{fs["n_test_sequences"]} 条 / {fs["n_test_components"]} 组）')
+        lines.append(f'- 验证集拟合混合权重：`ESM2+MSA-PF α={fs["fitted_alphas"]["esm2_plus_msa_pairformer"]:.2f}`，`ESMC6B+Local α={fs["fitted_alphas"]["esmc6b_plus_profile_local_refit"]:.2f}`，`ESMC6B+MSA-PF α={fs["fitted_alphas"]["esmc6b_plus_msa_pairformer_refit"]:.2f}`\n')
+        lines.append(f'| 方法 | {da} NLL | {db} NLL | all_panels NLL | {da} Top-1 | {db} Top-1 |')
+        lines.append('|---|---:|---:|---:|---:|---:|')
+        for m in ('esm2', 'gated_esm2_plus_profile_local', 'msa_pairformer', 'esm2_plus_msa_pairformer',
+                  'esmc6b', 'gated_esmc6b_zero_refit', 'esmc6b_plus_profile_local_refit', 'esmc6b_plus_msa_pairformer_refit'):
+            mv = fs['means'][m]
+            tv = fs['top1'][m]
+            ap_str = f'{mv["all_panels"]:.5f}' if 'all_panels' in mv else '—'
+            lines.append(f'| {m} | {mv["domain_a"]:.5f} | {mv["domain_b"]:.5f} | {ap_str} | '
+                         f'{100*tv["domain_a"]:.2f}% | {100*tv["domain_b"]:.2f}% |')
+        lines.append('')
+    (out / 'REPORT.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    return {'status': 'COMPLETED', 'output': str(out), 'seconds': summary['seconds']}

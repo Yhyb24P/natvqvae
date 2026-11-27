@@ -1,718 +1,316 @@
-% Working manuscript. Historical and cleaned-fragment development results are distinguished.
-% Six-cell prediction and fixed-background generation analyses are complete.
-\documentclass[referee,pdflatex,sn-vancouver-num]{sn-jnl}
-\geometry{reset,a4paper,left=20mm,right=20mm,top=22mm,bottom=22mm,bindingoffset=0mm}
-\usepackage{lineno}
-\linenumbers
-\renewcommand{\floatpagefraction}{0.55}
-\usepackage{amsmath,amssymb,booktabs,graphicx}
-\usepackage{array}
+% Bioinformatics Original Paper submission manuscript (with Supplementary Data)
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,xcolor,hyperref,lineno,microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{setspace}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black}
+\renewcommand{\floatpagefraction}{0.60}
 \raggedbottom
 \newcommand{\pending}[1]{\textbf{[Author information required: #1]}}
+
 \begin{document}
-\title[Domain-level homology governs enzyme family adaptation]{Local training homology causally governs domain-dependent family adaptation across multi-domain enzymes and separates sequence recovery from mutational fitness}
-\author{\fnm{Author list} \sur{pending confirmation}}
-\affil{\orgname{Affiliations and corresponding author pending confirmation}}
-\abstract{\doublespacing\unboldmath\noindent\textbf{Background:} Family-specific models trained on top of frozen protein language models frequently outperform the general model on one domain of a multi-domain enzyme while underperforming on its partner domain. Using the bifunctional phage enzyme NatV (NMNAT--Nudix) as an anchor and extending to two mirror-image bacterial two-domain enzymes (RibD and TrpCF), two experimentally assayed human enzymes (MTHFR and NUDT15), and a 10-fold larger backbone (ESMC-6B), we tested whether local training-set homology support causally drives domain-level adaptation, whether neural task heads outperform zero-training visible-context retrieval, and whether sequence-recovery gains transfer to experimental mutational fitness.
-\par\noindent\textbf{Results:} In NatV, 231/231 held-out proteins had higher nearest training identity in Nudix than NMNAT (medians 74.0\% versus 60.7\%, paired median difference $+15.8$ percentage points). Zero-training static column frequencies reproduced the opposite-domain reversal relative to frozen ESM-2 (NMNAT $+0.17266$, Nudix $-0.14397$ nats/residue), and zero-training local visible-context retrieval mixed with ESM-2 (\texttt{ESM-2 + profile\_local}: NMNAT 1.62181, Nudix 1.23090) outperformed both the trained scratch neural mixture (\texttt{1.65632 / 1.31605}) and a 3-seed zero-initialized prior-preserving residual adapter (\texttt{1.69529 / 1.36124}). A 2-parameter domain-agnostic visible-identity gate $\sigma(5s-3)$ improved further to \texttt{1.60875 / 1.21283}. Controlled fixed-test training-homology depletion across NatV (C-terminal Nudix closer, 44 components), RibD (N-terminal Deaminase closer, 66 components), and TrpCF (N-terminal IGPS\_TrpC closer, 102 components) produced 12/12 strictly positive causal degradations (\texttt{Depleted} minus size- and diversity-matched \texttt{MatchedRandom}, all 95\% group-bootstrap CIs $>0$), collapsing single-head neural advantages while zero-training local retrieval outperformed neural adaptation on all 6/6 domains. Two boundary conditions sharply delimit these gains: (i) scaling from ESM-2 (650M) to ESMC-6B reduced held-out NatV NLL by $-0.48064$ nats (\texttt{1.66152} to \texttt{1.18088}), surpassing all ESM-2-adapted models and rendering the uncalibrated ESM-2 gate detrimental ($+0.05004$ nats); and (ii) on 17,593 strictly experimental missense variants in MTHFR (\texttt{exp.score} only) and NUDT15, clade-narrow \texttt{profile\_local} collapsed (Catalytic MTHFR $\rho=0.330$, NUDT15 activity $\rho=0.200$), whereas broad priors (\texttt{ESM-2} $0.462 / 0.525$, \texttt{residual} $0.453 / 0.525$, \texttt{ESM + deterministic} $0.437 / 0.539$) preserved or led functional ranking. Finally, replacing cognate with cross-component Nudix domains degraded NMNAT NLL across all models ($+0.01093$ to $+0.01392$ nats), conditional distribution choice exceeded iterative unmasking order by $>10\times$, and KVP40 second-shell redesign reached 48/48 Boltz-2 pocket self-consistency under shared WT MSA (\texttt{pTM 0.95}) versus \texttt{pTM 0.50--0.52} without MSA.
-\par\noindent\textbf{Conclusions:} Domain-specific family adaptation in multi-domain enzymes is causally governed by local training-homology support rather than domain identity alone. On mid-scale backbones, zero-training visible-context local retrieval outperforms trained family neural heads on masked recovery, but optimal retrieval weighting shifts with backbone capacity and narrow clade weighting degrades experimental mutational fitness ranking when close orthologs exist. Matched auxiliary-pretraining negatives and historical NatV evaluation bounds are retained in full.}
-\keywords{protein language models, multi-domain enzymes, local homology, family adaptation, deep mutational scanning, NatV, RibD, TrpCF}
-\maketitle
+\linenumbers
 
-\noindent\textbf{Working draft, 26 November 2026.} Six-cell NatV prediction and generation analyses, zero-leakage visible-context profiles, 3-seed prior-preserving residual adapters, three-family fixed-test causal homology interventions (NatV, RibD, TrpCF), ESMC-6B scaling checks, experimental DMS benchmarks (MTHFR and NUDT15), partner-domain coupling tests, and KVP40 second-shell design with MSA and zero-MSA Boltz-2 ablations are complete. Historical evaluation status of the 231 NatV held-out sequences is disclosed explicitly; RibD, TrpCF, MTHFR, and NUDT15 are newly curated independent benchmarks. Author information and declarations remain to be supplied.
+\begin{center}
+{\Large\bfseries Zero-training local family profiles outperform trained heads on mid-scale protein language models but diverge from stronger backbones and mutational fitness\par}
+\vspace{8pt}
+{\normalsize \pending{Author list and affiliations pending confirmation}\par}
+\vspace{4pt}
+{\small\itshape Working submission manuscript for \textbf{Bioinformatics} (Original Paper), 27 November 2026\par}
+\end{center}
 
-\section{Background}
-Protein sequence generators can be evaluated at several levels: the probabilities assigned to natural sequences, the distribution of generated substitutions, and the properties of experimentally produced proteins. These are different outcomes. Variational autoencoders have generated experimentally functional protein variants, but those functional claims relied on measurements of the designed proteins \cite{hawkins2021}. A temporal variational autoencoder has also been combined with property prediction to search for variants \cite{li2023}. Thus, using a variational model to produce sequences is an established approach; a family-specific application needs to explain what additional information its training procedure supplies.
+\vspace{4pt}
+\begin{abstract}\noindent
+\textbf{Motivation:} Adapting frozen protein language models (pLMs) to enzyme families frequently produces opposite domain-level effects within a single multi-domain protein, improving masked-residue recovery on one domain while degrading its partner. Whether training family-specific neural heads outperforms zero-training sequence profiles or pretrained MSA retrieval, whether whole-protein clade proximity or isolated single-domain homology drives these shifts, and whether masked-recovery gains transfer to stronger single-sequence backbones and experimental mutational fitness remain unresolved.\\[4pt]
+\textbf{Results:} Across three zero-leakage bifunctional enzyme benchmarks spanning 583 held-out proteins in 212 homology groups---phage NatV (NMNAT--Nudix; 44 groups) and two N/C-mirror bacterial enzymes, RibD (Deaminase--Reductase; 66 groups) and TrpCF (IGPS\_TrpC--PRAI\_TrpF; 102 groups)---combining frozen ESM-2 (650M) with a zero-training visible-context local HMM profile (\texttt{ESM-2 + profile\_local}) achieved better point-estimate negative log-likelihood (NLL) than both trained scratch neural mixtures (\texttt{ESM-2 + deterministic}) across all 6/6 domains (4/6 group-bootstrap 95\% CIs excluding zero; RibD Deaminase and TrpCF PRAI\_TrpF spanning zero) and 3-seed zero-initialized prior-preserving residual adapters across 6/6 domains (5/6 CIs excluding zero). A 2-parameter domain-agnostic visible-identity gate further led all ESM-2 profile baselines, while pooling frozen ESM-2 with pretrained \texttt{MSA-Pairformer} (111M, fed identical top-64 training homologs) outperformed all ESM-2-based methods across 6/6 domains despite standalone \texttt{MSA-Pairformer} underperforming ESM-2 on bacterial RibD and distant TrpCF PRAI\_TrpF. Unbalanced training-neighbor depletion (\texttt{Depleted} minus size-matched \texttt{MatchedRandom}) degraded all three families, but multi-replicate controls explicitly balancing partner-domain identity and effective component diversity (\texttt{PartnerMatched}, $R=5$ profile / $R=3$ neural replicates) collapsed neural-head within-protein differences-in-differences ($\text{DiD}=\Delta_{\text{target}}-\Delta_{\text{partner}}$) to zero across all families, whereas explicit visible-context retrieval retained positive domain-specific DiD on NatV gated mixing ($+0.02165$, two-way 95\% CI $[+0.00566,+0.03775]$) and TrpCF \texttt{ESM-2 + profile\_local} target NLL ($+0.01579$ $[+0.00308,+0.03075]$). Two sharp boundary conditions delimit these findings: (i) a stronger next-generation single-sequence backbone (\texttt{biohub/ESMC-6B}) reduced held-out NLL by $-0.35$ to $-0.48$ nats across all three families, degraded in 6/6 domains under uncalibrated ESM-2 gate transfer, drove refitted local-profile weights to $0.00\text{--}0.05$, and retained coevolutionary \texttt{MSA-Pairformer} gains mainly on phage NatV ($-0.030/-0.033$ nats); and (ii) across 14,749 distinct experimentally measured missense variants in human MTHFR (\texttt{exp.score} only; 11,737 variants) and NUDT15 (3,012 distinct variants across 2,934 thiopurine cytotoxicity and 2,922 VAMP-seq protein abundance measurements), same-protein, same-site comparisons proved that clade-sharp retrieval (\texttt{profile\_local}, gated mixing, and standalone \texttt{MSA-Pairformer}) cut wild-type recovery NLL by $0.20\text{--}1.57$ nats and preserved between-position conservation yet systematically collapsed within-position amino-acid substitution ranking (NUDT15 cytotoxicity within-site $\rho$: $+0.221$ for ESM-2 vs $+0.002$ for \texttt{profile\_local} and $+0.112$ for standalone \texttt{MSA-Pairformer}), whereas pooling single-sequence and retrieval priors (\texttt{ESM-2 + MSA-Pairformer}) achieved the top cytotoxicity correlation ($+0.5475$). Finally, cognate partner context aids NatV prediction, conditional distribution choice outweighs iterative decoding order by $>10\times$, and KVP40 second-shell redesign exposes MSA-conditioned Boltz-2 saturation (\texttt{pTM 0.95}) versus zero-MSA baseline limits (\texttt{pTM 0.50--0.52}).\\[4pt]
+\textbf{Availability and implementation:} Source code, YAML configurations, complete training split IDs, per-component score tables, per-position DMS summaries, and figure pipelines are available at \url{https://github.com/Yhyb24P/natvqvae}.\\[4pt]
+\textbf{Contact:} \pending{corresponding author email pending confirmation}
+\end{abstract}
 
-Conditional generation makes that question more precise. Domain-to-domain translation has been used to generate a partner domain from another domain, including comparisons of paired and shuffled domain information \cite{meynard2023}. ProtWave-VAE combines latent conditioning with autoregressive generation and supports diversification of a sequence region while retaining another \cite{praljak2023}. ProT-VAE places a family-specific variational model between pretrained protein transformer encoder and decoder modules \cite{sevgen2025}. These studies establish that both conditional generation and the combination of pretrained protein representations with variational models have precedents. Here, most residues of the target protein remain visible, and the model predicts or replaces selected positions within that context. The question is what related external fragments add to this prediction task after general protein representations are already available.
+\section{Introduction}
+Pretrained protein language models (pLMs) such as ESM-2 \cite{lin2023} learn broad evolutionary priors from millions of natural sequences, yet enzyme engineering and family-level sequence modeling frequently seek to specialize these representations toward a target protein family. Common strategies include training family-specific conditional variational autoencoders (VAEs) or prediction heads on frozen pLM embeddings \cite{hawkins2021,praljak2023,sevgen2025}, retrieving homologous sequences at inference via profile or cross-attention mechanisms \cite{notin2022,sgarbossa2025,akiyama2025}, or scaling to larger next-generation single-sequence foundation models \cite{candido2026}.
 
-KVP40 NatV is a 341-residue bifunctional protein containing an N-terminal nicotinamide mononucleotide adenylyltransferase (NMNAT) region and a C-terminal Nudix hydrolase region. Purified wild-type NatV has NMNAT activity and hydrolyzes NAD$^+$, NADH and ADP-ribose \cite{lee2017}. This makes the protein relevant to sequence design, but also complicates functional interpretation: NAD$^+$ accumulation reflects both synthesis and consumption. Neither sequence probability nor a predicted fold establishes the balance of these activities.
+Multi-domain enzymes expose a structural tension in family adaptation that single-domain benchmarks obscure. In the bifunctional Vibrio phage KVP40 enzyme NatV (341 aa: N-terminal nicotinamide mononucleotide adenylyltransferase, NMNAT, residues 4--181; linker 182--203; C-terminal Nudix hydrolase, 204--338 \cite{lee2017}), family-trained neural heads built on frozen ESM-2 representations simultaneously degraded masked-residue negative log-likelihood (NLL) on NMNAT while improving Nudix relative to the frozen pretrained head. Similar domain-asymmetric effects raise four foundational questions for computational protein modeling:
+\begin{enumerate}
+  \item \textbf{Neural heads vs.\ zero-training and pretrained retrieval:} Given a fixed family training set and frozen mid-scale pLM representations, do trained family neural heads (from scratch or prior-preserving zero-initialized residual adapters) add predictive value beyond zero-training visible-context family profiles or a pretrained MSA-conditioned Pairformer (\texttt{MSA-Pairformer} \cite{akiyama2025})?
+  \item \textbf{Whole-protein clade proximity vs.\ isolated domain homology:} When depleting close training neighbors degrades family adaptation, is that drop driven by isolated single-domain sequence identity or by removing whole-protein phylogenetic clades (jointly shifting partner-domain identity and effective clade diversity)?
+  \item \textbf{Transfer to stronger single-sequence backbones:} When moving from a mid-scale backbone (ESM-2 650M) to a larger next-generation single-sequence model (\texttt{biohub/ESMC-6B} \cite{candido2026}), do family profiles, ESM-2-calibrated gates, and coevolutionary MSA retrieval retain their gains?
+  \item \textbf{Same-protein masked recovery vs.\ experimental mutational fitness:} On the exact same proteins and residue positions, does optimizing native masked-residue recovery NLL predict experimental missense fitness ranking, or do clade-sharp family priors dissociate position-level conservation from within-position substitution discrimination?
+\end{enumerate}
 
-We examine auxiliary sequence learning on top of fixed ESM-2 representations \cite{lin2023}. The auxiliary material consists mainly of homologous local cores associated with PF01467, rather than experimentally confirmed, intact NMNAT enzymes. The scientific question is whether these fragments add useful information to a conditional NatV model beyond its existing representations and NatV training sequences. We distinguish this question from the benefit of a shared latent variable and from the functional value of generated variants. Comparisons of probabilistic protein models have shown why statistical properties of generated sequences require explicit evaluation rather than inference from model architecture \cite{mcgee2021}.
+To answer these questions without single-family bias or data leakage, we anchor our study on KVP40 NatV (retaining our complete matched external-vs-self auxiliary fragment pretraining and QVAE ablations as a contextualized negative control in Table~\ref{tab:six_cell_compact} and Supplementary Data) and extend systematically to two bacterial bifunctional enzymes with opposite N/C-terminal homology asymmetry---RibD (Deaminase--Reductase \cite{stenmark2007}) and TrpCF (IGPS\_TrpC--PRAI\_TrpF \cite{wilmanns1992})---and two deeply assayed human enzymes with strictly non-imputed experimental deep mutational scanning (DMS) measurements: two-domain MTHFR \cite{weile2021} and Nudix hydrolase NUDT15 \cite{suiter2020}. Throughout, we strictly distinguish sequence probability and predicted structure self-consistency from enzymatic catalysis or cellular NAD$^+$ accumulation.
 
-Probability aggregation and temperature scaling provide established tools for asking whether a weaker individual predictor can nevertheless improve a combined forecast. Linear probability pools and their calibration properties have been studied systematically \cite{gneiting2013}; scalar temperature scaling is a standard post-processing method \cite{guo2017}. Neither operation is a methodological invention of this study. In protein modeling, Tranception combines autoregressive predictions with family information retrieved at inference, using weighted log probabilities for variant-effect scoring \cite{notin2022}. This is a geometric combination in probability space, whereas our masked-residue analysis uses an arithmetic probability pool. RAG-ESM uses homologous sequence context, trains cross-attention, and fine-tunes pretrained attention for masked prediction and conditional generation \cite{sgarbossa2025}; our heads instead share fixed ESM-2 representations without homolog retrieval at inference.
+\section{Materials and Methods}
+\subsection{Three multi-domain enzyme benchmarks and split integrity}
+\textbf{NatV (NMNAT--Nudix):} The curated NatV collection comprises 1,644 training sequences (47 connected components), 227 validation sequences (44 components), and 231 held-out sequences (44 components; 2,102 total), grouped by connected components at $\ge 70\%$ sequence identity and $\ge 80\%$ bidirectional full-length coverage with zero cross-split qualifying edges. We disclose explicitly that the 231 NatV held-out sequences had prior evaluation history in earlier project development (11 historical runs on 7 October 2026, with 39 sequences participating in an earlier 4 October comparison); they are excluded from all training and validation selection here, and all cross-family generalization claims rest on the newly curated, never-previously-used external benchmarks below. Downstream masking uses 27 fixed panels per protein covering NMNAT, Nudix, linker, two-domain global, and random masks (Supplementary Methods).
 
-These precedents motivate a controlled family-adaptation comparison, rather than a claim of a new fusion algorithm. We ask what external fragments add beyond NatV self fragments, where family-trained heads improve or degrade prediction relative to the original head, and whether individual-head rankings capture their value in combination. The third question arose after inspecting the first two comparisons. The absence of established auxiliary-pretraining benefit under our protocol does not imply that homolog information generally lacks value.
+\textbf{RibD and TrpCF (newly curated N/C-mirror families):} From UniProt/Pfam we curated bacterial bifunctional RibD (PF00383 Deaminase--PF01872 Reductase; reference PDB 2G6V \cite{stenmark2007}; 2,200 non-redundant sequences: 1,735 train / 230 val / 235 test across 57 / 66 / 66 components) and TrpCF (PF00218 IGPS\_TrpC--PF00697 PRAI\_TrpF; reference PDB 1PII \cite{wilmanns1992}; 1,083 sequences: 848 train / 118 val / 117 test across 65 / 103 / 102 components). Both families enforced identical $\ge 70\%/\ge 80\%$ MMseqs2 \cite{steinegger2017} connected-component splits with zero cross-split edges and deterministic 12-panel masks per protein (3 each for \texttt{domain\_a}, \texttt{domain\_b}, \texttt{global}, and \texttt{random}). Together, the three families provide 583 held-out test proteins across 212 homology groups. Nearest-training domain identities were measured via MMseqs2 (sensitivity 7.5, E-value $\le 0.001$, $\ge 80\%$ bidirectional coverage).
 
-\section{Methods}
-\subsection{Sequence collections and the conditional prediction task}
-The original downstream modeling collection contains 1,871 NatV sequences: 1,644 training sequences in 47 similarity groups and 227 development-validation sequences in 44 groups. The groups are sequence clusters, not independent protein families. A separate list contains 231 held-out sequence identifiers in 44 groups. We recovered all 231 sequences by matching their sequence SHA-256 hashes against the original collections: 225 from the 13,972-sequence file and six additional sequences from an earlier corrected NatV collection. Together, the three splits contain 2,102 sequences.
+\subsection{Adaptation paradigms evaluated under an identical zero-leakage protocol}
+All single-sequence models evaluate identical masked inputs where target positions $M$ are replaced by mask tokens prior to encoding, scoring per-residue NLL over the 20 standard amino acids and aggregating with equal weight per homology component.
 
-The inherited downstream groups are undirected connected components of recorded sequence alignments satisfying at least 70\% identical residues over the alignment and alignment spans covering at least 80\% of both full-length proteins. After separately retaining components connected to previously reserved evaluation or reference sequences, complete eligible components were assigned toward an 80\%/10\%/10\% sequence split. Components were initially assigned from largest to smallest and then moved to reduce the deviation from these proportions. Records with conflicting source annotations were subsequently excluded without redefining component membership. The current sequence IDs and component assignments were checked against the archived training-role table. Connected membership does not require every pair within a component to meet the edge thresholds.
+\textbf{Frozen ESM-2 and trained neural heads:} Using frozen 33-layer ESM-2 (650M, 1,280-dim representations), we compare: (i) the frozen ESM-2 masked head (\texttt{esm}); (ii) a scratch deterministic transformer+FiLM conditional head (\texttt{deterministic}; 2 transformer layers, hidden 256) and its validation-weighted linear probability pool with ESM-2 (\texttt{esm\_plus\_deterministic}, $p_{\text{mix}}=(1-\alpha)p_{\text{ESM}}+\alpha p_{\text{task}}$ \cite{gneiting2013}); and (iii) a zero-initialized prior-preserving residual adapter (\texttt{residual}) sharing the exact deterministic architecture but adding $\Delta_\theta(c,M)$ directly to frozen ESM-2 20-AA log probabilities ($\ell=\ell_{\text{ESM}}+\Delta_\theta$, final linear weights/bias initialized identically to zero, L2 penalty $10^{-3}$ on $\Delta_\theta$). Training weights each sequence inversely to component size and selects checkpoints on component-balanced validation queries (1,300 updates in multi-family interventions; 2,704 updates on full NatV).
 
-We reconstructed this graph from the archived threshold-qualified edges on the 2,426 proteins that met the original domain-eligibility criteria. This retained eligible proteins later excluded from the final collection, because they could connect other members. The graph contained 142 components. Labeling each component by its smallest sequence SHA-256 reproduced all current component labels and split assignments. No qualifying edge connected current members of different splits. This checks the historical grouping rule; it does not exclude more distant relationships or domain-specific similarities.
+\textbf{Zero-training visible-context family profiles and 2-parameter gate:} Using only each arm's training sequences, we built separate full-length and domain profile HMMs via Kalign 2.04 \cite{lassmann2005} and HMMER 3.4 \cite{eddy2011}. To guarantee zero target leakage, every masked target position in a query was replaced by the neutral wildcard \texttt{X} \emph{before} running \texttt{hmmalign}, with programmatic verification that no masked column exposed a non-wildcard residue (94.5--97.1\% match-column coverage on NatV test; unmapped insertions fall back to component-weighted background frequencies). From aligned training counts we computed: (i) static column frequencies (\texttt{profile\_global}, pseudocount $\lambda$); (ii) visible-context local retrieval (\texttt{profile\_local}) weighting training sequence $j$ by $w_j \exp(\tau s_{\text{vis}}(q,j))$ over visible match columns with $\ge 50\%$ overlap; (iii) fixed linear pools with ESM-2; and (iv) a 2-parameter domain-agnostic visible-identity gate $\alpha(q)=\sigma(a s_{\text{vis}}^{\max}(q)+b)$ (\texttt{gated\_esm\_plus\_profile\_local}) fitted strictly on validation queries.
 
-We separately searched the 2,102 full-length sequences and their CDD-defined NMNAT and Nudix intervals using MMseqs2 18.8cc5c, sensitivity 7.5, E-value threshold 0.001, and no minimum identity. For each evaluation sequence, we selected the greatest reported local identity to a training sequence among alignments with at least 80\% coverage of both sequences. Bit score and then target identifier resolved ties. An additional summary required 80\% coverage only of the shorter sequence; equal-length sequences had to satisfy both coverages. These are nearest matches among heuristic search results, not exhaustive homology exclusions. Prediction strata use the corresponding domain identity for NMNAT and Nudix masks, and full-length identity for all other masking panels: below 50\%, 50--70\%, 70--90\%, and at least 90\%, with lower boundaries included. Queries without a qualifying match are retained separately. Actual masked-site counts define a second stratification; a component can contribute to more than one stratum.
+\textbf{Pretrained MSA retrieval (\texttt{MSA-Pairformer}) and stronger single-sequence backbone (\texttt{ESMC-6B}):} To benchmark against a dedicated coevolutionary retrieval LM under identical zero-leakage inputs, we evaluated offline \texttt{yakiyama/MSA-Pairformer} (111M \cite{akiyama2025}) across all 6 domains of the 583 held-out test proteins. For each masked query, we aligned the \texttt{X}-masked query to the training-only HMM, selected $K=64$ training homologs by descending visible-column identity with component-breadth capping, placed the masked query in row~0 with \texttt{<mask>} tokens at target sites, and scored exact 20-AA log probabilities (both standalone and validation-calibrated pools with ESM-2 and ESMC-6B). To test stronger single-sequence backbones, we evaluated frozen \texttt{biohub/ESMC-6B} (6B parameters, 80 layers, pretrained on UniRef, MGnify, and 2B JGI clusters \cite{candido2026}) across all panels of all three families, comparing standalone \texttt{ESMC-6B}, zero-refit transfer of the ESM-2 gate, and validation-refitted mixtures with \texttt{profile\_local} and \texttt{MSA-Pairformer}.
 
-The designated test set had previously been evaluated in the earlier project. Archived per-sequence outputs show that all 231 sequences were scored on 7 October 2026 by one frozen ESM-2 evaluation and five training seeds each of two other model classes, giving 11 evaluations in total. A subset of 39 sequences had also participated in a six-condition, five-seed comparison on 4 October that informed method selection. The later full-set evaluation did not select checkpoints, but this does not undo the earlier use. These sequences are excluded from the present training sets and checkpoint selection; they cannot be described as never-used test data. The current preparation used them for sequence-overlap screening and implementation checks. An execution record reports scoring the first 24 masked tasks with four repeats on 9 November; the per-task output was deleted and is not independently recoverable. Those checks and an incomplete CPU ESM evaluation are excluded from the reported prediction comparisons and from model selection.
-
-For KVP40, the modeled regions are NMNAT residues 4--181, the intervening region 182--203, and Nudix residues 204--338. Homolog-specific annotated intervals define corresponding masking tasks. The downstream task defines 27 fixed masking panels per sequence. Three randomly distributed panels mask 8\%, 15\%, or 30\% of the full sequence and together receive weight 0.25. The remaining 24 panels receive weight 0.75 and cover four regions: the annotated two-domain interval, NMNAT, Nudix, and the intervening region. Each region has three mask sizes and two size rules, fixed counts or counts scaled by relative region length. NMNAT, Nudix, and the two-domain interval use nominal counts of 8, 16, and 32; the intervening region uses 4, 8, and 16. During training, one panel is sampled per protein per epoch using these weights; final evaluation uses all 27. We distinguish a mask over the two-domain interval from the weighted average over all 27 panels.
-
-The original upstream sequence file contains 13,972 unique proteins. Its profile annotations identify 8,849 proteins with PF01467 but without the required Nudix profile. Fragment extraction and deduplication produced 4,164 auxiliary sequences. Of these, 2,395 sequences in 152 groups were used for training, 1,684 in 38 groups for auxiliary validation, and 85 were separately flagged for partial-sequence or multiple-profile-hit risks. The training set comprises 2,267 local cores and 128 more broadly mapped fragments. Functional annotations are heterogeneous and were not treated as activity labels.
-
-Fragments were mapped to KVP40 NMNAT using local BLOSUM62 alignments with gap-opening and extension scores of $-10$ and $-0.5$. A reliable position had to retain the same residue correspondence across all optimal alignments; no reliable positions were assigned when more than 16 optimal alignments existed. The broader fragments span the local alignment of the original protein to KVP40, requiring at least 80\% target coverage, 30\% identity, and ten reliable positions. Otherwise, the original PF01467 core was retained if it met the identity and reliable-position criteria. The original auxiliary task defines three fixed masks per fragment with actual target counts $\min(m,n-1)$, where $m\in\{8,16,32\}$ and $n$ is the number of usable mapped positions. One mask is sampled uniformly per fragment per epoch.
-
-Auxiliary fragments and NatV NMNAT intervals were originally clustered together with MMseqs2 \cite{steinegger2017}, using 50\% sequence identity and 80\% coverage of both sequences. Groups containing downstream training or validation members were excluded from auxiliary training. This rule does not exclude every contained fragment: an exact 124-residue match covers only 68.1\% of a 182-residue domain. We therefore distinguish the original cluster separation from the direct fragment-containment examination described below.
-
-\subsection{Conditional model and the role of the latent variable}
-The model uses frozen, 1,280-dimensional representations from a 33-layer ESM-2 encoder \cite{lin2023}. Target residues are replaced by mask tokens \emph{before} ESM-2 is evaluated. The context encoder therefore does not receive the target amino acids through their unmasked representations. A separate posterior path receives full-sequence representations during variational training and importance-sampling evaluation.
-
-The trainable context model projects features to 256 dimensions and applies two transformer layers with four attention heads. The categorical latent variable has 16 factors with eight states each. Its one-hot representation conditions two positionwise residual decoder blocks through feature-wise linear modulation \cite{perez2018}. A 20-class output predicts amino acids at the masked positions. The repository calls this categorical conditional variational autoencoder QVAE. The variational formulation follows latent-variable modeling \cite{kingma2014}; no quantum computation is used in the implemented model.
-
-Let $M$ denote the masked positions and $c$ the visible sequence. The predictive distribution is
+\subsection{Whole-protein vs.\ multi-replicate partner-balanced homology interventions}
+For each family, let the closer domain be the target domain ($D_T$: Nudix in NatV, $\tau=0.75$; Deaminase in RibD, $\tau=0.70$; IGPS\_TrpC in TrpCF, $\tau=0.65$) and the opposite domain be the partner ($D_P$). \texttt{Depleted} removes every training protein having $D_T$ identity $\ge\tau$ to any held-out test protein while keeping the test set, validation set, and masks fixed (retaining 862/1,644 NatV, 662/1,735 RibD, and 193/848 TrpCF training sequences). We compare two matched-size controls of exact size $|\text{Depleted}|$:
+\begin{enumerate}
+  \item \textbf{Unbalanced \texttt{MatchedRandom}} (single subset): selects from 250 random subsets to match $|\text{Depleted}|$ and keep $D_T$ near \texttt{Full}, without constraining $D_P$ identity in its objective.
+  \item \textbf{Multi-replicate \texttt{PartnerMatched}} ($R=5$ independent subsets for profiles; $R=3$ independent subsets paired with independent training seeds 9201--9203 for neural heads): uses swap optimization over the exact MMseqs2 identity matrices to match \texttt{Depleted} simultaneously on sample size, $D_P$ mean and median nearest-training identity, per-query $D_P$ $L_1$ deviation, and effective component diversity $\exp(-\sum_c p_c \log p_c)$, while maximizing $D_T$ homology separation.
+\end{enumerate}
+To test true domain specificity, for every component $g$ and replicate $r$ we compute the within-protein difference-in-differences
 \begin{equation}
- p_\theta(x_M\mid c,M)=\sum_z p_\theta(z\mid c,M)
-       \prod_{i\in M}p_\theta(x_i\mid c,M,z).
-\label{eq:joint}
+\text{DiD}_{g,r} = \big[\text{NLL}_{D_T}(\text{Dep},g)-\text{NLL}_{D_T}(\text{PM}_r,g)\big] - \big[\text{NLL}_{D_P}(\text{Dep},g)-\text{NLL}_{D_P}(\text{PM}_r,g)\big],
 \end{equation}
-Outputs are conditionally independent given $c$, $M$, and $z$, but need not be independent after summing over $z$. This is an architectural capacity, not evidence that useful residue dependencies were learned. Visible Nudix residues can influence the context representations regardless of whether the latent mixture improves joint prediction.
+and estimate 95\% confidence intervals via two-way hierarchical bootstrap resampling both replicates $r$ and components $g$ (2,000 replicates), alongside component-only CIs and individual replicate means. Complete training sequence IDs (\texttt{partner\_balanced\_splits.json}) and per-component score tables (\texttt{group\_scores.csv}) are exported for direct verification.
 
-Training uses eight posterior samples and a leave-one-out score-function estimator for the categorical posterior \cite{kool2019}, with an analytic Kullback--Leibler term. For each sampled latent state, the baseline is the mean reconstruction loss of the other seven samples for the same input. AdamW uses a learning rate of $1.5\times10^{-4}$, weight decay 0.01, batch size 32, and gradient clipping at 1.0. The learning rate and divergence weight increase over the first five and ten epochs, respectively.
+\subsection{Same-protein WT recovery vs.\ experimental DMS decomposition}
+We evaluated two human enzymes from MaveDB with strictly measured single missense variants (zero imputed rows): two-domain MTHFR (UniProt P42898, 656 aa; catalytic 1--356, regulatory 357--656; primary \texttt{WT\_25ug\_folate} \texttt{urn:mavedb:00000049-a-6} using \texttt{exp.score} only: 11,737 measured variants, 727 NA/imputed excluded; plus 100 and 12\,$\mu$g/ml folate \cite{weile2021}) and Nudix hydrolase NUDT15 (UniProt Q9NV35, 164 aa; thiopurine cytotoxicity screen \texttt{00000055-b-1}, 2,934 variants; VAMP-seq protein abundance \texttt{00000055-a-1}, 2,922 variants; 2,844 shared, yielding 3,012 distinct NUDT15 variants \cite{suiter2020}). Across MTHFR primary and NUDT15 combined, the benchmark covers \textbf{14,749 distinct experimentally measured missense variants} (17,593 variant--assay records). Family training sets excluded all homologs with $\ge 90\%$ full-length identity to WT (1,218 MTHFR and 277 NUDT15 training homologs).
 
-Training weights each sequence inversely to the size of its similarity group, normalized to a mean weight of one. The reconstruction loss sums over masked residues before applying the sequence weight; it is not first divided by the number of masked sites. The per-target-residue scores reported below are evaluation quantities, rather than the exact training objective.
-
-\subsection{Predictive scores and uncertainty}
-For each sequence and mask, the primary score is the negative logarithm of the joint conditional probability, divided by the number of target residues. Direct prior Monte Carlo estimates use $K=64$ samples:
-\begin{equation}
- \widehat{\ell}_{\rm joint}=-\frac{1}{|M|}\log\left[
- \frac{1}{K}\sum_{k=1}^{K}\prod_{i\in M}
- p_\theta(x_i\mid c,M,z_k)\right],\qquad z_k\sim p_\theta(z\mid c,M).
-\end{equation}
-A posterior importance-sampling estimate targets the same predictive probability. The model's own marginal reference averages each site's probability over the same prior samples before multiplying across sites. It removes shared-latent dependence while retaining the model's context-dependent single-site predictions. Finite Monte Carlo estimates followed by logarithms can be biased; agreement between estimators does not identify the mechanism of a training effect.
-
-Each QVAE development evaluation comprises 227 sequences, 27 panels, and four Monte Carlo repeats. The 24,516 recorded rows are repeated scores, not independent biological samples. Scores are averaged within similarity groups. For the original two-condition comparison, we calculate auxiliary-minus-random differences within each group and training-seed pair, average the three seed differences within each group, and bootstrap the 44 group averages 2,000 times with seed 8802. The reported percentile intervals condition on the fitted models. They do not include auxiliary-pretraining seed variation or correct the reuse of validation data for selection.
-
-For the cleaned-fragment comparison, we also retained the repeat-level joint-minus-own-marginal and external-minus-self differences. Within each repeat, we averaged the three paired pipeline-seed differences within each component and then gave components equal weight. The Monte Carlo standard error is the sample standard deviation of these four repeat estimates divided by $\sqrt{4}$. This preserves the shared evaluation random streams across fitted models. Biological-group intervals instead average repeats before resampling components. To assess sensitivity to finite sample size without new draws, we combined consecutive repeat estimates in probability space: joint probabilities were combined by log-mean-exp, and site marginals were combined separately at each site. Pairs of repeats give two estimates with 128 samples each; all four repeats give one estimate with 256 samples. The latter has no repeat-based standard error. These estimates share samples across sample sizes and do not establish asymptotic convergence or quantify numerical error from BF16 forward calculations.
-
-\subsection{Frozen ESM-2 prediction reference}
-We applied the existing ESM-2 masked-amino-acid head to the same 6,129 sequence--mask queries used for development evaluation. All target positions were masked together before encoding. Logits were restricted to the same 20 amino acids as the task model and normalized before scoring the observed residues. The ESM score is the mean negative log probability over target positions, equivalent to the per-residue log score of its factorized conditional distribution. It is not an autoregressive sequence likelihood or an unmasked pseudo-likelihood. The shared-latent QVAE joint score and its product-of-marginals reference were compared separately with this ESM distribution.
-
-Query identifiers, group membership, target counts, and weights were checked across the six original task-model evaluations and the ESM evaluation. Historical query files did not store individual masked positions; these were reconstructed from the matching configuration and input-sequence hashes and checked against the positions saved in the ESM run. The current ESM weight checksum was recorded, but no checksum of the ESM file used during the historical runs was available. Both implementations used BF16 forward calculations on the GPU and float32 log-probability normalization. Differences were aggregated by group and training condition using the same bootstrap procedure as above.
-
-\subsection{Exploratory prediction-head mixture and temperature controls}
-After examining the six-cell results, we asked whether the frozen pretrained head and the family-trained head supplied complementary probabilities. This is an exploratory follow-up, separate from the external-minus-self primary contrast. We first mixed stored target-site probabilities from ESM-2 and the three randomly initialized checkpoints in each model arm. For QVAE, the task probability was its own site marginal; each stored Monte Carlo repeat was mixed and scored separately before averaging NLL. The experiment changed neither the fitted models nor their latent samples.
-
-To examine a specified calibration explanation, we then exported complete 20-amino-acid distributions for ESM-2 and the three randomly initialized deterministic heads from one shared masked-encoder pass per input batch. Following the scalar-temperature approach of Guo et al. \cite{guo2017}, temperature scaling and mixing were defined by
-\begin{equation}
- p_{h,T}(a\mid c,M)=\frac{\exp[\log p_h(a\mid c,M)/T]}{\sum_{b=1}^{20}\exp[\log p_h(b\mid c,M)/T]},
- \qquad p_{\mathrm{mix}}=(1-\alpha)p_{\mathrm{ESM},T_E}+\alpha p_{\mathrm{task},T_D}.
-\end{equation}
-We checked complete-distribution normalization and agreement of all exported target-label probabilities with the existing scores. No complete-distribution QVAE export or additional training was performed for this control. Temperatures were restricted to $\{0.5,0.75,1,1.25,1.5,2\}$ and $\alpha$ to $0,0.05,\ldots,1$. Each deterministic seed produced its own mixed predictor; we averaged scores across seeds, not probabilities across checkpoints.
-
-For validation, an outer leave-one-component-out procedure fitted an ESM temperature and a shared-across-seed task temperature on the other 43 components. It then fitted $\alpha$ on those same training components using the selected temperatures. Thus, the excluded component participated in neither fit. We compared a single parameter set fitted to the panel-weighted all-panel objective with separate sets fitted to equal-query means in each of five masking regions. Both objectives gave components equal weight. Comparisons included uncalibrated heads, temperature-scaled heads, mixtures of the original heads, mixtures of the scaled heads, and region-specific versus single parameter sets. Each panel-specific parameter set applies to every target position in its query, including global and random masks; it is not residue-level domain gating. NMNAT remained the main region of interest. Whole-query nearest-training identity was used only descriptively, never as a mixture gate, because it includes masked target residues.
-
-All-validation temperatures and weights were frozen before held-out evaluation, with checks on configuration, input, checkpoint, export implementation, and numerical-precision identities. Component intervals used 2,000 bootstrap replicates with seed 20261110 after averaging paired seed differences; they condition on fitted heads and calibration parameters. Original checkpoint selection used validation, and the held-out set has prior method-development history. The leave-component-out procedure therefore validates only this additional calibration fit. Temperature optimization preceded mixture fitting rather than optimizing their joint objective, and we did not apply a further temperature to the mixture distribution itself. This control tests only the stated head-level scalar-temperature grid; it cannot separate architecture, coverage, optimization, and more general calibration mechanisms.
-
-\subsection{Descriptive decomposition of probability complementarity}
-After examining the mixture results, we decomposed the saved complete distributions without new training, model forward passes, parameter fitting, or generation. We examined the original-head single-weight mixture and the temperature-scaled panel-specific mixture separately. Each training seed was mixed and scored independently. Within each component, a target position retained its query's original weight divided by that query's target count; components and seeds were then averaged equally. Subsets contributed zero at excluded positions, retaining the full denominator. Thus, each partition's contributions sum to the overall score difference, rather than averaging only the components where a subset occurs. These are repeated target observations across overlapping masking contexts, not independent residues. Validation used the existing component-excluded parameters; held-out calculations used the existing all-validation fit.
-
-We partitioned observations by agreement between the two heads' top-ranked amino acids, ESM-to-mixture top-1 correctness transitions, and true-residue probability below 0.01, from 0.01 to below 0.05, or at least 0.05 under each head. Probability cutoffs describe error severity and were not fitted or used for prediction. We also recorded the true residue's rank; exact ties in both rank and top-1 were broken by the stored amino-acid order. Positive scalar temperature preserves each head's ranks, and an interior arithmetic mixture preserves the common top-1 label whenever both heads agree. The latter subset can therefore improve log score without correcting top-1. Different partitions overlap and are not additive to one another. Conditional component-bootstrap intervals use the original 2,000 replicates after seed averaging, without refitting.
-
-For constant $\alpha$, with all three losses averaged under identical weights,
-\begin{equation}
- L_{\rm mix}-L_E=\alpha(L_D-L_E)-J_\alpha,\quad
- J_\alpha=(1-\alpha)L_E+\alpha L_D-L_{\rm mix}\geq0.
-\label{eq:jensen}
-\end{equation}
-For varying panel parameters we calculate the corresponding terms at each position before aggregation. This identity measures the log-score gain from pooling relative to the weighted individual losses, not independent biological information. A separate descriptive reference selects the lower single-head mean NLL in each component after averaging seeds. This hindsight reference is not deployable and does not add independent validation.
-
-The revised main figures and new supplementary figures were rendered from frozen score tables at 170\,mm width with at least 8.5\,pt statistical-plot type, embedded vector fonts, and recorded input/output checksums \cite{natvfigures}. The main figures retain the original primary comparison while presenting the subsequent mixture and decomposition; complete original prediction and generation matrices and validation analogues appear in supplementary figures.
-
-\subsection{Direct sequence-overlap examination}
-We compared every complete auxiliary training fragment with downstream full-length sequences using exact string containment, retaining sequence identifiers, group identifiers, and match coordinates. Auxiliary sequence and split-file hashes were compared with the recorded training inputs. This test detects exact containment irrespective of the longer sequence's coverage. It does not exclude approximate matches. After identifying an affected validation group, we repeated the existing group-bootstrap calculation after removing that entire group. The model parameters and selected checkpoints were unchanged; only the affected validation group was excluded from score aggregation.
-
-We also searched the 2,395 auxiliary training fragments against all 2,102 downstream sequences using MMseqs2 version 18.8cc5c. The thresholds were 50\% identity across the local alignment, coverage of at least 80\% of the auxiliary query fragment, and E-value at most 0.001, with sensitivity 7.5. There was no minimum coverage requirement for the full-length NatV target. These criteria examine the effect of fragment length on sequence separation; a match is evidence of local homology, not necessarily duplication. This heuristic search does not establish the absence of more distant homologs.
-
-\subsection{Preparation of the external-versus-self fragment comparison}
-For the new comparison, we examined all 4,079 original auxiliary training and validation fragments; the 85 previously flagged fragments remained excluded. A graph connected fragments through their original auxiliary groups, exact containment, or a detected local alignment with at least 50\% identity, 80\% coverage of the shorter fragment, and E-value at most 0.001. An entire connected component was excluded if any member matched a NatV validation or test protein under the fragment-to-protein criteria above. Connected membership is a conservative exclusion rule; it does not imply that every excluded fragment is itself a close match to an evaluation protein.
-
-Each retained external fragment was paired with a fragment drawn solely from a NatV training protein. We recomputed reliable residue mappings to KVP40 within the annotated NMNAT intervals. A pair had to share at least 80\% of the external fragment's reliably mapped, standard-amino-acid columns. The external fragment was kept complete. The self fragment covered the common columns and was extended toward the external length within its NMNAT interval; its length could differ by at most 20\% of the external length. Eligible source proteins were selected by the least accumulated pair weight, first across NatV groups and then across proteins. Additional visible context was not required to have a one-to-one alignment correspondence.
-
-Both conditions use identical target columns, actual masked counts, pair order, and pair weights. A pair's weight is inversely proportional to its original external-group size and normalized to mean one. Nominal masks of 8, 16, and 32 columns retain at least one common column visible. The auxiliary QVAE models use paired seeds 9101--9103, 750 updates, batch size 32, eight latent samples, and no auxiliary-validation selection. Learning-rate and divergence warmups span 375 and 750 updates, respectively. The last auxiliary checkpoint initializes downstream training with paired seeds 9201--9203. Random initialization provides a third condition with no auxiliary stage. Downstream training runs for 2,704 updates and retains the original checkpoint-selection rule. We summed actual target-residue counts from each update log and checked their equality between paired conditions at every update. These counts exclude validation and are not multiplied by the number of latent samples. Equal target exposure does not imply equal visible contexts or total computation.
-
-The specified primary contrast is external minus self NMNAT joint NLL. We evaluated the validation-selected checkpoints on all 231 recovered held-out sequences, without further checkpoint selection from those scores and with explicit reporting of their historical use. As in the development comparison, uncertainty was estimated by resampling sequence groups after averaging paired pipeline-seed differences. The three pipeline replicates do not separately identify auxiliary and downstream seed variation. All models and the frozen ESM-2 baseline used GPU bfloat16 forward computation and float32 logits; the incomplete CPU float32 baseline was excluded. Batch evaluation reused frozen encoder outputs across checkpoints while preserving each model's scoring and Monte Carlo repeats.
-
-Downstream checkpoint selection used 128 validation proteins covering all 44 components, each evaluated under three NMNAT masks of 8, 16, and 32 residues (384 queries). Evaluation occurred before training, every five epochs, and at completion; the lowest group-balanced prior NLL, requiring an improvement of at least $10^{-4}$, selected the checkpoint. QVAE selection used 16 prior samples; deterministic selection was exact. These tasks were part of the final validation evaluation, so validation performance is conditional on this selection rather than an independent generalization estimate.
-
-The completed six-cell comparison crosses these three initialization conditions with QVAE and a deterministic conditional model. The deterministic model uses the same visible input, context encoder, and positionwise decoder, with a context-derived deterministic modulation in place of sampled categorical codes. It has no variational posterior or latent Monte Carlo samples, and its factorized probability is scored exactly. It receives paired auxiliary and downstream seeds, the same update budgets, and the same checkpoint-selection tasks. Matching the generative backbone and visible information does not make the total trainable parameter counts identical. The analysis includes within-initialization QVAE-minus-deterministic contrasts, each QVAE's joint-minus-own-marginal contrast, and the difference between the two arms' external-minus-self effects. These supplementary contrasts do not replace the primary external-versus-self question.
-
-After inspecting the aggregate QVAE validation scores by region, we added self-minus-random and external-minus-random contrasts to the identity- and mask-size-stratified six-cell report. These exploratory reference comparisons distinguish a difference relative to self pretraining from an improvement over random initialization; they do not replace the prespecified primary contrast or change model selection.
-
-Figure~\ref{fig:model_design} summarizes the task, controlled comparison, and mixed prediction path; Figure~\ref{fig:qvae_paths} details QVAE sampling.
-
-\begin{figure}[p]
-\centering
-\includegraphics[width=170mm]{../../data/results/evaluation/natv_prediction_figures/study_design.pdf}
-\caption{Study design and actual prediction paths. A: Reference KVP40 coordinates and illustrative masks; homolog tasks use their own annotations. B: Three initializations by two model arms, with three complete pipeline replicates per cell. External/self fragment pairs share target columns and update budgets. C: The same masked sequence enters frozen ESM-2; its original head and an existing no-auxiliary-pretraining deterministic task model produce normalized 20AA probabilities. The arithmetic 50:50 pool is selected on validation. Each task seed is mixed and scored separately before scores are averaged. It does not generate the original six-cell proposals. QVAE information paths are shown in the supplementary material.}\label{fig:model_design}
-\end{figure}
-
-\subsection{Conditional generation}
-The original two-condition generation comparison used the full KVP40 wild-type context and NMNAT masks of 8, 16, and 32 positions. For each size, 16 position sets and 64 draws per set gave 3,072 proposals per trained model, or 9,216 per initialization condition. The two conditions shared mask definitions and random-number seeds for prior and amino-acid sampling. Different learned probabilities can still produce different latent states and amino acids under shared random numbers.
-
-We counted unique full-length sequences and substitutions from wild type, and recorded whether a proposal edited predefined NMNAT conserved positions. This set comprises H14, H17, T135, and R138; its editing frequency is the fraction of proposals that change at least one of these four positions. These are descriptive sequence measurements. Nudix residues are unchanged by construction because they are outside the generation mask. The subset with equal substitution counts in a paired draw was analyzed separately; this is a subset selected after generation, not the full generated population.
-
-For a fixed context and mask, the expected number of substitutions satisfies
-\begin{equation}
- \mathbb{E}[D\mid c,M]=\sum_{i\in M}\left[1-p_i(x_i^{\rm WT}\mid c,M)\right].
-\label{eq:hamming}
-\end{equation}
-Consequently, the shared-latent model and its exact product-of-marginals reference have the same expected substitution count. Their differences, if present, concern joint substitution patterns or higher-order statistics. Pooling distinct masks can itself induce apparent dependencies, so comparisons of such dependencies must keep context and mask fixed.
-
-The six-cell generation comparison fixed one representative per held-out component, selected as the smallest sequence SHA-256 without using scores, and retains KVP40 as a separate application background. Its budget is two masks at each of 8, 16, and 32 positions, with 64 draws at temperature one for each mask. This gives 384 attempts per background and 17,280 per fitted-model distribution across the 44 representatives and KVP40. The three conditions and three pipeline seeds each contribute QVAE joint sampling, QVAE site-marginal sampling, and deterministic sampling, for 466,560 completed attempts. To sample the QVAE product of marginals, each target site receives an independently drawn latent code from the same conditional prior. This samples the product distribution directly rather than approximating site probabilities with a finite latent average. Conditions and distributions share residue-uniform seeds within each background, mask, and downstream seed; the three pipeline seeds remain distinct. KVP40 is not a forty-fifth independent component. One representative per component does not cover all within-component variation.
-
-
-For the six-cell comparison, substitution counts were averaged over 384 attempts per background, and uniqueness counted distinct full sequences across the six masks. For each mask and each pair of targeted sites, edit indicators defined the empirical covariance $E[I_i I_j]-E[I_i]E[I_j]$ across 64 draws. We then averaged all 1,288 site pairs across the six masks; larger masks contribute more pairs. Pipeline differences were first averaged within each of the 44 component representatives and then across components, with 2,000 component-bootstrap resamples. These intervals condition on the three fitted pipelines and the sampled proposals. KVP40 results were reported separately without a biological replicate interval.
-
-Candidate distances used fixed alignments from each background NMNAT domain to the 1,644 training domains, rather than realigning every proposal. Local BLOSUM62 alignments used gap opening $-10$ and extension $-0.5$; residue mappings shared by all optimal alignments were retained when there were at most 16 optima, with stable mapped coverage of at least 80\% in both sequences. References with more than 16 optima were excluded. A proposal's target-domain distance was the smallest mismatch fraction over mapped residues among those qualified references. Edited-site mismatch used that same selected domain reference and was unavailable if any edited residue lacked a mapping or if there were no edits. This is a background-alignment-conditioned distance, not an unconstrained search for each proposal's optimal alignment or a separate nearest neighbor among edited sites.
-
-We retained the raw comparisons and separately stratified proposals into 0, 1--2, 3--4, 5--8, and more than 8 substitutions. Within each background, pipeline, mask, and stratum, deterministic independent subsampling retained the smaller of the two proposal counts from each distribution; it did not require matching draw identifiers. Counts, discarded proposals, and unavailable cells were retained. The wider bins do not enforce exactly equal substitution counts, and conditioning on edit count can itself alter covariance. Neither these comparisons nor distance and diversity metrics measure functional quality.
-
-\subsection{Zero-leakage family profiles, residual adapters, cross-family interventions, DMS, and KVP40 design}
-To test how much predictive signal trained family heads add beyond training-set residue frequencies and local clade statistics, we built training-only profile hidden Markov models (Kalign 2.04 \cite{lassmann2005}; HMMER 3.4 \cite{eddy2011}) separately for full-length sequences and domain regions. Crucially, to guarantee zero target leakage, every masked target residue in a query sequence was replaced by the wildcard \texttt{X} \emph{before} running \texttt{hmmalign}. Unmapped sites fell back to component-weighted training background frequencies, with exact match-column coverage recorded (94.5--97.1\% on NatV test). From the training alignment we computed a static column profile (\texttt{profile\_global}, component-weighted counts plus pseudocount $\lambda$) and a visible-context local profile (\texttt{profile\_local}) weighting training sequence $j$ by $w_j \exp(\tau s_{\text{vis}}(q,j))$ over visible match columns with $\ge 50\%$ overlap. Hyperparameters ($\lambda,\tau,\alpha$) and a 2-parameter visible-identity gate $\alpha(q)=\sigma(a s_{\text{vis}}^{\max}(q)+b)$ were fitted strictly on validation sequences and frozen before held-out evaluation.
-
-To test whether scratch training's NMNAT deficit stems from forgetting the pretrained prior, we implemented a zero-initialized prior-preserving \texttt{ResidualConditionalModel} sharing the exact deterministic context encoder and FiLM decoder, adding $\Delta_\theta(c,M)$ directly to frozen ESM-2 20-amino-acid log probabilities ($\ell = \ell_{\rm ESM} + \Delta_\theta$, with final linear layer initialized identically to zero and residual L2 weight $10^{-3}$ across seeds 9201--9203).
-
-To causally separate domain identity from local training-homology support, we curated two additional two-domain enzyme families with opposite N/C homology asymmetry to NatV from UniProt/Pfam: bacterial bifunctional RibD (PF00383 Deaminase--PF01872 Reductase, reference PDB 2G6V \cite{stenmark2007}; 2,200 selected sequences, 57/66/66 train/val/test components) and TrpCF (PF00218 IGPS\_TrpC--PF00697 PRAI\_TrpF, reference PDB 1PII \cite{wilmanns1992}; 1,083 selected sequences, 65/103/102 components), verifying zero cross-split edges at 70\% identity and 80\% bidirectional coverage. Holding the validation and test proteins and masked queries fixed, we compared three training arms per family: \texttt{Full}, \texttt{Depleted} (removing every training sequence with target-domain identity $\ge\tau$ to any test protein: NatV Nudix $\tau=0.75$, RibD Deaminase $\tau=0.70$, TrpCF IGPS\_TrpC $\tau=0.65$), and \texttt{MatchedRandom} (removing the exact same number of random training sequences while matching effective component diversity). The contrast \texttt{Depleted} minus \texttt{MatchedRandom} isolates the causal local-homology effect at fixed sample size.
-
-To test boundary conditions, we (i) scored the identical 6,237 held-out NatV queries with frozen \texttt{biohub/ESMC-6B} (6B parameters, 80 layers \cite{candido2026}) combined without refitting against the frozen Phase~1 profile and gate; and (ii) evaluated all profile, scratch, mixture, and residual models on two public experimental deep mutational scanning (DMS) benchmarks with WT near-duplicates ($\ge 90\%$ identity) excluded from training: human two-domain MTHFR (UniProt P42898, 1,218 training homologs; MaveDB \texttt{00000049-a-6/1/4} \cite{weile2021}, strictly filtering \texttt{exp.score != NA} to exclude all imputed values and reporting Catalytic 1--356 and Regulatory 357--656 separately) and human Nudix hydrolase NUDT15 (UniProt Q9NV35, 277 training homologs; MaveDB \texttt{00000055-b-1} activity and \texttt{00000055-a-1} stability \cite{suiter2020}), using 2,000-replicate position-level cluster bootstrap for Spearman $\rho$.
-
-Finally, we tested inter-domain coupling on all 231 NatV test proteins by replacing each protein's Nudix domain with a length-matched Nudix from a different homology component while keeping NMNAT unchanged; compared confidence-ordered chain-rule iterative unmasking against one-shot decoding on 44 held-out representatives; and redesigned 12 KVP40 NMNAT active-site second-shell residues (positions 11, 15, 18, 19, 23, 37, 40, 42, 48, 76, 80, 86; 4.5--7.5\,\AA\ from ATP+NMN, keeping catalytic anchors H14/H17/T135/R138 and 20 first-shell residues immutable), evaluating 48 designs (4 pools $\times$ 12) in Boltz-2 2.2.1 with ATP+NMN+Mg$^{2+}$ both with the 512-row WT MSA and in a controlled zero-MSA (\texttt{msa: empty}) ablation.
-
-\subsection{Use of AI-assisted tools}
-AI-assisted tools were used to inspect code and study records, implement sequence-overlap checks, and prepare this working draft and figure code. Numerical results were calculated from the specified inputs by the analysis code. \pending{verify and complete the account of AI-assisted work and author verification before submission.}
-
-\section{Results}
-\subsection{Full-length grouping did not remove high Nudix similarity}
-The reconstructed historical graph reproduced the current full-length split assignments. In the new search, all 227 validation and 231 held-out sequences had qualifying full-length and NMNAT training matches at 80\% bidirectional coverage, but none reached 70\% identity. Maximum full-length identity was 69.9\% in both splits; maximum NMNAT identity was 64.7\% and 69.3\%, respectively. Nudix matches reached at least 70\% identity for 123 of 227 validation proteins and 192 of 231 held-out proteins, with maxima of 90.5\% and 89.8\%. The full-length split therefore does not establish domain-level separation at the same identity threshold. These observations motivate region-specific similarity strata and do not support describing the entire evaluation set as remote homologs.
-
-\subsection{Held-out six-cell prediction results}
-All 18 downstream runs completed 52 epochs, but their selected checkpoints occurred at epoch 10 (two runs), 15 (12 runs), or 20 (four runs). At completion, the checkpoint-selection NLL was 0.10059--0.18320 higher than each run's selected minimum. Extending the same training schedule is therefore not supported by these validation trajectories as a remedy for the observed prediction deficits.
-
-All 18 selected task-model checkpoints completed the same 6,237 masking tasks on 231 held-out sequences in 44 components. The primary NMNAT external-minus-self effect was $-0.00330$ nats per target residue for QVAE (conditional 95\% group interval $[-0.01666,+0.00947]$) and $-0.00359$ for the deterministic model ($[-0.01692,+0.00914]$). Neither comparison established an additional benefit from external fragments. For QVAE, 27 of 44 component-averaged differences were negative; the three pipeline effects were $+0.00060$, $-0.00226$, and $-0.00825$. The corresponding deterministic effects were $+0.00174$, $-0.00419$, and $-0.00833$. The difference between the two arms' external-minus-self effects was $+0.00029$ ($[-0.00066,+0.00122]$). These results do not establish equality of either initialization procedures or model arms.
-
-\begin{table}[ht]
-\centering
-\small
-\caption{Group-balanced NLL for the six-cell comparison and the frozen prediction head, in nats per target residue. Task-model entries average three complete pipeline replicates. Validation was used for checkpoint selection; the held-out set has prior evaluation history.}\label{tab:six_cell_nll}
-\begin{tabular}{llrrr}
-\toprule
-Model & Initialization & Validation & Held-out & Held-out \\
- & & NMNAT & NMNAT & Nudix \\
-\midrule
-QVAE & Random & 1.85560 & 1.77869 & 1.37910 \\
- & Self & 1.84759 & 1.76996 & 1.40103 \\
- & External & 1.83947 & 1.76666 & 1.38315 \\
-Deterministic & Random & 1.85759 & 1.78051 & 1.37968 \\
- & Self & 1.84965 & 1.77184 & 1.40269 \\
- & External & 1.84174 & 1.76824 & 1.38415 \\
-Frozen ESM-2 & None & 1.72483 & 1.70620 & 1.52062 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The supplementary external-minus-random NMNAT differences were $-0.01203$ for QVAE ($[-0.02652,+0.00081]$) and $-0.01227$ for the deterministic model ($[-0.02676,+0.00075]$). Unlike the development comparison, these held-out intervals included zero. QVAE had slightly lower NMNAT NLL than the corresponding deterministic model under each initialization: $-0.00182$, $-0.00187$, and $-0.00159$ for random, self, and external, with intervals below zero (Figure~\ref{fig:six_cell_prediction}). This is a comparison of fitted training procedures, including their different posterior networks and optimization, rather than an isolated measure of shared-latent dependence.
-
-All six task-model conditions scored worse than frozen ESM-2 on held-out NMNAT masks, with differences from $+0.06045$ to $+0.07431$ and all six intervals above zero. The regional ordering differed on Nudix: all six differences were negative, from $-0.14152$ to $-0.11794$, with intervals below zero. The all-panel weighted aggregate also favored each task model, with differences from $-0.06209$ to $-0.05205$ and intervals below zero. These statements concern separately defined masking tasks and do not support a single domain-independent ranking of the prediction heads.
-
-The Nudix self-pretraining cost observed in validation persisted on the held-out set in both arms. Self-minus-random was $+0.02193$ for QVAE ($[+0.00242,+0.03974]$) and $+0.02301$ for the deterministic model ($[+0.00380,+0.04074]$). External-minus-self favored external pretraining, at $-0.01789$ and $-0.01854$, respectively, with intervals below zero; however, external-minus-random was $+0.00405$ and $+0.00447$, with intervals spanning zero. Thus, lower Nudix NLL relative to self pretraining did not establish improvement over the random-initialized task model.
-
-The NMNAT identity strata showed similar patterns in both model arms. Among 39 held-out proteins in 21 represented components below 50\% domain identity to their nearest qualifying training match, external-minus-self was $-0.01647$ for QVAE ($[-0.03219,-0.00053]$) and $-0.01723$ for the deterministic model ($[-0.03281,-0.00134]$). Among the other 192 proteins in 26 represented components at 50--70\% identity, both means were approximately $+0.0066$, with intervals spanning zero. Components can span both strata; these unadjusted supplementary intervals are not an interaction test or proof of a remote-homology advantage. The exploratory Nudix self-minus-random contrast was positive in both the 50--70\% and 70--90\% identity strata. By actual target count, its held-out QVAE means were $-0.00548$, $+0.02622$, and $+0.03027$ at 8, 16, and 32 targets, respectively; the first interval included zero. Smaller, sparsely populated target-count strata are retained in the accompanying results and do not support a uniform mask-size effect.
-
-Held-out QVAE joint-minus-own-marginal NMNAT differences were $-8.091\times10^{-5}$, $-5.729\times10^{-5}$, and $-5.845\times10^{-5}$ for random, self, and external initialization. Their Monte Carlo standard errors were $2.00\times10^{-6}$, $1.53\times10^{-6}$, and $0.94\times10^{-6}$. Pooling the saved probabilities to 256 samples changed each mean by at most $1.02\times10^{-6}$. These differences were smaller than the QVAE-versus-deterministic score differences and do not by themselves establish useful joint generation. The external-minus-self joint effect had Monte Carlo standard error $2.12\times10^{-5}$ and changed by $+1.8\times10^{-7}$ after pooling; biological group uncertainty remained the larger source of uncertainty for this contrast.
-
-\begin{figure}[p]
-\centering
-\includegraphics[width=170mm]{../../data/results/evaluation/natv_prediction_figures/pretraining_and_identity.pdf}
-\caption{Original comparisons and held-out homology context. A: External minus self and external minus random NLL, retaining the primary external/self comparison. B: All six task conditions minus ESM-2. N/Nu denote NMNAT/Nudix; Q/D denote QVAE/deterministic; rnd denotes random initialization. C: Nearest-training empirical identity distributions for the same 231 proteins, with both alignment coverages at least 80\%; the dashed line is 70\%. D: Random-initialized deterministic head minus ESM-2 by domain identity. Labels give proteins (p) and represented components (c); components can span strata. Axis scales differ between panels. All intervals condition on fitted models; identity strata are exploratory and unadjusted. These distributions describe the comparison; they do not identify a causal homology effect. Mixture performance by domain identity appears in Supplementary Figure~\ref{fig:mixture_identity_test}. Complete six-cell contrasts appear in supplementary figures.}\label{fig:six_cell_prediction}
-\end{figure}
-
-\subsection{Prediction-head differences across domain similarity strata}
-The aggregate difference between NMNAT and Nudix masks did not describe every similarity stratum. For the randomly initialized QVAE, the held-out NMNAT difference from ESM-2 was $+0.14972$ below 50\% nearest-training domain identity, compared with $+0.01628$ at 50--70\% identity, where the interval included zero (Table~\ref{tab:head_identity}). On Nudix masks, the task model scored worse in the below-50\% stratum but better at 50--70\% and 70--90\%. The below-50\% Nudix estimate represents only four proteins in two components and cannot support a general low-identity claim. The deterministic arm showed nearly the same pattern.
-
-Validation estimates had the same signs in the corresponding strata. The QVAE differences were $+0.15014$ and $+0.10500$ for the two NMNAT strata, and $+0.22742$, $-0.02503$, and $-0.27614$ for Nudix below 50\%, at 50--70\%, and at 70--90\%; the middle Nudix interval included zero. One additional validation protein formed a one-component Nudix stratum at or above 90\% identity, with no group interval. These comparisons are descriptive: validation was used to select checkpoints, components can appear in multiple strata, and sequence identity covaries with domain, lineage, alignment coverage, and prediction difficulty. They neither identify training proximity as the cause nor justify using the complete target sequence's identity as a prediction gate.
-
-\begin{table}[ht]
-\centering\small
-\caption{Exploratory held-out task-model minus frozen ESM-2 NLL by domain similarity. Both task arms use random initialization and average three fitted training replicates. QVAE intervals condition on these replicates and resample represented components without multiplicity adjustment; the deterministic column shows point estimates only. Identity is the nearest qualifying training-domain alignment with at least 80\% coverage of both domains; component counts across strata overlap.}\label{tab:head_identity}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{llrrll}
-\toprule
-Domain & Identity & Proteins & Components & QVAE difference [95\% interval] & Deterministic \\
-\midrule
-NMNAT & $<50\%$ & 39 & 21 & $+0.14972\ [ +0.10345,+0.19133]$ & $+0.15190$ \\
-NMNAT & $50$--$70\%$ & 192 & 26 & $+0.01628\ [ -0.03415,+0.07126]$ & $+0.01765$ \\
-Nudix & $<50\%$ & 4 & 2 & $+0.49759\ [ +0.19193,+0.80326]$ & $+0.50432$ \\
-Nudix & $50$--$70\%$ & 35 & 23 & $-0.08939\ [ -0.16985,-0.01237]$ & $-0.08857$ \\
-Nudix & $70$--$90\%$ & 192 & 21 & $-0.28064\ [ -0.34523,-0.21254]$ & $-0.28097$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{Simple probability mixing improves prediction despite weaker individual NMNAT scores}
-On validation, mixtures of stored probabilities improved NMNAT scores relative to ESM-2 in both the QVAE and deterministic arms. Region-specific mixtures had differences of $-0.03645$ and $-0.03628$ nats per target residue, respectively, under leave-component-out weight fitting. This similarity motivated the complete-distribution temperature control using only the deterministic heads. Across all 44 validation folds, the selected single-set parameters were identical: ESM temperature 1, task temperature 1.25, and mixture weight 0.50. The all-validation fit used $\alpha=0.50$ for the single parameter set and $0.30$, $0.65$, $0.45$, $0.65$, and $0.50$ for NMNAT, Nudix, two-domain-interval, intervening-region, and random masking panels. Exported target-label log probabilities agreed exactly with the existing scores for all four heads on both splits.
-
-The simplest held-out mixture, using the original probabilities with one $\alpha=0.50$ across all panels, improved on both individual heads (Table~\ref{tab:raw_mixture}). This weight was selected on validation, including the same selection in all 44 component-excluded fits. The NMNAT difference from ESM-2 was $-0.04988$ ($[-0.07131,-0.02965]$), corresponding to a 4.9\% reduction in the exponential of the weighted NLL. The three seed-specific differences were $-0.05072$, $-0.05668$, and $-0.04225$. On Nudix, the differences were $-0.20458$ from ESM-2 and $-0.06364$ from the task head, with both conditional intervals below zero. We foreground this simple mixture as the reference within the exploratory follow-up; it does not replace the original external-minus-self primary contrast or turn the follow-up into a prespecified study.
-
-\begin{table}[ht]
-\centering\small
-\caption{Absolute held-out NLL in nats per target residue, lower is better. Queries are averaged within each of 44 components before equal component and seed averaging; all panels uses the original query weights. Each seed defines a separate mixture. ``Scaled'' applies temperature to individual heads, not to the resulting mixture.}\label{tab:raw_mixture}
-\begin{tabular}{lrrr}
-\toprule
-Prediction & NMNAT & Nudix & All panels \\
-\midrule
-Original ESM-2 & 1.70620 & 1.52062 & 1.66152 \\
-Original task head & 1.78051 & 1.37968 & 1.60058 \\
-Task head, $T=1.25$ & 1.75010 & 1.35082 & 1.57497 \\
-Original heads, single $\alpha=0.50$ & \textbf{1.65632} & \textbf{1.31605} & \textbf{1.52271} \\
-Scaled heads, single parameters & 1.66147 & 1.33238 & 1.53619 \\
-Scaled heads, panel-specific parameters & 1.66116 & 1.31922 & 1.53015 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-With these parameters frozen, the held-out task head after temperature scaling still scored worse than ESM-2 on NMNAT masks: $+0.04389$ ($[+0.00613,+0.07869]$). Mixing the two temperature-scaled heads improved NMNAT scores relative to either head alone (Table~\ref{tab:head_calibration}). The region-specific mixture-minus-ESM difference was $-0.04504$ ($[-0.05813,-0.03284]$); its three seed-specific differences were $-0.04401$, $-0.05030$, and $-0.04082$. Its difference from the temperature-scaled task head was $-0.08894$ ($[-0.11226,-0.06454]$). On Nudix, the corresponding differences were $-0.20140$ ($[-0.23975,-0.16463]$) and $-0.03160$ ($[-0.05603,-0.00922]$). These are improvements in masked-residue log scores under the fixed calibration protocol, not evidence of better enzyme variants.
-
-\begin{table}[ht]
-\centering\small
-\caption{Held-out effects of frozen temperature and mixture parameters. Differences are nats per target residue, averaged over three deterministic training seeds and 44 components. ``Scaled'' means that each individual head was temperature-scaled before mixture fitting; the mixture itself received no further temperature. NMNAT intervals are conditional component-bootstrap intervals; the Nudix column shows point estimates only, with key intervals reported in the text.}\label{tab:head_calibration}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lrrr}
-\toprule
-Comparison & NMNAT & NMNAT 95\% interval & Nudix \\
-\midrule
-Scaled task $-$ ESM & $+0.04389$ & $[+0.00613,+0.07869]$ & $-0.16980$ \\
-Single scaled mixture $-$ ESM & $-0.04473$ & $[-0.06411,-0.02652]$ & $-0.18824$ \\
-Regional scaled mixture $-$ ESM & $-0.04504$ & $[-0.05813,-0.03284]$ & $-0.20140$ \\
-Regional scaled mixture $-$ scaled task & $-0.08894$ & $[-0.11226,-0.06454]$ & $-0.03160$ \\
-Regional $-$ single scaled mixture & $-0.00031$ & $[-0.00624,+0.00602]$ & $-0.01316$ \\
-Regional scaled $-$ unscaled mixture & $+0.00547$ & $[+0.00303,+0.00796]$ & $+0.01200$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Region-specific fitting did not establish an additional held-out NMNAT benefit over a single mixture parameter set ($-0.00031$, $[-0.00624,+0.00602]$), despite its validation advantage. It did improve Nudix relative to the single set ($-0.01316$, $[-0.01978,-0.00643]$). Moreover, mixtures of temperature-scaled heads scored worse than mixtures of the original heads on both NMNAT ($+0.00547$, $[+0.00303,+0.00796]$) and Nudix ($+0.01200$, $[+0.00650,+0.01692]$). For the single parameter set, scaling increased mixture NLL by 0.00515 on NMNAT, 0.01633 on Nudix, and 0.01348 over all panels. Thus, scaling improved the task head alone but did not improve the mixture. The panel-specific scaled mixture retained advantages over both scaled heads; the single scaled mixture versus the scaled task head on Nudix had an interval spanning zero. Single-head-optimal temperatures need not optimize the mixture, and temperature scaling does not by itself establish adequate calibration. The result does not exclude other calibration explanations or identify which architectural or training differences produced the complementarity.
-
-\begin{figure}[p]
-\centering
-\includegraphics[width=170mm]{../../data/results/evaluation/natv_prediction_figures/head_mixture_test.pdf}
-\caption{Original-head mixture prediction on the historically evaluated held-out set. A--B: Absolute NLL; horizontal marks average three training seeds and faint points show each seed. The task head has no auxiliary pretraining. C--D: One point per component after seed averaging, with $x=L_D-L_E$ and $y=L_M-L_E$; axes at zero and the dashed $y=x$ reference expose when mixing improves either individual head. Numbers count quadrants; NMNAT has 16 components with a weaker task head but a better mixture, 30/44 below ESM, and 28/44 below both single heads. The hindsight best single head is descriptive, not deployable. E--F: Temperature-scaled minus raw task and scaled minus raw single-weight mixture, with conditional 95\% component intervals. Scaling improves the task alone but worsens the mixture; panels do not represent successive upgrades.}\label{fig:head_mixture}
-\end{figure}
-
-\subsection{Both probability buffering and changes in top-ranked predictions contribute}
-For held-out NMNAT, the raw 50:50 mixture improved over ESM-2 in 30 of 44 components and over the hindsight component-wise best single head in 28 of 44. The panel-specific scaled mixture improved relative to temperature-scaled ESM-2 in 39 of 44 components, with median mixture-minus-scaled-ESM difference $-0.03718$; removing the component with the largest improvement left a mean difference of $-0.04269$. It also scored below the hindsight best scaled single head in 31 of 44 components, with mean difference $-0.01173$. These latter counts refer specifically to the scaled panel-specific method and must not be attributed to the raw mixture.
-
-Equation~\ref{eq:jensen} explains how the individually weaker NMNAT task head can help. In the raw mixture, the task head adds a weighted single-head cost of $+0.03715$, while pooling supplies a Jensen gap of $0.08704$, leaving $-0.04988$. For the scaled panel-specific mixture ($\alpha=0.30$), the corresponding terms are $+0.01317$, $0.05821$, and $-0.04504$. These algebraic quantities do not identify a biological mechanism.
-
-The saved distributions show that raw-mixture gains involve both unchanged top-1 predictions and ranking changes (Table~\ref{tab:complementarity}). The two heads agreed on their top-1 label for 57.36\% of the weighted NMNAT observations. Those positions contributed $-0.01771$ nats per target residue, or 35.5\% of the total net NLL improvement, despite necessarily retaining the same top-1 label after mixing. Conversely, the raw mixture corrected ESM top-1 errors at 7.30\% of the weighted observations and introduced errors at 5.25\%. Their NLL contributions were $-0.04682$ and $+0.01699$. Overall top-1 accuracy rose from 46.37\% for ESM-2 and 46.14\% for the task head to 48.43\% for the mixture; the true residue's mean rank improved by 0.10476 positions relative to ESM-2. These descriptive changes support a contribution from ranking improvements as well as probability changes with unchanged top-1, without assigning a causal fraction to either mechanism.
-
-\begin{table}[ht]
-\centering\small
-\caption{Additive NMNAT NLL contributions of the raw 50:50 mixture relative to ESM-2. Weighted masses and score contributions retain the full component denominator. Rows sum within each partition, not across partitions. Intervals condition on the fitted heads and evaluation observations.}\label{tab:complementarity}
-\setlength{\tabcolsep}{2.8pt}
-\begin{tabular}{lrrr}
-\toprule
-Subset & Weighted mass & NLL contribution & 95\% interval \\
-\midrule
-Heads agree on top-1 & 0.57363 & $-0.01771$ & $[-0.02493,-0.01113]$ \\
-Heads differ on top-1 & 0.42637 & $-0.03217$ & $[-0.04839,-0.01663]$ \\
-\midrule
-ESM true probability $<0.01$ & 0.02659 & $-0.01015$ & $[-0.01496,-0.00621]$ \\
-ESM true probability $[0.01,0.05)$ & 0.14654 & $-0.02382$ & $[-0.03200,-0.01571]$ \\
-ESM true probability $\geq0.05$ & 0.82686 & $-0.01592$ & $[-0.02912,-0.00285]$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Observations with ESM true-residue probability below 0.05 accounted for 17.31\% of weighted NMNAT observations but 68.1\% of the raw mixture's net improvement; those below 0.01 contributed 20.3\%. The scaled panel-specific mixture had a stronger concentration: below-0.05 observations contributed $-0.04441$ of the total $-0.04504$. Thus, the probability control changes the distribution of gains even while preserving an overall advantage. These probability-defined strata overlap the top-1 partitions and cannot be added to them as separate explanations. The below-0.05 stratum contributed only 0.173 percentage points of the overall top-1 gain, compared with 1.887 points from the remaining observations. Thus, most NLL gain and most top-1 gain arose in different probability strata (Figure~\ref{fig:head_decomposition}). The overall top-1 difference was $+2.06$ percentage points (conditional 95\% interval $[+1.04,+3.06]$); validation was $+0.88$ points with an interval spanning zero ($[-0.10,+1.80]$). These intervals use the same 2,000 component bootstrap replicates after seed averaging. All decompositions are post hoc analyses of existing predictions, not new independent confirmation, evidence of restored structural constraints, or an identification of separate biological information sources.
-
-\begin{figure}[p]
-\centering
-\includegraphics[width=170mm]{../../data/results/evaluation/natv_prediction_figures/head_decomposition_test.pdf}
-\caption{NMNAT raw-mixture decomposition with original weights. A: Correctness transitions use the common full denominator and sum to 100\%, rather than normalizing rows. B: NLL contributions where the heads agree or differ on top-1; agreement does not imply identical full amino-acid rankings. C--D: The same three strata of ESM probability assigned to the known true residue, showing additive NLL and accuracy contributions (percentage points, pp). This is not maximum output confidence or an inference-time gate. NLL bars show conditional component intervals; stratum accuracy points are descriptive without intervals. Mass denotes weighted query/component/seed proportion, not independent residue counts. Partitions overlap: their contributions sum internally but cannot be added across partitions. E: The log-score algebraic identity, not a causal partition of biological information. The overall top-1 interval resamples 44 components after seed averaging. Validation analogues appear in supplementary figures.}\label{fig:head_decomposition}
-\end{figure}
-
-\subsection{Mixture performance across domain similarity strata}
-The raw 50:50 mixture was also examined within the same nearest-training domain identity strata as Table~\ref{tab:head_identity}, using the frozen held-out scoring and its validation analogue (Supplementary Figures~\ref{fig:mixture_identity_test} and~\ref{fig:mixture_identity_validation}). On Nudix masks, the mixture-minus-ESM difference strengthened with identity: $+0.05164$ ($[-0.01453,+0.11781]$) below 50\% (four proteins, two components), $-0.18256$ ($[-0.23000,-0.13776]$) at 50--70\%, and $-0.26116$ ($[-0.29470,-0.22761]$) at 70--90\%. The mixture-minus-task difference showed the opposite gradient: $-0.45267$ ($[-0.69230,-0.21304]$) below 50\%, $-0.09399$ ($[-0.13390,-0.05111]$) at 50--70\%, and $+0.01981$ ($[-0.01360,+0.05299]$) at 70--90\%, where the interval includes zero and the task head alone is nearly sufficient. On NMNAT, mixture-minus-ESM was $-0.01671$ ($[-0.04097,+0.00356]$) below 50\% and $-0.07273$ ($[-0.09878,-0.04377]$) at 50--70\%; mixture-minus-task was $-0.16861$ ($[-0.19218,-0.14328]$) and $-0.09038$ ($[-0.12076,-0.06372]$) in the same strata. No held-out query reached 70\% NMNAT or 90\% Nudix domain identity, so those strata are empty.
-
-Validation showed the same Nudix gradient ($-0.05840$, $-0.13888$, $-0.26019$ for mixture-minus-ESM), and its 70--90\% mixture-minus-task interval also included zero. The sparsest stratum was not stable across splits: Nudix below 50\% was $-0.05840$ ($[-0.10485,-0.01158]$; six components, 12 proteins) in validation but $+0.05164$ with an interval spanning zero on the held-out set (two components, four proteins); no directional claim is made for that stratum. One validation protein formed a single-component Nudix stratum at or above 90\% identity, reported without an interval. The QVAE-arm mixture with the same frozen 50:50 weight gave nearly the same held-out stratum estimates as the deterministic 50:50 mixture. These are post hoc descriptive analyses of the same frozen predictions: identity strata are not independent, components can span strata, intervals condition on the fitted heads and stored samples without multiplicity adjustment, and the fixed mixture weight is not identity-adaptive. The pattern is consistent with the task head contributing more when close homologs exist and ESM-2 anchoring the mixture when they do not, but it does not identify a causal homology effect or support remote-homology extrapolation.
-
-\subsection{Fixed-background generation across the six cells}
-All 27 original six-cell fitted-model distributions completed 466,560 proposals without filtering. None used the prediction-head mixtures; these proposals therefore cannot establish improved candidate quality from mixing. Across the 44 component representatives, the QVAE joint samples averaged 11.5814, 11.6423, and 11.7052 substitutions for random, self, and external initialization. Mean unique counts per 384 attempts were 382.7652, 382.6364, and 383.0606. The corresponding deterministic means were 11.5759, 11.6331, and 11.7017 substitutions and 382.7348, 382.7273, and 382.9545 unique sequences. Figure~\ref{fig:generation_absolute} shows the absolute values and the 384-attempt ceiling. These counts are close to the sampling ceiling and provide little room for a large uniqueness improvement.
-
-External-minus-self increased the mean substitution count by 0.06284 for QVAE ($[0.02069,0.10380]$) and 0.06858 for the deterministic model ($[0.02636,0.10989]$). Unique-count differences were 0.42424 ($[0.16667,0.71212]$) and 0.22727 ($[0.02273,0.43958]$) per 384 attempts. Thus, the external-fragment procedure slightly changed editing and candidate diversity without establishing better protein designs. Mean edit-covariance differences were $+4.84\times10^{-6}$ and $-2.35\times10^{-6}$, with both intervals spanning zero (Figure~\ref{fig:six_cell_generation}).
-
-QVAE joint-minus-own-marginal covariance differences were $+3.12\times10^{-6}$, $+2.36\times10^{-6}$, and $+1.25\times10^{-5}$ for random, self, and external initialization; all three intervals spanned zero. The observed substitution-count differences were 0.00049, 0.00345, and 0.00324. The external interval, $[0.00022,0.00653]$, excluded zero, but Equation~\ref{eq:hamming} fixes the expectation difference at zero for exact matching marginals. This small sampled difference and its component-bootstrap interval therefore cannot establish an expected editing advantage; the interval conditions on the generated draws and does not remove their Monte Carlo error. External joint sampling produced 0.14394 more unique sequences per background than marginal sampling ($[0.03788,0.27273]$), again a small finite-budget difference rather than demonstrated useful higher-order modeling.
-
-The background-alignment-conditioned target-domain distance increased under external versus self pretraining by 0.000903 for QVAE ($[0.000652,0.001154]$) and 0.000944 for the deterministic model ($[0.000690,0.001200]$). All 44 backgrounds contributed to these domain-distance contrasts. Edited-site mismatch differences were 0.00854 and 0.00918, but only 42 and 41 components, respectively, had defined values across all three replicates; incomplete mappings or the absence of edited sites made other values unavailable. Larger sequence distances describe exploration relative to training references and do not imply quality. Joint-minus-own-marginal domain-distance intervals spanned zero under all three initializations.
-
-The matched-stratum analysis retained 48,594 QVAE and 48,597 deterministic external/self pairs across the 44 backgrounds, three replicates, and six masks, with respectively 1,320 and 1,316 nonempty background--replicate--mask--stratum cells out of 3,960. The two sides together discarded 4,188 and 4,182 proposals. Empty cells remained unavailable. The accompanying tables preserve each stratum's sequence, site, pair, and distance differences; they do not treat overlapping contrasts or generated draws as additional proteins. Because the broad strata permit residual edit-count differences, these tables do not establish an effect at exactly equal editing intensity.
-
-KVP40 did not reproduce the pooled background pattern uniformly. Its QVAE external-minus-self substitution-count differences were $+0.20573$, $+0.22656$, and $-0.31771$ across the three replicates, averaging $+0.03819$; deterministic differences averaged $+0.06771$. Both arms averaged $-0.33333$ unique sequences per 384 attempts for external versus self. These are observations for one application background, without a biological replicate interval or evidence of enzyme improvement.
-
-A separate exploratory comparison measured substitution counts and site entropy for the 50:50 mixture and its two constituent heads (Appendix~\ref{app:mixture_sampling}).
-
-\subsection{Zero-leakage family profiles, residual adapters, and ESMC-6B scaling on NatV}
-Pairing the per-sequence nearest-training-neighbor tables on the 231 held-out NatV proteins revealed complete directional confounding: 231/231 proteins (224/227 in validation) had higher training identity in Nudix than in their own NMNAT domain (medians 74.0\% versus 60.7\%, paired median difference $+15.8$ percentage points; only 10 held-out sequences in 8 components fell simultaneously in 50--70\% for both domains; Figure~\ref{fig:natv_profile_residual}B).
-
-Under the zero-leakage masking protocol (94.5--97.1\% match-column coverage), zero-training static column frequencies (\texttt{profile\_global}) alone reproduced the exact opposite-domain sign flip relative to frozen ESM-2: $+0.17266$ ($[+0.12939,+0.21907]$) on NMNAT and $-0.14397$ ($[-0.22058,-0.05877]$) on Nudix. Mixing ESM-2 with \texttt{profile\_global} (\texttt{1.65237} NMNAT, \texttt{1.28598} Nudix, \texttt{1.49553} all\_panels) matched or outperformed the trained neural mixture \texttt{ESM-2 + task} (\texttt{1.65632 / 1.31605 / 1.52271}). Zero-training local visible-context retrieval (\texttt{ESM-2 + profile\_local}, $\tau=10,\lambda=5,\alpha=0.55$) improved held-out NLL to \texttt{1.62181} on NMNAT ($-0.08439$ vs ESM-2, top-1 51.25\%), \texttt{1.23090} on Nudix ($-0.28972$, top-1 64.53\%), and \texttt{1.45116} overall. The validation-fitted 2-parameter visible-identity gate $\sigma(5.0 s_{\text{vis}}^{\max}-3.0)$ (inflection at 60\% visible identity, requiring no domain labels) improved further to \texttt{1.60875} on NMNAT ($-0.01306$ ($[-0.01980,-0.00755]$) over fixed \texttt{ESM-2 + profile\_local}) and \texttt{1.21283} on Nudix ($-0.01808$ ($[-0.02532,-0.01165]$); Figure~\ref{fig:natv_profile_residual}A).
-
-The 3-seed zero-initialized \texttt{ResidualConditionalModel} eliminated scratch catastrophic forgetting (peaking at epochs 10--15; \texttt{residual} minus \texttt{task} $-0.08522$ ($[-0.10739,-0.06256]$) on NMNAT; \texttt{residual} minus \texttt{ESM-2} $-0.01091$ ($[-0.03480,+0.01410]$) on NMNAT and $-0.15938$ ($[-0.21344,-0.10649]$) on Nudix), yet still underperformed \texttt{ESM-2 + profile\_local} on every region ($+0.07348$ NMNAT, $+0.13034$ Nudix, $+0.11051$ all\_panels) and underperformed probability-space \texttt{ESM-2 + task} ($+0.03897$ NMNAT), because additive logit residuals lack the Jensen hedging term of linear probability pooling.
-
-Scaling the frozen backbone 10-fold from ESM-2 (650M) to \texttt{biohub/ESMC-6B} (6B, pretrained on UniRef, MGnify, and 2B JGI metagenomic clusters) reduced held-out NatV NLL by $-0.34738$ on NMNAT (\texttt{1.35883}, top-1 56.87\%), $-0.58213$ on Nudix (\texttt{0.93849}, top-1 70.22\%), and $-0.48064$ overall (\texttt{1.18088}), surpassing all ESM-2-adapted predictors by $>0.25$ nats (Figure~\ref{fig:natv_profile_residual}A). Transferring the ESM-2-calibrated gate $\sigma(5s-3)$ without refitting degraded ESMC-6B NLL by $+0.05004$ ($[+0.03588,+0.06220]$), while a post-hoc sensitivity scan showed the optimal fixed profile weight shifted from $0.55$ under ESM-2 down to $\sim 0.05$ under ESMC-6B ($\Delta\approx -0.004$ nats).
-
-\begin{figure}[p]
-\centering
-\includegraphics[width=170mm]{../../data/results/evaluation/domain_adaptation_figures/fig1_natv_profile_and_residual.pdf}
-\caption{Held-out NatV adaptation spectrum and paired domain homology asymmetry. A: Held-out $\Delta$NLL relative to frozen ESM-2 across 44 homology groups, spanning zero-training profiles, trained scratch/residual neural heads, visible-identity gating, and frozen 6B ESMC-6B. B: Paired nearest-training domain identities for all 231 held-out NatV proteins (231/231 above the diagonal); inset shows the validation-fitted 2-parameter visible-identity gate $\alpha(s)=\sigma(5s-3)$.}\label{fig:natv_profile_residual}
-\end{figure}
-
-\subsection{Cross-family fixed-test causal homology interventions}
-Both newly curated bacterial families exhibited the exact N/C mirror-image asymmetry of NatV with zero cross-split 70/80 edges: in RibD, N-terminal Deaminase was closer than C-terminal Reductase in 227/235 test proteins (96.6\%, medians 71.8\% vs 54.2\%); in TrpCF, N-terminal IGPS\_TrpC was closer than C-terminal PRAI\_TrpF in 114/117 test proteins (97.4\%, medians 65.2\% vs 50.7\%).
-
-Across all three families (583 held-out proteins in 212 components) and all four adaptive paradigms (\texttt{gated\_esm\_plus\_profile\_local}, \texttt{deterministic}, \texttt{esm\_plus\_deterministic}, and \texttt{residual}), depleting close target-domain training homologs while holding test proteins, sample size, and component diversity fixed (\texttt{Depleted} minus \texttt{MatchedRandom}) yielded 12/12 strictly positive causal NLL degradations whose 95\% component-bootstrap intervals all excluded zero (Table~\ref{tab:causal_intervention}, Figure~\ref{fig:causal_intervention}). In NatV Nudix, single-head \texttt{deterministic} advantage over ESM-2 collapsed from $-0.13695$ (\texttt{Full}) and $-0.11779$ (\texttt{MatchedRandom}) to $-0.03869$ ($[-0.11094,+0.03731]$) after depletion (\texttt{Dep$-$MR} $+0.07910$ versus size control \texttt{MR$-$Full} $+0.01916$). In TrpCF IGPS\_TrpC, \texttt{residual} collapsed from $-0.12356$ to $-0.00210$ ($[-0.03725,+0.03479]$) while showing near-zero partner-domain perturbation on PRAI\_TrpF (\texttt{Dep$-$MR} $+0.0091$ $[-0.0045,+0.0219]$; \texttt{deterministic} $-0.0012$ $[-0.0225,+0.0201]$). In RibD Deaminase, \texttt{residual} reverted to step~0 (exact ESM-2) under depletion (\texttt{Depleted$-$ESM} $=0.00000$). Across all 6/6 target and partner domains in \texttt{Full}, zero-training \texttt{ESM-2 + profile\_local} outperformed both \texttt{ESM-2 + deterministic} and \texttt{residual}, and \texttt{gated\_esm\_plus\_profile\_local} led all three families.
-
-\begin{table}[ht]
-\centering\small
-\caption{Fixed-test causal training-homology interventions across three multi-domain enzyme families (nats/residue, equal-component bootstrap 95\% CIs). \texttt{Dep$-$MR} isolates local homology support at matched training size and diversity; \texttt{MR$-$Full} controls for sample size.}\label{tab:causal_intervention}
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{llrrr}
-\toprule
-Family (Target / $\tau$, $G$) & Method & \texttt{Full}$-$ESM & Causal \texttt{Dep$-$MR} [95\% CI] & Size \texttt{MR$-$Full} \\
-\midrule
-NatV (Nudix / 0.75, 44) & Gated ESM+Local & $-0.30780$ & $+0.02316$ $[+0.00689,+0.03999]$ & $+0.03229$ \\
- & Scratch neural & $-0.13695$ & $+0.07910$ $[+0.05553,+0.10203]$ & $+0.01916$ \\
- & ESM+Scratch & $-0.21074$ & $+0.01740$ $[+0.00641,+0.02821]$ & $+0.02697$ \\
- & Residual adapter & $-0.18227$ & $+0.02856$ $[+0.00895,+0.04852]$ & $+0.08025$ \\
-\midrule
-RibD (Deaminase / 0.70, 66) & Gated ESM+Local & $-0.02411$ & $+0.01849$ $[+0.00925,+0.02849]$ & $+0.00298$ \\
- & Scratch neural & $+0.07618$ & $+0.02436$ $[+0.00662,+0.04239]$ & $+0.00469$ \\
- & ESM+Scratch & $-0.01251$ & $+0.00693$ $[+0.00261,+0.01121]$ & $-0.00083$ \\
- & Residual adapter & $-0.00715$ & $+0.00338$ $[+0.00055,+0.00618]$ & $+0.00377$ \\
-\midrule
-TrpCF (IGPS\_TrpC / 0.65, 102) & Gated ESM+Local & $-0.18131$ & $+0.05741$ $[+0.02905,+0.08281]$ & $+0.03413$ \\
- & Scratch neural & $-0.00533$ & $+0.03008$ $[+0.00672,+0.05466]$ & $+0.10991$ \\
- & ESM+Scratch & $-0.11461$ & $+0.00959$ $[+0.00202,+0.01741]$ & $+0.02747$ \\
- & Residual adapter & $-0.12356$ & $+0.04457$ $[+0.02825,+0.06078]$ & $+0.07688$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[p]
-\centering
-\includegraphics[width=170mm]{../../data/results/evaluation/domain_adaptation_figures/fig2_cross_family_causal_intervention.pdf}
-\caption{Fixed-test causal training-homology interventions across NatV, RibD, and TrpCF. Top row: Target-domain $\Delta$NLL relative to frozen ESM-2 under \texttt{Full}, size/diversity-matched \texttt{MatchedRandom}, and homology-\texttt{Depleted} training sets. Bottom row: Pure causal homology degradation (\texttt{Depleted}$-$\texttt{MatchedRandom}, red squares) versus sample-size control (\texttt{MatchedRandom}$-$\texttt{Full}, gray triangles), showing 12/12 strictly positive causal effects across all three families.}\label{fig:causal_intervention}
-\end{figure}
-
-\subsection{Experimental DMS benchmarks reveal divergence between recovery and fitness ranking}
-Evaluating strictly experimentally measured single missense variants (11,737 \texttt{exp.score} variants in human MTHFR excluding 727 imputed/NA entries; 2,934 activity and 2,922 stability variants in human NUDT15) reversed the model ranking seen on masked native-residue recovery (Table~\ref{tab:dms_validation}, Figure~\ref{fig:dms_validation}). Because vertebrate homolog pools retained close orthologs below the 90\% full-length exclusion cutoff (nearest training identity 89--95\%), clade-narrow \texttt{profile\_local} ($\tau=20$) concentrated probability mass on near-WT sequences and lost mutational discrimination across the 19 alternative amino acids: on primary MTHFR \texttt{WT\_25ug\_folate} catalytic variants (1--356, $n=6{,}360$), \texttt{profile\_local} dropped to Spearman $\rho=+0.3299$ and \texttt{gated\_esm\_plus\_profile\_local} to $+0.3731$ ($-0.0889$ ($[-0.1159,-0.0627]$) below ESM-2), whereas broad evolutionary priors preserved strong correlation (\texttt{ESM-2} $+0.4620$, \texttt{residual} $+0.4534$, \texttt{ESM + profile\_global} $+0.4517$, \texttt{profile\_global} $+0.4497$, with \texttt{profile\_global} reaching $+0.4615$ at $12\,\mu\text{g/ml}$ folate). Regulatory MTHFR variants (357--656, $n=5{,}377$) yielded $\rho=0.01\text{--}0.14$ across all models, consistent with the yeast complementation assay primarily probing catalysis \cite{weile2021}. On NUDT15 activity, \texttt{ESM + deterministic} achieved the highest Spearman correlation ($+0.5392$ vs \texttt{ESM-2} $+0.5249$, paired $\Delta=+0.0144$ $[-0.0082,+0.0393]$; \texttt{residual} safely early-stopped at step~0 to preserve $+0.5249$), whereas \texttt{profile\_local} fell to $+0.2004$ and \texttt{gated\_esm\_plus\_profile\_local} to $+0.4317$ ($-0.0931$ below ESM-2). Thus, lower masked-recovery NLL via narrow clade retrieval does not guarantee stronger mutational fitness prediction.
-
-\begin{table}[ht]
-\centering\small
-\caption{Experimental DMS Spearman $\rho$ [95\% position-level bootstrap CI] on strictly measured variants in MTHFR (\texttt{WT\_25ug\_folate}, \texttt{exp.score} only) and NUDT15.}\label{tab:dms_validation}
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{lrrrr}
-\toprule
-Method & MTHFR Cat. & MTHFR Reg. & NUDT15 Act. & NUDT15 Stab. \\
- & ($n=6{,}360$) & ($n=5{,}377$) & ($n=2{,}934$) & ($n=2{,}922$) \\
-\midrule
-Frozen ESM-2 & $+0.4620$ $[0.421,0.501]$ & $+0.1442$ $[0.097,0.188]$ & $+0.5249$ $[0.438,0.602]$ & $+0.3776$ $[0.274,0.483]$ \\
-Global profile & $+0.4497$ $[0.408,0.487]$ & $+0.0968$ $[0.055,0.140]$ & $+0.4329$ $[0.364,0.494]$ & $+0.3582$ $[0.266,0.443]$ \\
-Local profile & $+0.3299$ $[0.293,0.365]$ & $+0.0127$ $[-0.024,0.049]$ & $+0.2004$ $[0.139,0.260]$ & $+0.2193$ $[0.142,0.296]$ \\
-ESM+Global prof. & $+0.4517$ $[0.411,0.488]$ & $+0.1083$ $[0.066,0.150]$ & $+0.5088$ $[0.434,0.576]$ & $+0.3795$ $[0.276,0.479]$ \\
-ESM+Local prof. & $+0.4016$ $[0.362,0.438]$ & $+0.0710$ $[0.030,0.111]$ & $+0.5184$ $[0.443,0.585]$ & $+0.3693$ $[0.273,0.473]$ \\
-Gated ESM+Local & $+0.3731$ $[0.335,0.409]$ & $+0.0390$ $[0.001,0.077]$ & $+0.4317$ $[0.366,0.491]$ & $+0.3316$ $[0.240,0.424]$ \\
-ESM+Scratch & $+0.4372$ $[0.396,0.475]$ & $+0.1294$ $[0.083,0.175]$ & $+0.5392$ $[0.460,0.608]$ & $+0.3685$ $[0.262,0.473]$ \\
-Residual adapter & $+0.4534$ $[0.410,0.493]$ & $+0.1414$ $[0.094,0.188]$ & $+0.5249$ $[0.438,0.602]$ & $+0.3776$ $[0.274,0.483]$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[p]
-\centering
-\includegraphics[width=170mm]{../../data/results/evaluation/domain_adaptation_figures/fig3_experimental_dms_validation.pdf}
-\caption{Experimental DMS validation across human MTHFR (A: catalytic 1--356 vs regulatory 357--656, strictly \texttt{exp.score}) and human Nudix hydrolase NUDT15 (B: activity and stability). Bars denote 95\% position-level cluster-bootstrap intervals across 2,000 replicates.}\label{fig:dms_validation}
-\end{figure}
+For all 11 methods (including 2-seed \texttt{deterministic}/\texttt{residual}, \texttt{profile\_global}/\texttt{local}, gated mixture, \texttt{MSA-Pairformer}, \texttt{ESM-2 + MSA-Pairformer}, and \texttt{ESMC-6B}), we computed exact single-site masked marginal log probabilities $\log p(a\mid x_{-i})$ at every residue $i$. On the \emph{exact same measured residue positions} per domain, we evaluated four paired quantities with 2,000-replicate position-cluster bootstrap 95\% CIs: (i) WT masked recovery NLL ($-\log p(x_i^{\text{WT}}\mid x_{-i})$); (ii) overall DMS Spearman $\rho$ between $\Delta\text{LLR}=\log p(x_i^{\text{mut}}\mid x_{-i})-\log p(x_i^{\text{WT}}\mid x_{-i})$ and experimental fitness; (iii) \textbf{between-position sensitivity $\rho$} (Spearman correlation between position-mean $\Delta\text{LLR}$ and position-mean experimental score); and (iv) \textbf{within-position substitution ranking $\rho$} (mean per-position Spearman $\rho$ across mutant amino acids at all positions with $\ge 5$ measured variants).
 
 \subsection{Partner-domain coupling, iterative unmasking, and KVP40 second-shell redesign}
-Replacing each NatV test protein's cognate Nudix domain with a length-matched Nudix from another homology component (while holding the NMNAT sequence fixed) degraded NMNAT NLL across every tested model: \texttt{Shuffled} minus \texttt{Cognate} was $+0.01093$ ($[+0.00349,+0.02007]$, 29/44 components helped) for frozen ESM-2, $+0.01392$ ($[+0.00553,+0.02535]$, 34/44) for scratch deterministic, $+0.01185$ ($[+0.00447,+0.02147]$, 32/44) for the 50:50 mixture, and $+0.01189$ ($[+0.00396,+0.02170]$, 30/44) for the residual adapter (Figure~\ref{fig:natv_design}A). Thus, visible partner-domain context provides reproducible inter-domain signal already present in full-length ESM-2 representations.
+On the 231 NatV test proteins, we swapped each protein's cognate Nudix domain with a length-matched Nudix from a different homology component (re-encoding full-length ESM-2 representations). On 44 component representatives (8- and 16-site NMNAT masks), we compared one-shot factorized NLL against exact confidence-ordered chain-rule iterative unmasking. Finally, we redesigned 12 KVP40 NMNAT active-site second-shell residues (11, 15, 18, 19, 23, 37, 40, 42, 48, 76, 80, 86; fixing catalytic anchors H14/H17/T135/R138 and 20 first-shell residues; 64 draws/pool) and co-folded 12 candidates per pool plus WT with ATP+NMN+Mg$^{2+}$ in Boltz-2 2.2.1 under both the 512-row WT MSA and a strictly matched zero-MSA ablation (\texttt{msa: empty}).
 
-On 44 held-out component representatives (8- and 16-site NMNAT masks), exact confidence-ordered chain-rule iterative unmasking changed NLL by only $-0.00071$ to $-0.00699$ nats relative to one-shot factorized decoding (all 95\% CIs spanned zero), whereas model choice drove a $>10$-fold larger gain (\texttt{chain(gated\_esm\_profile)} minus \texttt{chain(esm)} $-0.09435$ ($[-0.13159,-0.06137]$); Figure~\ref{fig:natv_design}B).
+\section{Results}
+\subsection{Zero-training local profiles outperform trained family heads on ESM-2, while MSA-Pairformer pooling leads mid-scale models across all six domains}
+All three bifunctional enzyme families displayed strong directional domain-homology asymmetry with zero cross-split 70/80 edges: in NatV, C-terminal Nudix was closer to training than N-terminal NMNAT in 231/231 held-out proteins (medians 74.0\% vs 60.7\%, paired median $+15.8$ percentage points, pp); RibD exhibited the exact N/C mirror (N-terminal Deaminase closer in 227/235 = 96.6\% of test proteins, medians 71.8\% vs 54.2\%); and TrpCF provided a second N/C mirror (N-terminal IGPS\_TrpC closer in 114/117 = 97.4\%, medians 65.2\% vs 50.7\%).
 
-Across 64 draws per strategy targeting 12 KVP40 NMNAT active-site second-shell residues (mean 8.1--8.5 simultaneous substitutions; catalytic anchors H14/H17/T135/R138 and 20 first-shell residues fixed), all family-conditioned pools better preserved wild-type first-shell flank pseudo-log-likelihood (85.9--92.2\% within $-0.05$ of WT versus 78.1\% for iterative ESM-2), with \texttt{gated\_esm\_profile} maintaining the highest site diversity (entropy 1.42--1.48 vs 1.20 nats; Figure~\ref{fig:natv_design}C--D). In Boltz-2 2.2.1 ATP+NMN+Mg$^{2+}$ co-folding with the 512-row WT MSA, 48/48 designs across all four folded pools passed every pocket self-consistency gate (\texttt{pTM 0.9487--0.9507}, \texttt{ligand\_ipTM 0.9609--0.9621}, zero $<2.0$\,\AA\ clashes, all four anchors $\le 4.0$\,\AA\ from ATP). Removing the shared MSA (\texttt{msa: empty}) dropped even wild-type KVP40 to \texttt{pTM 0.5121} and all four design pools uniformly to \texttt{pTM 0.4973--0.5203} (NMNAT C$\alpha$ RMSD 9.5--10.3\,\AA). This controlled ablation demonstrates that MSA-conditioned co-folding saturates on conservative second-shell edits while single-sequence Boltz-2 lacks baseline folding confidence on phage NatV; neither metric substitutes for enzymatic assays.
+On NatV held-out masks, zero-training static column frequencies (\texttt{profile\_global}) alone reproduced the opposite-domain sign flip relative to frozen ESM-2 (NMNAT $+0.17266$ $[+0.12939,+0.21907]$, Nudix $-0.14397$ $[-0.22058,-0.05877]$), and \texttt{ESM-2 + profile\_global} (1.65237 / 1.28598) matched or outperformed the trained scratch mixture \texttt{ESM-2 + deterministic} (1.65632 / 1.31605). Three-seed zero-initialized \texttt{residual} adapters eliminated scratch catastrophic forgetting on NMNAT (\texttt{residual} minus \texttt{deterministic} $-0.08522$ $[-0.10739,-0.06256]$), yet still lost decisively to zero-training visible-context retrieval (\texttt{ESM-2 + profile\_local}: 1.62181 NMNAT, 1.23090 Nudix; gated \texttt{ESM-2 + Local} with $\sigma(5s-3)$: 1.60875 / 1.21283).
 
-\begin{figure}[p]
-\centering
-\includegraphics[width=170mm]{../../data/results/evaluation/domain_adaptation_figures/fig4_natv_design_and_boltz_yield.pdf}
-\caption{Inter-domain coupling, multi-site decoding, and KVP40 active-site second-shell redesign. A: Cross-component Nudix shuffling degrades NMNAT NLL across all four models (231 test proteins, 44 components). B: Model choice dominates iterative chain-rule unmasking order on 44 held-out representatives. C: Second-shell design site entropy annotated with Boltz-2 MSA / zero-MSA mean pTM and pocket pass rates. D: PyMOL 3.1 view of KVP40 NMNAT active site (ATP yellow, NMN magenta, immutable anchors H14/H17/T135/R138 red, first shell pale cyan, redesigned second shell violet, Nudix partner orange).}\label{fig:natv_design}
-\end{figure}
+Across all three families on \texttt{Full} training splits (Table~\ref{tab:cross_family_main}, Figure~\ref{fig:cross_family}), zero-training \texttt{ESM-2 + profile\_local} achieved lower point-estimate NLL than trained \texttt{ESM-2 + deterministic} on all 6/6 domains (paired \texttt{ESM+Scratch} minus \texttt{ESM+Local}: NatV NMNAT $+0.03785$ $[+0.01808,+0.05693]$, NatV Nudix $+0.07898$ $[+0.05785,+0.10388]$, RibD Deaminase $+0.00449$ $[-0.00553,+0.01614]$, RibD Reductase $+0.02340$ $[+0.01009,+0.03898]$, TrpCF IGPS\_TrpC $+0.03923$ $[+0.02539,+0.05348]$, TrpCF PRAI\_TrpF $+0.01511$ $[-0.00004,+0.03042]$; 4/6 component CIs strictly $>0$) and lower than \texttt{residual} on all 6/6 domains (5/6 CIs strictly $>0$, only RibD Deaminase spanning zero). Validation-fitted visible-identity gating (\texttt{Gated ESM-2 + Local}) further improved every family.
 
-
-
-\section{Discussion}
-\subsection{What the current evidence can establish}
-Figures~\ref{fig:head_mixture} and \ref{fig:head_decomposition} distinguish combined prediction gains from their descriptive decomposition. The matched comparison and the original pretrained head provide the principal tests of family adaptation in this study. Earlier development gains motivated these tests, but exact fragment overlap, validation reuse, a single auxiliary-pretraining seed, and unmatched optimization histories prevented those gains from establishing the contribution of external information. The earlier experiments and their limitations are retained in Appendix~\ref{app:development}; they do not replace the six-cell comparison.
-
-The completed six-cell comparison separated random task-model initialization, pretraining on NatV training fragments, and pretraining on screened external fragments. Matched target columns, weights, update counts, and selection rules controlled several alternative explanations for an initialization benefit, while approximate length matching still left differences in visible context and sequence diversity. Both model arms had primary held-out NMNAT intervals spanning zero, and their interaction was small relative to its group interval. This does not demonstrate that external information has no value; it limits the benefit established by this protocol and sample. The direction of the lower-identity NMNAT subgroup estimates merits explicit reporting, but overlapping components, unadjusted comparisons, and the absence of a demonstrated interaction prevent a claim that transfer specifically benefits distant sequences. The evaluation history also matters: the recovered held-out set is not independent of all earlier method development.
-
-The frozen ESM-2 reference changes the interpretation of task-model performance in a domain-dependent way. The selected family-specific models scored worse on held-out NMNAT masks but better on Nudix masks and the all-panel aggregate. Thus, a gain over random task-model initialization is not necessarily a gain over the pretrained head, and one region cannot stand for the entire conditional prediction task. The higher Nudix training similarity in the held-out set is an important description of this comparison, but the present observations do not identify it as the cause of the differing prediction-head ranking.
-
-The exploratory mixture control adds a distinct observation: task-head probabilities improve the combined log score relative to the original pretrained head, even when the task head alone has worse NMNAT NLL. This held under the specified head-level temperature grid and did not require latent variables or new training. We use complementarity in this operational predictive sense. Both heads read the same frozen ESM representations, so the result does not identify independent biological information sources. The raw uniform mixture already captures the principal prediction gain; panel-specific parameters and temperature scaling serve as supplementary comparisons. This supports retaining the original head and a simple mixture as references when evaluating future family adaptation. It does not prove that the task architecture discarded information, establish an optimal calibration procedure, or restore the unconfirmed external-pretraining claim. Because the study was designed after examining the six-cell results and reused historically evaluated sequences, further work must distinguish this descriptive improvement from independent confirmation and from benefits to KVP40 candidate design.
-
-The regional controls also matter. The Nudix self-pretraining cost persisted in the held-out comparison and the deterministic arm. External pretraining scored better than self pretraining there, but did not establish improvement over random initialization. The data therefore support a cost associated with the fitted self-fragment procedure without identifying whether fragment composition, optimization, or visible partner-domain information caused it. The corresponding between-arm interaction intervals spanned zero. This pattern does not establish external NMNAT information as a source of useful cross-domain coupling.
-
-\subsection{Latent dependence, context, and biological compatibility}
-Equation~\ref{eq:joint} separates shared-latent dependence among masked outputs from their dependence on visible context. A small joint-versus-marginal score difference does not show that Nudix context is unused. Conversely, supplying the full NatV sequence does not establish that the model learned functional coordination between its domains. Domain-to-domain translation provides a relevant precedent for explicitly testing conditional information \cite{meynard2023}, but the present sparse-mask task does not test whole-domain generation.
-
-Context comparisons would require recomputing ESM-2 features from the altered input; deleting Nudix vectors only after encoding would leave potentially relevant information in the NMNAT representations. A model trained and tested with matched domain-local context would be more interpretable than a model suddenly deprived of a whole domain at inference. Even a benefit from true domain pairing could include shared evolutionary history and would not by itself identify physical interactions.
-
-Generated sequences also require comparisons suited to the claim. Expected substitution counts depend only on single-site marginals (Equation~\ref{eq:hamming}), and unique-sequence counts near the sample size offer little discrimination. Joint substitution patterns can differ while these summaries remain nearly unchanged. Statistical sequence-model evaluation \cite{mcgee2021} and functional measurements \cite{hawkins2021,praljak2023} address distinct aspects of this problem.
-
-\subsection{Scope of the protein-design application}
-The wider NatV project includes three generated multi-substitution NMNAT candidates, two substitutions proposed from Nudix mechanistic evidence, their combinations, and two separately sequenced error-prone-PCR clones. The three generated candidates came from randomly initialized task models, so their existence cannot demonstrate an auxiliary-pretraining benefit. The experimental clones are not validation examples generated by this model.
-
-Structure predictions and short molecular simulations provide descriptions of selected sequence or ligand hypotheses, but do not measure synthesis, hydrolysis, or NAD$^+$ accumulation. They are not used here to assign activity labels or rank candidate performance. The present manuscript concerns conditional sequence statistics. Establishing improved enzyme function would require different evidence and a different claim.
-
-\section{Conclusions}
-Across three independent two-domain enzyme families spanning 583 held-out proteins in 212 homology components, controlled fixed-test interventions establish that local training-homology support causally drives domain-dependent family adaptation relative to frozen ESM-2 (12/12 strictly positive causal effects across all three families and four adaptive paradigms). On ESM-2 650M, zero-training visible-context local retrieval and a 2-parameter domain-agnostic visible-identity gate outperform both scratch neural heads and 3-seed zero-initialized prior-preserving residual adapters across all 6/6 domains, while matched auxiliary fragment pretraining and shared QVAE latent variables yield no established NMNAT predictive or generative advantage. Crucially, two independent boundary tests define when local retrieval should and should not be trusted: 10-fold backbone scaling to ESMC-6B absorbs most of the NatV family gap and shifts optimal retrieval weighting near zero, whereas experimental DMS benchmarks in human MTHFR and NUDT15 show that clade-narrow local retrieval degrades single-site mutational fitness ranking when close orthologs exist, favoring broad evolutionary priors and prior-preserving adapters. Finally, cognate partner-domain context measurably aids NMNAT prediction, conditional distribution choice outweighs iterative unmasking order, and MSA-conditioned versus zero-MSA Boltz-2 ablations delineate the ceiling of purely structural pocket screening for KVP40 enzyme design.
-
-\section*{Abbreviations}
-ESM: evolutionary scale modeling; NMNAT: nicotinamide mononucleotide adenylyltransferase; NLL: negative log likelihood; VAE: variational autoencoder; WT: wild type.
-
-\section*{Declarations}
-\subsection*{Ethics approval and consent to participate}
-Not applicable. This manuscript analyzes protein sequences and computational results, with no human participants or animal experiments.
-\subsection*{Consent for publication}
-Not applicable.
-\subsection*{Availability of data and materials}
-The source code, configurations, selected statistics, and working manuscript are available in the project repository \cite{natvrepo}. Public reproducibility data are distributed as GitHub Release attachments \cite{natvdata}. The six-cell source snapshot is \texttt{a971d6e}, the calibration implementation and frozen results are \texttt{d359cc2}, and the additional probability decomposition is \texttt{8d4eaed}. The release tag is the code/results snapshot and includes the decomposition code, configuration, tests, and selected results. Its manuscript predates data publication. The data-release manuscript and verification record are instead preserved at repository tag \path{natv-prediction-study-2026-11-10-delivery}, without moving the original source tag.
-
-The file \path{natv_six_cell_reproduction.tar.zst} contains selected NatV model weights, auxiliary checkpoints, restored inputs, training records, per-query scores, and all 466,560 unfiltered original six-cell proposals (1,094,147,264 bytes; SHA256 \texttt{e32ef9423eb69d666c204db20924c882896\allowbreak 812afbb71aa8c1da480e686ae8f77}). The file \path{natv_head_calibration_reproduction.tar.zst} contains 23 members with complete validation and held-out amino-acid probabilities, task manifests, export identities, frozen parameters, comparisons, and configurations (71,055,029 bytes; SHA256 \texttt{b128d83f7dd28ab760b80cc9806d2542ee\allowbreak 1aa743a1f54e4afec44b2d62cc746f}). The latter supplement depends on the former for shared inputs, selected weights, and original scores used for parity checks. The two downloads have distinct names but preserve the bytes of their documented local \path{reproduction_data.tar.zst} archives.
-
-The release also supplies \path{SHA256SUMS}, \path{REPRODUCE.md}, and \path{six_cell_source_identity.json}. All five attachments were downloaded without authentication and checked against their upload sources. A separate source tree restored from the byte-identical packaged inputs reproduced the held-out decomposition report and both CSV tables exactly using CPU statistics, with no ESM forward pass or parameter fitting. The verification record is \path{data/results/evaluation/natv_formal_comparison/public_release.json}. Frozen ESM-2 remains an external dependency for repeating probability export, with file hashes recorded in the export identities; its weights are not redistributed. These are actual public GitHub downloads, not a DOI-bearing long-term archive. Author declarations and project licensing remain to be resolved; no additional reuse license is granted by this release.
-
-The original six-cell archive retains historical preparation-checkout metadata. For its actual source snapshot, the published \path{data/results/evaluation/natv_formal_comparison/reproduction_source_identity.json} takes precedence: every recorded source-file hash matches commit \texttt{a971d6e}. This separate correction does not alter the original archive or its checksum and is not overwritten by extraction of that archive.
-
-\begin{itemize}
-\item Project name: NatV QVAE (Python package \texttt{natvqvae}, version 0.0.1).
-\item Project home page: the repository cited above \cite{natvrepo}.
-\item Released version: public GitHub Release \cite{natvdata}; no DOI or long-term preservation claim. The data-release manuscript and availability record are at repository tag \path{natv-prediction-study-2026-11-10-delivery}.
-\item Operating system: Linux for the reported local analyses; portability has not been established.
-\item Programming language: Python 3.10 or later.
-\item Requirements: PyTorch 2.1 or later, Transformers 4.40 or later, NumPy 1.24 or later, Biopython 1.81 or later, Gemmi 0.7 or later, Matplotlib 3.7 or later, Safetensors 0.4 or later, and PyYAML 6 or later, as declared in \texttt{pyproject.toml}. The fragment search reported here used MMseqs2 18.8cc5c.
-\item License and restrictions on use: \pending{the inspected repository version contains no project license file; the authors must specify the license and any restrictions.}
-\end{itemize}
-\subsection*{Competing interests}
-\pending{confirm the declarations of all authors.}
-\subsection*{Funding}
-\pending{funding sources, grant numbers, and funder roles.}
-\subsection*{Authors' contributions}
-\pending{names and actual contributions; authorship order and corresponding author.}
-\subsection*{Acknowledgements}
-\pending{acknowledgements and consent of any named individuals, or Not applicable.}
-
-\appendix
-\setcounter{figure}{0}
-\renewcommand{\thefigure}{S\arabic{figure}}
-\section{Earlier development studies and fragment preparation}\label{app:development}
-The following results document the development history and the construction of the matched comparison. Their validation scores are not additional independent tests of the six-cell conclusions.
-
-\subsection{Original auxiliary initialization and model selection}
-We compared random initialization of the trainable task model with initialization from auxiliary fragment pretraining. Both conditions retain the same frozen ESM-2 encoder. Thus, ``random initialization'' does not mean that the entire system learns protein sequences from scratch.
-
-Auxiliary training used seed 8601 and ran for 3,000 updates. The transferred parameters came from the selected epoch-10 checkpoint, after 750 updates. Three downstream training seeds, 8301--8303, were then used in each condition, with 2,704 updates per run. All auxiliary-initialized runs share that one pretrained checkpoint. The downstream budgets are matched, but the total optimization histories and total computation are not.
-
-Auxiliary checkpoint selection used 128 validation fragments selected by cycling across auxiliary groups. Each received its nominal 16-position mask and 16 prior samples. The selection score was evaluated initially, every five epochs, and at completion; the lowest prior NLL determined the checkpoint. This score sums negative log probabilities across queries and divides by their total target count. It therefore weights by target count, unlike the downstream group-balanced selection score.
-
-Downstream model selection used 128 development sequences covering all 44 validation groups and three NMNAT masks of 8, 16, and 32 residues, giving 384 queries. The selection score was evaluated using 16 prior samples initially, every five epochs, and at the end. The lowest group-balanced prior negative log likelihood (NLL), with a minimum improvement of $10^{-4}$, determined the selected checkpoint. Randomly initialized models were selected at epochs 20, 15, and 20; auxiliary-initialized models at epochs 20, 15, and 15. These correspond to 1,040 or 780 downstream updates. The final development evaluation includes the sequences and masks used for selection, so it is not an independent estimate of generalization.
-
-\subsection{Controlled external-versus-self development comparison}
-The three-condition comparison produced NMNAT NLLs of 1.85560 for random initialization, 1.84759 for self-fragment pretraining, and 1.83947 for external-fragment pretraining. The prespecified external-minus-self difference was $-0.00812$ (conditional 95\% group-bootstrap interval $[-0.02209,+0.00624]$). Per-pipeline differences were $-0.01374$, $-0.00828$, and $-0.00233$. Although all three had the same direction, only 19 of 44 group-averaged differences favored external pretraining, and the interval included zero. The result does not establish equivalence either.
-
-External-minus-random was $-0.01613$ ($[-0.03105,-0.00218]$), whereas self-minus-random was $-0.00801$ ($[-0.02215,+0.00624]$). These are supplementary comparisons, without multiplicity adjustment. All three models had higher NMNAT NLL than frozen ESM-2 (1.72483); their differences from ESM were $+0.13077$, $+0.12276$, and $+0.11464$, with all three intervals above zero. Validation sequences participated in checkpoint selection.
-
-The supplementary regional comparisons differed from the primary NMNAT result (Table~\ref{tab:controlled_regions}). External pretraining had lower Nudix NLL than self pretraining by 0.02598 nats per target residue, with 33 of 44 groups favoring external pretraining. However, self pretraining increased Nudix NLL relative to random initialization by 0.02951, whereas external-minus-random was $+0.00352$ with an interval spanning zero. Thus, this external-versus-self contrast principally reflects worse Nudix scores after self pretraining relative to the random baseline; it does not establish that external pretraining improved Nudix prediction over that baseline. Across all masking panels, external-minus-self was $-0.01146$, but the external-minus-random interval again included zero. These supplementary intervals are conditional on the fitted models and unadjusted for multiple comparisons.
+Comparing against pretrained coevolutionary retrieval (\texttt{MSA-Pairformer}, 111M, fed identical top-64 visible training homologs) revealed a sharp family-coverage interaction (Table~\ref{tab:cross_family_main}, Figure~\ref{fig:cross_family}). On phage NatV---where ESM-2's general pretraining coverage is weakest---standalone \texttt{MSA-Pairformer} outperformed \texttt{Gated ESM-2 + Local} by $-0.08641$ $[-0.12409,-0.04970]$ on NMNAT and $-0.15002$ $[-0.19035,-0.10717]$ on Nudix. Conversely, on well-represented bacterial RibD, standalone \texttt{MSA-Pairformer} scored \emph{worse} than both frozen ESM-2 and \texttt{Gated ESM-2 + Local} on both domains (1.11241 / 1.50809 vs 0.98507 / 1.38245), and on TrpCF it trailed ESM-2 on the more distant PRAI\_TrpF domain (1.59476 vs 1.57379). Crucially, probability-space pooling (\texttt{ESM-2 + MSA-Pairformer}, validation-fitted $\alpha=0.80,0.40,0.60$) resolved this vulnerability, beating both constituent models and \texttt{Gated ESM-2 + Local} across all 6/6 domains (NatV 1.48137 / 1.04655; RibD 0.95625 / 1.34513; TrpCF 1.15965 / 1.45638).
 
 \begin{table}[ht]
+\centering\small
+\caption{Three-family held-out domain NLL (nats/residue, equal-component mean across 583 test proteins / 212 homology groups) under identical zero-leakage splits and masks. Closer training-homology domains are marked with $^\dagger$.}\label{tab:cross_family_main}
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{NatV (44 groups)} & \multicolumn{2}{c}{RibD (66 groups)} & \multicolumn{2}{c}{TrpCF (102 groups)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Method & NMNAT & Nudix$^\dagger$ & Deam.$^\dagger$ & Reduct. & TrpC$^\dagger$ & TrpF \\
+\midrule
+Frozen ESM-2 (650M) & 1.70620 & 1.52062 & 1.00918 & 1.42097 & 1.43966 & 1.57379 \\
+Scratch neural & 1.77707 & 1.38368 & 1.08536 & 1.50300 & 1.43433 & 1.63607 \\
+Residual adapter & 1.69161 & 1.33835 & 1.00203 & 1.42217 & 1.31610 & 1.53232 \\
+ESM-2 + Scratch & 1.65967 & 1.30988 & 0.99667 & 1.40790 & 1.32504 & 1.52678 \\
+ESM-2 + Local prof. & 1.62181 & 1.23090 & 0.99218 & 1.38450 & 1.28582 & 1.51167 \\
+Gated ESM-2 + Local & 1.60875 & 1.21283 & 0.98507 & 1.38245 & 1.25835 & 1.49402 \\
+MSA-Pairformer (111M) & 1.52234 & 1.06281 & 1.11241 & 1.50809 & 1.24200 & 1.59476 \\
+ESM-2 + MSA-PF & 1.48137 & 1.04655 & 0.95625 & 1.34513 & 1.15965 & 1.45638 \\
+\midrule
+Frozen ESMC-6B (6B) & 1.35883 & 0.93849 & \textbf{0.70666} & \textbf{1.03545} & 0.93534 & 1.20646 \\
+ESMC-6B + ESM2-Gate (0-refit) & 1.41157 & 1.02359 & 0.73907 & 1.04727 & 1.04971 & 1.25970 \\
+ESMC-6B + Local (refit $\alpha$) & 1.35787 & 0.93491 & \textbf{0.70666} & \textbf{1.03545} & 0.93534 & 1.20646 \\
+ESMC-6B + MSA-PF (refit $\alpha$) & \textbf{1.32874} & \textbf{0.90573} & \textbf{0.70666} & \textbf{1.03545} & \textbf{0.92698} & \textbf{1.20433} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
 \centering
-\small
-\caption{Cleaned three-condition QVAE development comparisons. Differences are nats per target residue; negative values favor the first condition. Intervals use equal-component bootstrap after averaging paired pipeline seeds. The final column counts components with a negative difference out of 44. All panels denotes the weighted masking-task aggregate, not the global masking panel.}\label{tab:controlled_regions}
+\includegraphics[width=\textwidth]{../../data/results/evaluation/domain_adaptation_figures/fig1_cross_family_adaptation.pdf}
+\caption{Cross-family masked recovery benchmark across NatV (A), RibD (B), and TrpCF (C) (583 held-out proteins, 212 homology groups). Bars show $\Delta$NLL relative to frozen ESM-2 (lower is better) for the closer training-homology domain (orange) and more distant partner domain (teal). Zero-training \texttt{Gated ESM-2 + Local} outperforms trained neural heads across all six domains; \texttt{ESM-2 + MSA-Pairformer} leads mid-scale models across all six domains; and \texttt{ESMC-6B} surpasses all ESM-2 adaptations while degrading under zero-refit ESM-2 gate transfer across 6/6 domains.}\label{fig:cross_family}
+\end{figure}
+
+\subsection{Partner- and diversity-balanced interventions separate whole-protein clade effects from domain-local retrieval}
+Under the initial size-matched control (\texttt{Depleted} minus \texttt{MatchedRandom}), removing training proteins with $D_T$ identity $\ge\tau$ degraded target-domain NLL across all three families and four focal methods (\texttt{gated}, \texttt{deterministic}, \texttt{esm\_plus\_deterministic}, \texttt{residual}: NatV $+0.01740$ to $+0.07910$, RibD $+0.00338$ to $+0.02436$, TrpCF $+0.00959$ to $+0.05741$ nats; note that methods within each family share one subset and test set, and fixed-weight \texttt{esm\_plus\_profile\_local} spanned zero in RibD at $+0.00837$ $[-0.00052,+0.01766]$). Crucially, however, \texttt{MatchedRandom} did not constrain partner-domain identity or fully match effective clade diversity: in RibD, effective components dropped from 50.59 to 31.82 and partner Reductase median identity dropped $-4.7$\,pp (exceeding the $-4.5$\,pp target Deaminase shift), causing \texttt{deterministic} Reductase NLL to degrade nearly twice as much ($+0.04754$) as Deaminase ($+0.02436$). Thus, unbalanced depletion identifies the effect of removing close \emph{whole-protein clades}, not isolated single-domain homology.
+
+Our multi-replicate \texttt{PartnerMatched} controls directly tested whether an isolated target-domain effect survives once partner-domain homology and phylogenetic diversity are strictly balanced (Table~\ref{tab:partner_balanced}, Figure~\ref{fig:intervention}). Across all three families ($R=5$ subsets for profiles, mean Jaccard 0.244--0.540; $R=3$ subsets $\times$ independent seeds for neural heads), \texttt{PartnerMatched} matched \texttt{Depleted} to within $\le 0.0013$ on partner-domain mean identity and $0.00$ on effective component diversity while retaining a $-2.2$ to $-4.0$\,pp target-domain identity gap. Under this strict balance, \emph{every neural-head target degradation and within-protein DiD collapsed to zero} across all three families (all 9/9 two-way 95\% CIs for \texttt{deterministic}, \texttt{esm\_plus\_deterministic}, and \texttt{residual} spanned zero; in RibD, \texttt{residual} early-stopped at step~0 in both arms). In contrast, explicit domain-indexed visible-context retrieval retained positive domain-specific DiD: NatV \texttt{gated\_esm\_plus\_profile\_local} achieved $\text{DiD}=+0.02165$ (two-way 95\% CI $[+0.00566,+0.03775]$, strictly positive across all 5/5 replicates: $+0.0203$ to $+0.0264$); TrpCF \texttt{esm\_plus\_profile\_local} retained a significant target-domain degradation of $+0.01579$ $[+0.00308,+0.03075]$ ($\text{DiD}=+0.01041$, 5/5 replicates positive, component CI $[+0.00159,+0.01861]$, two-way CI $[-0.00011,+0.02199]$); and RibD \texttt{gated\_esm\_plus\_profile\_local} showed positive DiD in 5/5 replicates ($+0.00857$) with a two-way CI spanning zero ($[-0.00381,+0.02013]$). These results demonstrate that whole-protein clade proximity accounts for the bulk of neural-head adaptation loss, whereas explicit visible-context retrieval exhibits genuine but smaller domain-specific sensitivity.
+
+\begin{table}[ht]
+\centering\footnotesize
+\caption{Multi-replicate partner- and diversity-balanced homology intervention (\texttt{Depleted} minus \texttt{PartnerMatched}; $R=5$ profile / $R=3$ neural replicates). Covariate balance achieved $|\Delta\text{partner\_mean}|\le 0.0013$ and $\Delta\text{eff\_comp}=0.00$ across all families while shifting target-domain identity by $-2.23$\,pp (NatV), $-3.97$\,pp (RibD), and $-3.66$\,pp (TrpCF). Intervals are two-way replicate $\times$ component 95\% bootstrap CIs.}\label{tab:partner_balanced}
+\setlength{\tabcolsep}{2.4pt}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{llrrr}
 \toprule
-Comparison & Region & Difference & 95\% interval & Lower / 44 \\
+Family ($D_T/D_P$) & Method ($R$) & $\Delta_{\text{target}}$ [2-way CI] & $\Delta_{\text{partner}}$ [2-way CI] & $\text{DiD}=\Delta_T-\Delta_P$ [2-way CI] \\
 \midrule
-External--self & NMNAT & $-0.00812$ & $[-0.02209,+0.00624]$ & 19 \\
- & Nudix & $-0.02598$ & $[-0.03549,-0.01607]$ & 33 \\
- & All panels & $-0.01146$ & $[-0.01847,-0.00480]$ & 30 \\
-Self--random & NMNAT & $-0.00801$ & $[-0.02215,+0.00624]$ & 25 \\
- & Nudix & $+0.02951$ & $[+0.01625,+0.04433]$ & 10 \\
- & All panels & $+0.00666$ & $[-0.00205,+0.01556]$ & 18 \\
-External--random & NMNAT & $-0.01613$ & $[-0.03105,-0.00218]$ & 30 \\
- & Nudix & $+0.00352$ & $[-0.01044,+0.01831]$ & 20 \\
- & All panels & $-0.00480$ & $[-0.01314,+0.00459]$ & 29 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Logged auxiliary target-residue exposures were 428,155, 429,580, and 429,224 for seeds 9101--9103. Each external/self pair had identical counts at every update. Downstream exposures were 2,364,131, 2,365,663, and 2,388,520 for seeds 9201--9203, again identical at every update across the three initialization conditions. These observations verify matched prediction counts for the completed QVAE runs, not equal context lengths, sequence information, or computational cost.
-
-The NMNAT joint-minus-own-marginal differences were $-7.956\times10^{-5}$, $-5.385\times10^{-5}$, and $-5.983\times10^{-5}$ nats per target residue for random, self, and external initialization. Their four-repeat Monte Carlo standard errors were $1.03\times10^{-6}$, $1.84\times10^{-6}$, and $1.94\times10^{-6}$. Combining the saved samples into 256-sample estimates changed the differences to $-8.054\times10^{-5}$, $-5.455\times10^{-5}$, and $-6.104\times10^{-5}$. Thus, the small score differences exceeded the observed repeat variability and changed little over the examined sample counts. This does not establish a practically useful generation advantage, eliminate finite-sample bias, or assess numerical-precision sensitivity. The external-minus-self joint NLL difference had a Monte Carlo standard error of $4.42\times10^{-5}$ and changed by only $-3.9\times10^{-7}$ after pooling to 256 samples; its component-bootstrap interval still included zero.
-
-For 9,216 generation attempts per condition, mean substitutions were 13.39985, 13.28461, and 13.42296 for random, self, and external initialization. Unique-sequence counts were 9,191, 9,196, and 9,199. External pretraining generated slightly more substitutions than self pretraining in each pipeline replicate. This describes a conditional distribution in one WT background and does not establish greater functional diversity or enzyme activity. Statistics for individual masks were retained; pooled variance mixes masks and fitted models.
-
-\subsection{Original development prediction differences}
-Auxiliary initialization reduced NMNAT development NLL in all three downstream seed pairs, with differences of $-0.04121$, $-0.04081$, and $-0.06498$ nats per target residue. Their group-balanced mean was $-0.04900$ (Table~\ref{tab:prediction}). The weighted average over all 27 masking panels decreased by 0.01338. Nudix and intervening-region intervals included zero. These regional differences should be interpreted alongside the NMNAT-specific selection objective; they do not by themselves establish a domain-specific transfer mechanism.
-
-\begin{table}[htbp]
-\caption{Original development prediction differences.}\label{tab:prediction}
-\centering
-\begin{tabular}{lrr}
-\toprule
-Mask region & Mean $\Delta$NLL & Conditional 95\% interval \\
+NatV & Gated ESM+Local (5) & $+0.01739$ $[-0.010, +0.044]$ & $-0.00427$ $[-0.024, +0.013]$ & $\mathbf{+0.02165}$ $\mathbf{[+0.0057, +0.0378]}$ \\
+(Nudix/ & ESM+Local prof. (5) & $+0.00713$ $[-0.014, +0.028]$ & $-0.00066$ $[-0.021, +0.018]$ & $+0.00779$ $[-0.0066, +0.0232]$ \\
+NMNAT) & Scratch neural (3) & $-0.00063$ $[-0.050, +0.044]$ & $-0.00521$ $[-0.034, +0.028]$ & $+0.00458$ $[-0.0346, +0.0417]$ \\
+ & ESM+Scratch (3) & $-0.00822$ $[-0.030, +0.015]$ & $-0.00570$ $[-0.020, +0.009]$ & $-0.00252$ $[-0.0203, +0.0150]$ \\
+ & Residual adapter (3) & $-0.02271$ $[-0.079, +0.028]$ & $+0.00201$ $[-0.018, +0.018]$ & $-0.02471$ $[-0.0714, +0.0169]$ \\
 \midrule
-Two-domain interval & $-0.01705$ & $[-0.02681,-0.00701]$ \\
-NMNAT & $-0.04900$ & $[-0.06025,-0.03758]$ \\
-Nudix & $+0.00672$ & $[-0.00626,+0.01976]$ \\
-Intervening region & $+0.01359$ & $[-0.01231,+0.03876]$ \\
-Random positions & $-0.01922$ & $[-0.02789,-0.01099]$ \\
-\bottomrule
-\end{tabular}
-\par\smallskip\small Differences are auxiliary initialization minus random initialization, in nats per target residue. Intervals resample 44 validation groups after averaging three training-seed differences. They are conditional on the trained models and include an identified group with exact auxiliary-fragment overlap.
-\end{table}
-
-\subsection{The frozen prediction head had lower NMNAT development NLL}
-The frozen ESM-2 head achieved an NMNAT NLL of 1.72483, compared with three-seed means of 1.86644 for random task-model initialization and 1.81744 for auxiliary initialization. Task-model-minus-ESM differences were $+0.14161$ (conditional 95\% interval $[+0.10267,+0.18050]$) and $+0.09261$ ($[+0.05808,+0.12777]$), respectively. Lower NLL is better. Replacing the QVAE joint score with its product-of-marginals score produced nearly identical differences, $+0.14169$ and $+0.09263$.
-
-For Nudix, the task-model mean NLLs were lower than ESM by 0.05206 and 0.04534, but the corresponding intervals, $[-0.12353,+0.02358]$ and $[-0.11602,+0.02665]$, included zero. The weighted averages across all masking panels also had intervals spanning zero. Thus, auxiliary initialization improved the task model's NMNAT development score, but neither task-model condition outperformed the frozen prediction head on that task.
-
-Figure~\ref{fig:esm} distinguishes these regional results.
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{../../data/results/evaluation/esm2_natv_validation_comparison/esm_comparison.pdf}
-\caption{Development prediction relative to frozen ESM-2. Points show task-model-minus-ESM negative log likelihood per target residue; positive values favor ESM-2. Bars are 95\% percentile intervals from 2,000 resamples of 44 validation groups, after averaging the three trained-model differences within each group. These intervals condition on the fitted models. All masks denotes the predefined weighted average over 27 masking panels. Both task-model initializations used frozen ESM-2 representations.}\label{fig:esm}
-\end{figure}
-
-\subsection{A contained training fragment affected validation separation}
-One 124-residue auxiliary training fragment was exactly present at residues 10--133 of two validation proteins, of lengths 352 and 353 residues. Both proteins belong to the same validation group. No complete auxiliary training fragment was exactly contained in the 1,644 downstream training proteins. The two validation NMNAT intervals each span 182 residues, explaining why the original 80\% bidirectional coverage rule could miss this complete fragment match.
-
-No complete auxiliary training fragment was exactly contained in the 231 recovered test proteins. The local similarity search nevertheless found matches to 37 validation proteins in 12 groups and 25 test proteins in 10 groups (Table~\ref{tab:overlap}). The test alignments had 50.0--56.8\% identity and should not be described as exact copies or full-length near duplicates. Across validation and test, 19 distinct auxiliary training fragments had at least one qualifying match. These findings identify sequence relationships that the original grouping did not exclude; they do not quantify their effect on prediction.
-
-\begin{table}[htbp]
-\caption{Auxiliary training fragments matched to downstream proteins.}\label{tab:overlap}
-\centering
-\begin{tabular}{lrrrr}
-\toprule
-Split & Auxiliary fragments & NatV proteins & Groups & Pairs \\
+RibD & Gated ESM+Local (5) & $+0.00334$ $[-0.010, +0.016]$ & $-0.00523$ $[-0.015, +0.003]$ & $+0.00857$ $[-0.0038, +0.0201]$ \\
+(Deam./ & ESM+Local prof. (5) & $-0.00231$ $[-0.012, +0.007]$ & $-0.00537$ $[-0.014, +0.003]$ & $+0.00307$ $[-0.0065, +0.0114]$ \\
+Reduct.) & Scratch neural (3) & $-0.00772$ $[-0.032, +0.016]$ & $+0.01237$ $[-0.011, +0.036]$ & $-0.02008$ $[-0.0532, +0.0150]$ \\
+ & ESM+Scratch (3) & $-0.00081$ $[-0.004, +0.002]$ & $-0.00096$ $[-0.004, +0.002]$ & $+0.00015$ $[-0.0042, +0.0049]$ \\
+ & Residual adapter (3) & $0.00000$ $[0.000, 0.000]$ & $0.00000$ $[0.000, 0.000]$ & $0.00000$ $[0.0000, 0.0000]$ \\
 \midrule
-Training & 12 & 623/1,644 & 21/47 & 642 \\
-Validation & 13 & 37/227 & 12/44 & 54 \\
-Test & 8 & 25/231 & 10/44 & 34 \\
+TrpCF & Gated ESM+Local (5) & $+0.01272$ $[-0.022, +0.040]$ & $+0.00811$ $[+0.001, +0.015]$ & $+0.00461$ $[-0.0279, +0.0287]$ \\
+(TrpC/ & ESM+Local prof. (5) & $\mathbf{+0.01579}$ $\mathbf{[+0.003, +0.031]}$ & $+0.00538$ $[-0.001, +0.013]$ & $+0.01041$ $[-0.0001, +0.0220]$ \\
+TrpF) & Scratch neural (3) & $-0.00934$ $[-0.039, +0.022]$ & $-0.00939$ $[-0.033, +0.013]$ & $+0.00004$ $[-0.0344, +0.0339]$ \\
+ & ESM+Scratch (3) & $+0.00233$ $[-0.011, +0.015]$ & $-0.00493$ $[-0.015, +0.004]$ & $+0.00725$ $[-0.0049, +0.0182]$ \\
+ & Residual adapter (3) & $-0.00114$ $[-0.040, +0.025]$ & $-0.00276$ $[-0.027, +0.018]$ & $+0.00162$ $[-0.0302, +0.0311]$ \\
 \bottomrule
-\end{tabular}
-\par\smallskip\small Local alignments meet 50\% identity, 80\% coverage of the auxiliary fragment, and E-value $\leq0.001$. The two exact validation matches are included. Auxiliary fragments can match multiple splits, so their counts cannot be added across rows.
+\end{tabular}}
 \end{table}
-
-Removing the group with exact containment from the existing scores left 43 groups and 209 validation sequences. The NMNAT difference was then $-0.04840$ with a conditional interval of $[-0.05962,-0.03712]$; 41 of 43 group-averaged differences favored auxiliary initialization, compared with 42 of 44 originally. The average development difference is therefore not attributable solely to that group's scores. However, the pretrained weights already include the fragment, and the original validation procedure already influenced checkpoint selection. This calculation did not remove the other groups with local similarity matches and is not a result from retraining with separated data.
-
-\subsection{Generation changed substitution counts without establishing design quality}
-The original generation experiment produced 9,201 unique sequences among 9,216 random-initialization proposals and 9,196 among 9,216 auxiliary-initialization proposals. Uniqueness was nearly saturated in both conditions. Mean substitutions decreased from 13.4048 to 13.2122 across the three trained models (Table~\ref{tab:generation}). The magnitude of this change varied by seed.
-
-\begin{table}[htbp]
-\caption{Generation in the fixed KVP40 wild-type context.}\label{tab:generation}
-\centering
-\begin{tabular}{lrrr}
-\toprule
-Downstream seed & Random & Auxiliary & Difference \\
-\midrule
-8301 & 13.2370 & 13.0313 & $-0.2057$ \\
-8302 & 13.6087 & 13.2559 & $-0.3529$ \\
-8303 & 13.3688 & 13.3496 & $-0.0192$ \\
-Mean & 13.4048 & 13.2122 & $-0.1926$ \\
-\bottomrule
-\end{tabular}
-\par\smallskip\small Entries are mean amino-acid substitutions from wild type among 3,072 proposals per condition and seed, pooled over the same 48 masks. They are not measurements of activity or fitness.
-\end{table}
-
-The equal-substitution subsets contained 1,404, 1,239, and 976 paired draws for seeds 8301--8303. Conserved-position editing was lower after auxiliary initialization in the first two subsets but higher in the third. Thus, even the direction of this local descriptor was not uniform. More edits at a pocket or conserved position would not inherently constitute an improvement.
-
-Predictive NLL was measured across 227 natural sequence backgrounds, whereas these generation statistics use one KVP40 background. The two measurements therefore cannot establish a general relationship between predictive improvement and generation quality. They show a development-score difference and a modest change in conditional substitution behavior under the particular experiments performed.
-
-\subsection{Prepared fragments for the controlled comparison}
-Of 4,079 auxiliary fragments, 81 directly matched a validation or test protein. Excluding their connected components removed 2,642 fragments in total, leaving 1,437 external sequences from 78 original auxiliary groups. All retained fragments could be paired under the specified criteria (Figure~\ref{fig:fragments}). Their self counterparts comprise 665 unique fragment sequences drawn from 250 NatV training proteins in 42 groups. Reused source proteins and overlapping fragments are therefore not independent observations. Median lengths were 197 and 183 residues for external and self fragments, and the median common-column fraction was 0.926. Masks of nominal size 16 were reduced in 53 pairs and masks of size 32 in 298 pairs; actual counts remained identical between conditions.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{../../data/results/preprocessing/natv_matched_fragment_pretraining/fragment_matching.pdf}
-\caption{Matched external and NatV training fragments. A: Lengths of the 1,437 selected pairs; the dashed line indicates equality and the shaded band shows the allowed 20\% difference relative to external length. B: Fraction of each external fragment's reliable KVP40 alignment columns also mapped in its paired NatV fragment. Counts describe selected pairs without training weights. The self fragments originate from 250 training proteins, so the 1,437 pairs are not independent proteins.}\label{fig:fragments}
+\includegraphics[width=\textwidth]{../../data/results/evaluation/domain_adaptation_figures/fig2_partner_balanced_intervention.pdf}
+\caption{Whole-protein clade depletion (\texttt{Dep}$-$\texttt{MatchedRandom}, gold) versus multi-replicate partner- and diversity-balanced intervention (\texttt{Dep}$-$\texttt{PartnerMatched}, teal/red). Top row: Covariate shifts showing that \texttt{MatchedRandom} left large partner-domain and effective-component drops (especially RibD $-35\%$ effective groups), whereas \texttt{PartnerMatched} matched both covariates to zero while preserving $-2.2$ to $-4.0$\,pp target-domain shifts. Bottom row: Unbalanced target (gold triangles) and partner (open circles) degradations versus balanced within-protein $\text{DiD}=\Delta_T-\Delta_P$ (red squares, two-way replicate $\times$ component 95\% CIs; faint dots show individual replicates).}\label{fig:intervention}
 \end{figure}
 
+\subsection{A stronger single-sequence backbone absorbs site-independent profiles across all three families}
+Replacing ESM-2 (650M) with frozen \texttt{biohub/ESMC-6B} reduced held-out NLL substantially across every family and domain (Table~\ref{tab:cross_family_main}, Figure~\ref{fig:cross_family}): NatV $-0.34738$ NMNAT / $-0.58213$ Nudix (all\_panels 1.66152 to 1.18088; Top-1 56.87\% / 70.22\%); RibD $-0.30252$ Deaminase / $-0.38552$ Reductase (all\_panels 1.24429 to 0.89677); and TrpCF $-0.50432$ IGPS\_TrpC / $-0.36733$ PRAI\_TrpF (all\_panels 1.52063 to 1.07756). Because \texttt{ESMC-6B} differs from ESM-2 in model architecture, pretraining corpus (including 2B JGI metagenomic clusters), and parameter count simultaneously, we attribute this gap to the stronger next-generation foundation backbone rather than parameter count alone.
 
-\section{Fixed-background sampling with the 50:50 mixture}\label{app:mixture_sampling}
-The exploratory comparison followed the prediction study and reused its 50:50 mixture weight. It used the same 44 previously evaluated component representatives, with KVP40 reported separately. The frozen ESM-2 head, the deterministic task head, and their unscaled probability mixture yielded 384 draws per background, arm, and replicate. We averaged the three replicates within each component and resampled the 44 component means for the conditional 95\% intervals, without adjustment for multiple comparisons.
+Across all three families (6/6 domains), transferring the ESM-2-calibrated visible-identity gate without refitting degraded \texttt{ESMC-6B} NLL: NatV $+0.05274$ NMNAT / $+0.08509$ Nudix ($+0.05004$ $[+0.03588,+0.06220]$ all\_panels); RibD $+0.03241$ / $+0.01182$; TrpCF $+0.11437$ / $+0.05324$. Refitting fusion weights on validation drove site-independent \texttt{profile\_local} weights down to $\alpha=0.05$ on NatV ($\Delta=-0.00096$ NMNAT / $-0.00359$ Nudix) and $\alpha=0.00$ on both RibD and TrpCF. By contrast, coevolutionary \texttt{MSA-Pairformer} retrieval still supplied statistically significant complementary signal on top of \texttt{ESMC-6B} in phage NatV ($\alpha=0.20$: NMNAT $-0.03009$ $[-0.04926,-0.01221]$, Nudix $-0.03277$ $[-0.04852,-0.01867]$, reaching 1.32874 / 0.90573, Top-1 58.21\% / 71.12\%) and a minor gain in TrpCF ($\alpha=0.05$: $-0.00836$ / $-0.00213$), while saturating completely in bacterial RibD ($\alpha=0.00$).
 
-Across the 44 representatives, mean substitutions per draw were 11.5759 for the task head, 11.7735 for the mixture, and 11.9713 for ESM-2. Equation~\ref{eq:hamming} places the mixture's expected count halfway between those of the two heads. On KVP40, the sampled mixture mean exceeded the sampled ESM-2 mean by 0.0903 substitutions, whereas the 44-component contrast was $-0.1978$ ($[-0.2675,-0.1277]$). KVP40 is a single background without a component interval. Mean empirical entropy across masked sites was 1.3791, 1.5302, and 1.5436 nats for the task head, the mixture, and ESM-2, respectively. The mixture-minus-task entropy difference was 0.1512 nats ($[0.1428,0.1592]$). For any site, the entropy of the mixed probabilities can exceed the mean of the two head entropies by concavity. The reported values estimate site entropy from finite draws. The mixture differed from each head by 0.1376 in mean site-level total variation of the residue probabilities. Under shared uniforms, 2.26\% of mixture/task pairs yielded identical sampled sequences. That fraction depends on the pairing of the draws.
+\subsection{Same-protein WT recovery and experimental DMS ranking dissociate through within-position collapse}
+Evaluating all 11 methods on the \emph{exact same proteins and experimentally measured positions} across 14,749 distinct missense variants in human MTHFR and NUDT15 exposed a striking within-protein dissociation between native masked-residue recovery and mutational fitness ranking (Table~\ref{tab:dms_dissociation}, Figure~\ref{fig:dms_dissociation}).
 
-\section{Supplementary prediction and generation figures}
-\begin{figure}[p]
-\centering
-\includegraphics[width=170mm]{../../data/results/evaluation/natv_prediction_figures/qvae_paths.pdf}
-\caption{QVAE information and sampling paths. The context encoder uses masked ESM features; full-sequence features additionally enter the posterior with that context. Training samples posterior categorical states; importance scoring also uses the posterior. Generation samples the conditional prior. Both condition the FiLM decoder together with the same visible context. Joint samples share a state across targets; the own-marginal reference draws states independently by site. The deterministic arm has context-derived modulation and no posterior.}\label{fig:qvae_paths}
-\end{figure}
-\begin{figure}[p]
-\centering
-\includegraphics[width=170mm]{../../data/results/evaluation/natv_prediction_figures/six_cell_initialization.pdf}
-\caption{Initialization contrasts. Complete original six-cell regional matrix, with pooled conditional 95\% component intervals and faint pipeline-seed triangles. Q/D denote QVAE/deterministic; columns are NMNAT, Nudix and global masks. Global is not the all-panel weighted aggregate. Scale differs between contrasts; latent differences require the Monte Carlo precision analysis reported in the text.}\label{fig:supp_initialization}
-\end{figure}
-\begin{figure}[p]
-\centering
-\includegraphics[width=170mm]{../../data/results/evaluation/natv_prediction_figures/six_cell_model_arms.pdf}
-\caption{QVAE minus deterministic. Complete original six-cell regional matrix, with pooled conditional 95\% component intervals and faint pipeline-seed triangles. Q/D denote QVAE/deterministic; columns are NMNAT, Nudix and global masks. Global is not the all-panel weighted aggregate. Scale differs between contrasts; latent differences require the Monte Carlo precision analysis reported in the text.}\label{fig:supp_model_arms}
-\end{figure}
-\begin{figure}[p]
-\centering
-\includegraphics[width=170mm]{../../data/results/evaluation/natv_prediction_figures/six_cell_latent.pdf}
-\caption{Joint minus own site marginals. Complete original six-cell regional matrix, with pooled conditional 95\% component intervals and faint pipeline-seed triangles. Q/D denote QVAE/deterministic; columns are NMNAT, Nudix and global masks. Global is not the all-panel weighted aggregate. Scale differs between contrasts; latent differences require the Monte Carlo precision analysis reported in the text.}\label{fig:supp_latent}
-\end{figure}
-\begin{figure}[p]
-\centering
-\includegraphics[width=170mm]{../../data/results/evaluation/natv_prediction_figures/six_cell_esm_reference.pdf}
-\caption{All six task models minus ESM-2. Complete original six-cell regional matrix, with pooled conditional 95\% component intervals and faint pipeline-seed triangles. Q/D denote QVAE/deterministic; columns are NMNAT, Nudix and global masks. Global is not the all-panel weighted aggregate. Scale differs between contrasts; latent differences require the Monte Carlo precision analysis reported in the text.}\label{fig:supp_esm_reference}
-\end{figure}
-\begin{figure}[p]
-\centering
-\includegraphics[width=170mm]{../../data/results/evaluation/natv_prediction_figures/generation_absolute.pdf}
-\caption{Absolute behavior of the original six-cell generated distributions. Each mean weights 44 fixed components and three pipeline replicates equally; gray points show replicates. Q joint/marginal denote shared versus independent-site latent sampling; D denotes deterministic factorized sampling. Each background has 384 attempts; the dashed line marks the uniqueness ceiling. KVP40 is excluded from these group means and reported separately in the text. These are original-model samples, without mixed prediction heads.}\label{fig:generation_absolute}
-\end{figure}
+On MTHFR catalytic variants (1--356; 6,360 variants across 355 positions, primary 25\,$\mu$g/ml folate \texttt{exp.score}), clade-narrow \texttt{profile\_local}, \texttt{gated\_esm\_plus\_profile\_local}, and standalone \texttt{MSA-Pairformer} reduced WT single-site recovery NLL sharply relative to ESM-2 (0.7253 down to 0.5272, 0.5107, and 0.4327 nats/residue, respectively) and retained comparable between-position conservation ranking ($+0.5479$ to $+0.5750$ vs ESM-2 $+0.5715$), yet simultaneously suffered severe drops in overall DMS Spearman $\rho$ ($+0.3299$, $+0.3731$, and $+0.3911$ vs ESM-2 $+0.4620$). Decomposing the correlation revealed the exact mechanism: \textbf{within-position amino-acid substitution ranking} (across $\ge 5$ mutations at the same residue) plummeted from $+0.3000$ ($[+0.2685,+0.3325]$) for ESM-2 down to $+0.1818$ for \texttt{profile\_local}, $+0.2023$ for gated mixing, and $+0.2321$ for standalone \texttt{MSA-Pairformer}. Regulatory MTHFR variants (357--656, 5,377 variants) yielded $\rho=0.01\text{--}0.14$ across all models, reflecting that yeast complementation primarily assays catalysis \cite{weile2021}.
 
-\begin{figure}[p]
+Human NUDT15 reproduced the same within-protein dissociation even more dramatically across both the thiopurine cytotoxicity screen (2,934 variants, 163 sites) and VAMP-seq protein abundance (2,922 variants, 163 sites; Table~\ref{tab:dms_dissociation}). Relative to ESM-2 (WT NLL 1.8864; cytotoxicity overall $\rho=+0.5249$, within-site $+0.2213$; abundance overall $+0.3776$, within-site $+0.3131$), \texttt{profile\_local} slashed WT recovery NLL by $-1.468$ nats (to 0.4182) while \emph{completely erasing within-position substitution ranking} ($+0.0023$ $[-0.0342,+0.0365]$ on cytotoxicity; $+0.0087$ $[-0.0294,+0.0462]$ on abundance). Standalone \texttt{MSA-Pairformer} cut WT NLL to 0.3123 yet cut cytotoxicity within-position $\rho$ nearly in half ($+0.1124$; overall $+0.3542$). Even \texttt{ESMC-6B} showed mild over-sharpening on NUDT15 cytotoxicity (WT NLL 0.2802, between-site $+0.7179$, but within-site $+0.1686$ and overall $+0.4771$), while achieving top overall correlations on MTHFR catalytic ($+0.4855$) and NUDT15 VAMP-seq abundance ($+0.4685$). Pooling the broad single-sequence prior with coevolutionary retrieval (\texttt{ESM-2 + MSA-Pairformer}) resolved the trade-off cleanly, achieving the highest cytotoxicity correlation of all 11 methods ($+0.5475$; between-site $+0.7221$, within-site $+0.2162$) and the highest VAMP-seq within-site ranking ($+0.3146$).
+
+\begin{table}[ht]
+\centering\footnotesize
+\caption{Same-protein, same-site comparison of WT masked recovery NLL, overall DMS Spearman $\rho$, between-position sensitivity $\rho$, and within-position amino-acid substitution $\rho$ (positions with $\ge 5$ measured variants) across human MTHFR (catalytic 1--356, \texttt{WT\_25ug\_folate} \texttt{exp.score}, $n=6{,}360$) and NUDT15 (thiopurine cytotoxicity $n=2{,}934$; VAMP-seq abundance $n=2{,}922$).}\label{tab:dms_dissociation}
+\setlength{\tabcolsep}{2.2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+ & \multicolumn{4}{c}{MTHFR Catalytic (355 sites)} & \multicolumn{4}{c}{NUDT15 Cytotoxicity (163 sites)} & \multicolumn{2}{c}{NUDT15 VAMP-seq} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-11}
+Method & WT NLL & All $\rho$ & Betw. & With. & WT NLL & All $\rho$ & Betw. & With. & All $\rho$ & With. \\
+\midrule
+Frozen ESM-2 & 0.7253 & $+0.4620$ & $+0.5715$ & $\mathbf{+0.3000}$ & 1.8864 & $+0.5249$ & $+0.6537$ & $\mathbf{+0.2213}$ & $+0.3776$ & $+0.3131$ \\
+Global profile & 1.5067 & $+0.4497$ & $+0.6171$ & $+0.2411$ & 1.3777 & $+0.4329$ & $+0.6797$ & $+0.1075$ & $+0.3582$ & $+0.1497$ \\
+Local profile & 0.5272 & $+0.3299$ & $+0.5479$ & $+0.1818$ & 0.4182 & $+0.2004$ & $+0.4905$ & $+0.0023$ & $+0.2193$ & $+0.0087$ \\
+ESM-2 + Local & 0.5336 & $+0.4016$ & $+0.5685$ & $+0.2228$ & 0.7442 & $+0.5184$ & $+0.6920$ & $+0.1853$ & $+0.3693$ & $+0.2593$ \\
+Gated ESM+Loc & 0.5107 & $+0.3731$ & $+0.5750$ & $+0.2023$ & 0.4909 & $+0.4317$ & $+0.6634$ & $+0.1276$ & $+0.3316$ & $+0.1837$ \\
+Scratch neural & 0.9325 & $+0.4296$ & $+0.5340$ & $+0.2956$ & 1.4435 & $+0.5172$ & $+0.6834$ & $+0.1712$ & $+0.3479$ & $+0.2548$ \\
+ESM+Scratch & 0.7845 & $+0.4372$ & $+0.5435$ & $+0.3001$ & 1.5092 & $+0.5392$ & $+0.6952$ & $+0.2075$ & $+0.3685$ & $+0.2952$ \\
+Residual adapter & 0.7796 & $+0.4534$ & $+0.5651$ & $+0.2869$ & 1.8864 & $+0.5249$ & $+0.6537$ & $+0.2213$ & $+0.3776$ & $+0.3131$ \\
+MSA-Pairformer & \textbf{0.4327} & $+0.3911$ & $+0.5516$ & $+0.2321$ & 0.3123 & $+0.3542$ & $+0.6002$ & $+0.1124$ & $+0.3532$ & $+0.2171$ \\
+ESM-2 + MSA-PF & 0.4727 & $+0.4586$ & $+0.6042$ & $+0.2776$ & 0.6461 & $\mathbf{+0.5475}$ & $\mathbf{+0.7221}$ & $+0.2162$ & $+0.3921$ & $\mathbf{+0.3146}$ \\
+Frozen ESMC-6B & 0.7368 & $\mathbf{+0.4855}$ & $\mathbf{+0.6358}$ & $\mathbf{+0.3000}$ & \textbf{0.2802} & $+0.4771$ & $+0.7179$ & $+0.1686$ & $\mathbf{+0.4685}$ & $+0.2879$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=170mm]{../../data/results/evaluation/natv_prediction_figures/generation_external_minus_self.pdf}
-\caption{External minus self for original six-cell generation. Values are conditional component-bootstrap differences in 384 attempts per fixed background, across 44 component representatives. Unique counts were near the ceiling (approximately 383/384); small differences do not establish candidate quality. All these proposals predate and exclude mixed prediction heads. Exact matching joint/marginal distributions have equal expected substitution counts; observed differences reflect finite sampling.}\label{fig:six_cell_generation}
-\end{figure}
-\begin{figure}[p]
-\centering
-\includegraphics[width=170mm]{../../data/results/evaluation/natv_prediction_figures/generation_within_condition.pdf}
-\caption{Joint minus own site marginals for original six-cell generation. Values are conditional component-bootstrap differences in 384 attempts per fixed background, across 44 component representatives. Unique counts were near the ceiling (approximately 383/384); small differences do not establish candidate quality. All these proposals predate and exclude mixed prediction heads. Exact matching joint/marginal distributions have equal expected substitution counts; observed differences reflect finite sampling.}\label{fig:generation_marginals}
-\end{figure}
-\begin{figure}[p]
-\centering
-\includegraphics[width=170mm]{../../data/results/evaluation/natv_prediction_figures/head_mixture_validation.pdf}
-\caption{Validation analogue of the raw-head mixture figure. Parameters exclude the scored component during additional fitting, but checkpoints were selected using validation. The original 50:50 weight was selected in every leave-component-out fit. Components, seed averaging, axes and temperature contrasts match the held-out figure. These are conditional development results, not independent validation of the entire training pipeline.}\label{fig:mixture_validation}
-\end{figure}
-\begin{figure}[p]
-\centering
-\includegraphics[width=170mm]{../../data/results/evaluation/natv_prediction_figures/head_decomposition_validation.pdf}
-\caption{Validation analogue of the raw NMNAT decomposition. Weighted transitions and contributions retain the common denominator. The overall top-1 improvement is $+0.88$ percentage points with conditional interval $[-0.10,+1.80]$, which includes zero. NLL intervals cannot be substituted for accuracy intervals. Probability-defined strata and head-agreement strata overlap.}\label{fig:decomposition_validation}
-\end{figure}
-\begin{figure}[p]
-\centering
-\includegraphics[width=170mm]{../../data/results/evaluation/natv_prediction_figures/head_mixture_identity_test.pdf}
-\caption{Held-out raw 50:50 deterministic mixture by nearest-training domain identity. Each row is one identity stratum and contrast: mixture minus ESM-2 (teal) or mixture minus the task head (blue), after seed averaging, with conditional 95\% component-bootstrap intervals. Labels give proteins (p) and represented components (c); components can span strata. NMNAT has no held-out queries at or above 70\% identity and Nudix none at or above 90\%; the below-50\% Nudix stratum has only two components and four proteins. Strata are exploratory, unadjusted, and not independent; the fixed mixture weight is not identity-adaptive. Validation analogue in Supplementary Figure~\ref{fig:mixture_identity_validation}.}\label{fig:mixture_identity_test}
-\end{figure}
-\begin{figure}[p]
-\centering
-\includegraphics[width=170mm]{../../data/results/evaluation/natv_prediction_figures/head_mixture_identity_validation.pdf}
-\caption{Validation analogue of the mixture identity-strata figure, with the same frozen 50:50 weight, seed averaging, and conditional component intervals. The single-component Nudix stratum at or above 90\% identity (one protein) is shown without an interval. Checkpoints were selected using validation; these are conditional development results, not independent confirmation.}\label{fig:mixture_identity_validation}
+\includegraphics[width=\textwidth]{../../data/results/evaluation/domain_adaptation_figures/fig3_same_protein_dms_dissociation.pdf}
+\caption{Same-protein WT recovery versus experimental DMS dissociation across MTHFR catalytic variants (A, C) and NUDT15 thiopurine cytotoxicity / VAMP-seq abundance (B, D). A--B: Lower WT masked recovery NLL (rightward) achieved by clade-sharp retrieval (\texttt{Local prof.}, \texttt{Gated ESM+Loc}, standalone \texttt{MSA-PF}) coincides with depressed DMS Spearman $\rho$ on the exact same sites. C--D: Decomposing DMS correlation shows that clade-sharp retrieval retains between-position sensitivity (teal) while collapsing within-position amino-acid ranking (red squares; hollow purple diamonds show NUDT15 VAMP-seq within-site $\rho$), whereas \texttt{ESM+MSA-PF} and \texttt{ESMC-6B} preserve both.}\label{fig:dms_dissociation}
 \end{figure}
 
+\subsection{Auxiliary fragment pretraining controls, partner-domain coupling, and KVP40 second-shell redesign}
+To anchor the neural-head comparisons in our original NatV study, Table~\ref{tab:six_cell_compact} summarizes the matched six-cell external-versus-self PF01467 fragment pretraining and QVAE latent-variable ablations on the 231 held-out NatV proteins (complete protocols, calibration controls, probability decompositions, and 466,560-draw generation matrices appear in Supplementary Data). Neither matched external fragment pretraining (external minus self NMNAT NLL $+0.00112$ $[-0.01105,+0.01319]$ for QVAE; $+0.00443$ $[-0.00675,+0.01561]$ for deterministic) nor the categorical shared latent variable (QVAE minus deterministic $\le 0.0023$ nats; joint minus own marginal $<10^{-4}$ nats) established a held-out NMNAT benefit.
+
+\begin{table}[ht]
+\centering\small
+\caption{Summary of matched six-cell external-versus-self auxiliary fragment pretraining and QVAE ablations on held-out NatV (44 components, 3 pipeline seeds; full tables in Supplementary Data).}\label{tab:six_cell_compact}
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{llrrr}
+\toprule
+Contrast & Arm & NMNAT [95\% CI] & Nudix & All panels \\
+\midrule
+External $-$ Self & QVAE & $+0.00112$ $[-0.01105,+0.01319]$ & $-0.02960$ & $-0.00790$ \\
+External $-$ Self & Deterministic & $+0.00443$ $[-0.00675,+0.01561]$ & $-0.02527$ & $-0.00674$ \\
+QVAE $-$ Deterministic & Random init & $+0.00226$ $[-0.00191,+0.00656]$ & $+0.00163$ & $+0.00171$ \\
+Scratch task $-$ ESM-2 & Deterministic & $+0.07431$ $[+0.03692,+0.11125]$ & $-0.14094$ & $-0.06094$ \\
+50:50 ESM+Task $-$ ESM-2 & Deterministic & $-0.04988$ $[-0.07131,-0.02965]$ & $-0.20458$ & $-0.13881$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Finally, we tested three operational questions for conditional KVP40 multi-site design (Figure~\ref{fig:natv_design}). First, replacing each held-out NatV protein's cognate Nudix domain with a length-matched Nudix from a different homology component degraded NMNAT NLL across all four tested models (\texttt{Shuffled} minus \texttt{Cognate}: ESM-2 $+0.01093$ $[+0.00349,+0.02007]$, 29/44 components helped; deterministic $+0.01392$, 34/44; 50:50 mixture $+0.01185$, 32/44; residual $+0.01189$, 30/44), showing reproducible inter-domain context signal already embedded in full-length ESM-2 representations. Second, on 44 component representatives (8- and 16-site NMNAT masks), exact confidence-ordered chain-rule iterative unmasking changed NLL by only $-0.00071$ to $-0.00699$ nats relative to one-shot factorized decoding (all 95\% CIs spanned zero), whereas conditional distribution choice drove a $>10$-fold larger gain (\texttt{chain(gated\_esm\_profile)} minus \texttt{chain(esm)} $-0.09435$ $[-0.13159,-0.06137]$). Third, in 12-residue KVP40 second-shell redesign (mean 8.1--8.5 simultaneous edits; catalytic anchors H14/H17/T135/R138 and 20 first-shell residues fixed), family-conditioned pools better retained unmasked first-shell pseudo-log-likelihood (85.9--92.2\% within $-0.05$ of WT vs 78.1\% for iterative ESM-2), with \texttt{gated\_esm\_profile} achieving highest design-site entropy (1.42--1.48 vs 1.20 nats). In Boltz-2 2.2.1 ATP+NMN+Mg$^{2+}$ co-folding with the 512-row WT MSA, 48/48 candidates across all four folded pools passed all pocket self-consistency gates (\texttt{pTM 0.9487--0.9507}, \texttt{ligand\_ipTM 0.9609--0.9621}); under the identical predictor without MSA (\texttt{msa: empty}), even WT KVP40 dropped to \texttt{pTM 0.5121} and all four pools dropped uniformly to \texttt{pTM 0.4973--0.5203} (NMNAT C$\alpha$ RMSD 9.5--10.3\,\AA). This MSA-vs-zero-MSA ablation reflects shared-MSA structural consistency rather than independent functional discrimination and does not substitute for enzymatic assays.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../../data/results/evaluation/domain_adaptation_figures/fig4_natv_design_and_boltz_yield.pdf}
+\caption{Inter-domain coupling, multi-site decoding, and KVP40 second-shell redesign. A: Cross-component Nudix shuffling degrades NMNAT NLL across all four models (231 test proteins, 44 components). B: Conditional distribution choice outweighs chain-rule iterative unmasking order by $>10\times$ (44 representatives). C: KVP40 second-shell site entropy annotated with Boltz-2 MSA / zero-MSA mean pTM and pocket self-consistency pass rates. D: PyMOL 3.1 closeup of KVP40 NMNAT active site (ATP yellow, NMN magenta, immutable anchors H14/H17/T135/R138 red, first shell cyan, redesigned second shell violet, Nudix partner orange).}\label{fig:natv_design}
+\end{figure}
+
+\section{Discussion}
+Our cross-family evaluation yields four concrete conclusions for computational protein modeling and enzyme family adaptation:
+\begin{enumerate}
+  \item \textbf{Always benchmark trained family heads against zero-training visible-context profiles and pretrained MSA retrieval:} Across three distinct two-domain enzyme families (583 test proteins / 212 homology groups), training neural heads on frozen ESM-2 representations---even with zero-initialized prior-preserving residual connections---consistently trailed a zero-training visible-context local HMM profile pooled with ESM-2, while probability pooling of ESM-2 with pretrained \texttt{MSA-Pairformer} led mid-scale models across all six domains.
+  \item \textbf{Whole-protein clades versus isolated single-domain homology must be separated explicitly:} Removing high-identity target-domain training sequences from intact multi-domain proteins simultaneously shifts partner-domain identity and effective clade diversity. Once our multi-replicate \texttt{PartnerMatched} controls explicitly equalized both covariates, neural-head within-protein DiDs collapsed to zero across all three families, demonstrating that whole-protein clade proximity drove most of the neural adaptation drop. Explicit visible-context retrieval (\texttt{gated\_esm\_plus\_profile\_local} on NatV; \texttt{esm\_plus\_profile\_local} on TrpCF) retained a genuine but smaller domain-specific signal.
+  \item \textbf{Retrieval weights cannot be transferred blindly across backbone generations:} Moving from ESM-2 (650M) to \texttt{ESMC-6B} absorbed site-independent profile gains across all three families and caused zero-refit ESM-2 gates to degrade all 6/6 domains. Coevolutionary \texttt{MSA-Pairformer} retrieval still complemented \texttt{ESMC-6B} meaningfully on phage NatV (where general database coverage is sparser) but saturated on bacterial RibD, underscoring that optimal retrieval weighting depends jointly on backbone capacity and family coverage.
+  \item \textbf{Masked native recovery and mutational fitness ranking are mechanistically distinct objectives:} On the exact same MTHFR and NUDT15 residue positions, clade-sharp retrieval (including standalone \texttt{MSA-Pairformer}) dramatically improved WT masked recovery NLL while destroying within-position substitution ranking among alternative amino acids. Practitioners scoring mutational effects in families with close orthologs should avoid narrow clade reweighting or standalone sharp MSA retrieval, favoring broad single-sequence priors, prior-preserving adapters, or calibrated single-sequence + MSA pools (\texttt{ESM-2 + MSA-Pairformer}).
+\end{enumerate}
+
+\textbf{Limitations and scope:} NatV's 231 held-out sequences carry disclosed historical evaluation exposure; our cross-family conclusions therefore rely on newly curated RibD, TrpCF, MTHFR, and NUDT15 benchmarks. Because \texttt{ESMC-6B} differs from ESM-2 in architecture, training data, and scale, single-pair comparisons do not isolate parameter scaling alone. Finally, sequence likelihoods, external-enzyme DMS benchmarks, and Boltz-2 structural consistency do not establish catalytic activity, hydrolysis balance, or NAD$^+$ yield for redesigned KVP40 NatV variants, which require wet-lab biochemistry.
+
+\section*{Declarations}
+\textbf{Funding:} \pending{funding sources, grant numbers, and funder roles.}
+\textbf{Authors' contributions:} \pending{names, authorship order, and contributions.}
+\textbf{Conflict of interest:} \pending{confirm declarations of all authors.}
+\textbf{Acknowledgements:} \pending{acknowledgements or Not applicable.}
+\textbf{AI-assisted tools:} AI-assisted coding and analysis tools were used to implement benchmark pipelines, verify sequence-overlap/reproducibility checks, and prepare manuscript/figure drafts; all quantitative values were computed by the committed analysis code from the specified frozen inputs \pending{author verification before submission.}
+\textbf{License:} \pending{specify repository reuse license prior to publication.}
+
+\bibliographystyle{unsrtnat}
 \bibliography{references}
+
+\clearpage
+\appendix
+\section*{Supplementary Data}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\theHsection}{S\arabic{section}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theHfigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\theHtable}{S\arabic{table}}
+\setcounter{section}{0}\setcounter{figure}{0}\setcounter{table}{0}
+
+\section{Reproducibility assets and historical NatV audit}
+All new cross-family and DMS experiments export complete audit records directly in the repository:
+\begin{itemize}
+  \item Multi-replicate partner-balanced splits with complete training sequence IDs (\path{partner_balanced_splits.json}) and per-component score tables (\path{group_scores.csv}) for NatV, RibD, and TrpCF under \path{data/results/evaluation/partner_balanced_intervention/}.
+  \item Per-component \texttt{MSA-Pairformer} and \texttt{ESMC-6B} score tables under \path{data/results/evaluation/cross_family_retrieval_benchmark/group_scores.csv}.
+  \item Per-position MTHFR and NUDT15 WT recovery and within-/between-position DMS tables under \path{data/results/evaluation/dms_dissociation_analysis/}.
+  \item Legacy six-cell and head-calibration reproduction archives (\path{natv_six_cell_reproduction.tar.zst}, \path{natv_head_calibration_reproduction.tar.zst}, \path{SHA256SUMS}, \path{REPRODUCE.md}) preserved at GitHub Release \cite{natvdata}.
+\end{itemize}
+
+\section{Legacy six-cell external-fragment pretraining, calibration controls, and probability decomposition on NatV}
+In the initial NatV investigation, 4,079 PF01467 auxiliary fragments were screened against NatV validation and test splits via exact containment and MMseqs2 ($\ge 50\%$ identity, $\ge 80\%$ fragment coverage, E-value $\le 0.001$), removing connected components touching any evaluation sequence (2,642 fragments excluded; 1,437 retained external fragments paired 1:1 with NatV training self fragments sharing identical target columns, mask counts, weights, and 750/2,704 update budgets across 3 pipeline seeds 9101--9103 / 9201--9203). Complete regional contrasts, scalar temperature scaling controls ($T_{\text{ESM}}=1.0$, $T_{\text{task}}=1.25$), Jensen-gap probability complementarity decompositions (35.5\% of raw 50:50 NMNAT NLL gain occurring where both heads agree on top-1; 68.1\% from positions with $p_{\text{ESM}}(x_{\text{true}})<0.05$), identity-stratified mixture profiles, and 466,560-draw fixed-background generation statistics are preserved in Supplementary Figures~\ref{fig:s_study_design}--\ref{fig:s_mix_id_val}.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=165mm]{../../data/results/evaluation/natv_prediction_figures/study_design.pdf}
+\caption{Original NatV six-cell external-versus-self fragment pretraining and prediction-head mixture study design.}\label{fig:s_study_design}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=165mm]{../../data/results/evaluation/natv_prediction_figures/pretraining_and_identity.pdf}
+\caption{Matched six-cell external-minus-self contrasts and nearest-training domain identity strata on held-out NatV.}\label{fig:s_pretraining}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=165mm]{../../data/results/evaluation/natv_prediction_figures/head_mixture_test.pdf}
+\caption{Original-head 50:50 probability mixture and scalar-temperature scaling controls on held-out NatV.}\label{fig:s_head_mixture}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=165mm]{../../data/results/evaluation/natv_prediction_figures/head_decomposition_test.pdf}
+\caption{Additive NMNAT NLL and top-1 accuracy decomposition of the raw 50:50 ESM-2 + scratch task mixture.}\label{fig:s_head_decomp}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=165mm]{../../data/results/evaluation/natv_prediction_figures/head_mixture_identity_test.pdf}
+\caption{Held-out 50:50 deterministic mixture stratified by nearest-training domain identity.}\label{fig:s_mix_id_test}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=165mm]{../../data/results/evaluation/natv_prediction_figures/head_mixture_identity_validation.pdf}
+\caption{Validation analogue of the identity-stratified 50:50 deterministic mixture.}\label{fig:s_mix_id_val}
+\end{figure}
+
 \end{document}

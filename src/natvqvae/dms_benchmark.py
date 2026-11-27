@@ -579,3 +579,370 @@ def run_dms_benchmark(config_path, output, device=None):
                 lines.append('')
     (output / 'REPORT.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
     return {'status': 'COMPLETED', 'output': str(output), 'seconds': full_summary['seconds']}
+
+
+def _within_and_between_position_metrics(variants, preds, wt_nll_by_pos, min_within_n=5,
+                                         n_repeats=2000, seed=20261126):
+    """Decompose DMS correlation into between-position sensitivity and within-position AA ranking.
+
+    Also computes WT single-site masked recovery NLL on the exact same measured positions,
+    with position-cluster bootstrap 95% CIs across all four metrics.
+    """
+    by_pos = defaultdict(list)
+    for v, p in zip(variants, preds):
+        by_pos[int(v['position_0based'])].append((float(p), float(v['exp_score'])))
+    pos_list = sorted(by_pos.keys())
+    pos_mean_pred = np.asarray([np.mean([a for a, _ in by_pos[p]]) for p in pos_list], dtype=np.float64)
+    pos_mean_exp = np.asarray([np.mean([b for _, b in by_pos[p]]) for p in pos_list], dtype=np.float64)
+    pos_wt_nll = np.asarray([float(wt_nll_by_pos[p]) for p in pos_list], dtype=np.float64)
+
+    within_vals = []
+    within_pos = []
+    for p in pos_list:
+        vals = by_pos[p]
+        if len(vals) >= min_within_n:
+            a = np.asarray([x[0] for x in vals], dtype=np.float64)
+            b = np.asarray([x[1] for x in vals], dtype=np.float64)
+            if np.std(a) > 1e-12 and np.std(b) > 1e-12:
+                within_vals.append(_spearman(a, b))
+                within_pos.append(p)
+    within_arr = np.asarray(within_vals, dtype=np.float64)
+
+    overall = position_bootstrap_spearman(variants, preds, n_repeats=n_repeats, seed=seed)
+    rng = np.random.default_rng(seed)
+    n_p = len(pos_list)
+    idx_p = rng.integers(0, n_p, size=(n_repeats, n_p))
+    wt_boot = pos_wt_nll[idx_p].mean(axis=1)
+    between_boot = np.asarray([_spearman(pos_mean_pred[row], pos_mean_exp[row]) for row in idx_p], dtype=np.float64)
+
+    n_w = len(within_arr)
+    if n_w > 0:
+        idx_w = rng.integers(0, n_w, size=(n_repeats, n_w))
+        within_boot = within_arr[idx_w].mean(axis=1)
+        w_mean = float(within_arr.mean())
+        w_med = float(np.median(within_arr))
+        w_ci = [float(np.percentile(within_boot, 2.5)), float(np.percentile(within_boot, 97.5))]
+    else:
+        w_mean, w_med, w_ci = float('nan'), float('nan'), [float('nan'), float('nan')]
+
+    return {
+        'n_variants': overall['n_variants'],
+        'n_positions': n_p,
+        'n_within_positions': n_w,
+        'wt_recovery_nll': float(pos_wt_nll.mean()),
+        'wt_recovery_nll_ci95': [float(np.percentile(wt_boot, 2.5)), float(np.percentile(wt_boot, 97.5))],
+        'overall_spearman': overall['spearman'],
+        'overall_ci95': overall['ci95'],
+        'between_position_spearman': float(_spearman(pos_mean_pred, pos_mean_exp)),
+        'between_position_ci95': [float(np.percentile(between_boot, 2.5)), float(np.percentile(between_boot, 97.5))],
+        'within_position_spearman_mean': w_mean,
+        'within_position_spearman_median': w_med,
+        'within_position_ci95': w_ci,
+        'per_position': {
+            p: {
+                'wt_nll': float(wt_nll_by_pos[p]),
+                'mean_pred': float(pos_mean_pred[i]),
+                'mean_exp': float(pos_mean_exp[i]),
+                'n_variants': len(by_pos[p]),
+                'within_spearman': (float(within_arr[within_pos.index(p)]) if p in within_pos else None),
+            }
+            for i, p in enumerate(pos_list)
+        },
+    }
+
+
+def _paired_within_position_diff(variants, preds_a, preds_b, wt_nll_a, wt_nll_b, min_within_n=5,
+                                 n_repeats=2000, seed=20261126):
+    """Paired position-bootstrap diffs for WT NLL, overall rho, between-pos rho, and within-pos rho."""
+    by_p = defaultdict(list)
+    for v, pa, pb in zip(variants, preds_a, preds_b):
+        by_p[int(v['position_0based'])].append((float(pa), float(pb), float(v['exp_score'])))
+    pos_list = sorted(by_p.keys())
+    wt_d = np.asarray([float(wt_nll_a[p] - wt_nll_b[p]) for p in pos_list], dtype=np.float64)
+    pm_a = np.asarray([np.mean([x[0] for x in by_p[p]]) for p in pos_list], dtype=np.float64)
+    pm_b = np.asarray([np.mean([x[1] for x in by_p[p]]) for p in pos_list], dtype=np.float64)
+    pm_e = np.asarray([np.mean([x[2] for x in by_p[p]]) for p in pos_list], dtype=np.float64)
+    w_diffs = []
+    for p in pos_list:
+        vals = by_p[p]
+        if len(vals) >= min_within_n:
+            a = np.asarray([x[0] for x in vals], dtype=np.float64)
+            b = np.asarray([x[1] for x in vals], dtype=np.float64)
+            e = np.asarray([x[2] for x in vals], dtype=np.float64)
+            if np.std(a) > 1e-12 and np.std(b) > 1e-12 and np.std(e) > 1e-12:
+                w_diffs.append(_spearman(a, e) - _spearman(b, e))
+    w_arr = np.asarray(w_diffs, dtype=np.float64)
+
+    ov_diff = position_bootstrap_spearman_diff(variants, preds_a, preds_b, n_repeats=n_repeats, seed=seed)
+    rng = np.random.default_rng(seed)
+    idx_p = rng.integers(0, len(pos_list), size=(n_repeats, len(pos_list)))
+    wt_b = wt_d[idx_p].mean(axis=1)
+    bet_b = np.asarray([_spearman(pm_a[r], pm_e[r]) - _spearman(pm_b[r], pm_e[r]) for r in idx_p], dtype=np.float64)
+    w_boot = _bootstrap(w_arr, n_repeats, seed) if len(w_arr) > 0 else {'mean': float('nan'), 'ci95': [float('nan'), float('nan')]}
+    return {
+        'wt_nll_diff': float(wt_d.mean()),
+        'wt_nll_ci95': [float(np.percentile(wt_b, 2.5)), float(np.percentile(wt_b, 97.5))],
+        'overall_diff': ov_diff['diff'],
+        'overall_ci95': ov_diff['ci95'],
+        'between_pos_diff': float(_spearman(pm_a, pm_e) - _spearman(pm_b, pm_e)),
+        'between_pos_ci95': [float(np.percentile(bet_b, 2.5)), float(np.percentile(bet_b, 97.5))],
+        'within_pos_diff': w_boot['mean'],
+        'within_pos_ci95': w_boot['ci95'],
+    }
+
+
+def run_dms_dissociation_and_models(config_path, output, dms_dir='data/results/evaluation/dms_benchmarks',
+                                    backbone_config_path='config/backbone_and_structure_checks.yaml', device=None):
+    """Same-protein WT recovery vs DMS dissociation + between/within-position decomposition + ESMC-6B & MSA-Pairformer."""
+    from .backbone_and_structure_checks import score_esmc6b_queries, score_msa_pairformer_queries
+
+    cfg = load_yaml(config_path)
+    bb_cfg = load_yaml(backbone_config_path)
+    dms_dir = Path(dms_dir)
+    out = Path(output)
+    if out.exists() and any(out.iterdir()):
+        raise FileExistsError(f'DMS dissociation output already contains files: {out}')
+    out.mkdir(parents=True, exist_ok=True)
+
+    device = torch.device(device or ('cuda' if torch.cuda.is_available() else 'cpu'))
+    raw_root = Path(cfg['raw_root'])
+    weight_root = Path(cfg['weight_root'])
+    seeds = [int(s) for s in cfg['seeds']]
+    boot_repeats = int(cfg.get('bootstrap_repeats', 2000))
+    boot_seed = int(cfg.get('bootstrap_seed', 20261126))
+    tools_cfg = cfg.get('tools', {})
+    hmmalign_bin = tools_cfg.get('hmmalign', DEFAULT_HMMALIGN)
+    k_homologs = int(bb_cfg.get('msa_pairformer_k', 64))
+
+    started = time.monotonic()
+    assay_display = {
+        'WT_25ug_folate': 'MTHFR yeast complementation (25 ug/ml folate, primary)',
+        'WT_100ug_folate': 'MTHFR yeast complementation (100 ug/ml folate)',
+        'WT_12ug_folate': 'MTHFR yeast complementation (12 ug/ml folate)',
+        'NUDT15_activity': 'NUDT15 thiopurine cytotoxicity screen (00000055-b-1)',
+        'NUDT15_stability': 'NUDT15 VAMP-seq protein abundance (00000055-a-1)',
+    }
+
+    target_results = {}
+    all_distinct_variants = set()
+    variant_assay_records = 0
+
+    for tname, tcfg in cfg['targets'].items():
+        t_out = out / tname
+        t_out.mkdir(parents=True, exist_ok=True)
+        t_raw = raw_root / tname
+        wt_seq = next(iter(load_fasta(t_raw / f'{tname}_wt.fasta').values()))
+        L = len(wt_seq)
+        saved = np.load(dms_dir / tname / 'wt_single_site_log_probs.npz', allow_pickle=False)
+        esm_lp = saved['esm'].astype(np.float64)
+        pg_lp = saved['profile_global'].astype(np.float64)
+        pl_lp = saved['profile_local'].astype(np.float64)
+        gated_lp = saved['gated_esm_plus_profile_local'].astype(np.float64)
+
+        # Reload exact trained deterministic & residual 2-seed checkpoints (zero retraining)
+        encoder = FrozenEncoder(cfg['esm_model'], device=device)
+        wt_rec = SimpleRecord(f'{tname}_WT', wt_seq, 'WT', L)
+        single_qs = [{'record': wt_rec, 'panel': {'panel': f'site_{p}', 'region': 'single', 'positions': [p], 'weight': 1.0}}
+                     for p in range(L)]
+        det_models = [load_head_checkpoint(weight_root / tname / f'{tname}_deterministic_seed{s}' / 'best.pt', device)[0]
+                      for s in seeds]
+        res_models = [load_head_checkpoint(weight_root / tname / f'{tname}_residual_seed{s}' / 'best.pt', device)[0]
+                      for s in seeds]
+        det_lps, res_lps = [], []
+        with torch.no_grad(), torch.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=device.type == 'cuda'):
+            from .residual_adapter import _encode_batch_generic, forward_head_target_logits
+            det_chunks = [[] for _ in det_models]
+            res_chunks = [[] for _ in res_models]
+            for start in range(0, L, 16):
+                batch = single_qs[start:start + 16]
+                ctx, elp, val_m, msk, lbl = _encode_batch_generic(batch, encoder, device)
+                for mi, m in enumerate(det_models):
+                    lg, _, use, _ = forward_head_target_logits(m, ctx, elp, val_m, msk, lbl)
+                    det_chunks[mi].append(lg.float().log_softmax(-1)[use].cpu().numpy())
+                for mi, m in enumerate(res_models):
+                    lg, _, use, _ = forward_head_target_logits(m, ctx, elp, val_m, msk, lbl)
+                    res_chunks[mi].append(lg.float().log_softmax(-1)[use].cpu().numpy())
+            det_lps = [np.concatenate(c, axis=0).astype(np.float64) for c in det_chunks]
+            res_lps = [np.concatenate(c, axis=0).astype(np.float64) for c in res_chunks]
+        del encoder, det_models, res_models
+        if device.type == 'cuda':
+            torch.cuda.empty_cache()
+
+        # Score MSA-Pairformer (exact single-site masked marginal using same <90% training HMM)
+        prof_npz = np.load(dms_dir / tname / 'profile' / 'full_length_profile.npz', allow_pickle=False)
+        train_mat = prof_npz['train_matrix']
+        train_ids_p = [str(x) for x in prof_npz['train_ids'].tolist()]
+        fam_comps = {u: u for u in train_ids_p}
+        single_payload = [{'sequence': wt_seq, 'positions': [p]} for p in range(L)]
+        pf_batch = 2 if L > 400 else 8
+        pf_lp = score_msa_pairformer_queries(
+            single_payload, train_mat, [fam_comps[u] for u in train_ids_p],
+            dms_dir / tname / 'profile' / 'full_length.hmm', int(train_mat.shape[1]),
+            hmmalign_bin, device, k_homologs=k_homologs, batch_size=pf_batch,
+        ).astype(np.float64)
+
+        # Score frozen biohub/ESMC-6B on the exact same single-site WT queries
+        esmc_lp = score_esmc6b_queries(single_payload, bb_cfg, t_out / 'esmc6b_wt', tag=f'esmc6b_{tname}').astype(np.float64)
+
+        def _mix(a, b, alpha=0.5):
+            return np.logaddexp(math.log(1.0 - alpha) + a, math.log(alpha) + b)
+
+        method_tables = {
+            'esm': [esm_lp],
+            'profile_global': [pg_lp],
+            'profile_local': [pl_lp],
+            'esm_plus_profile_global': [_mix(esm_lp, pg_lp, 0.5)],
+            'esm_plus_profile_local': [_mix(esm_lp, pl_lp, 0.5)],
+            'gated_esm_plus_profile_local': [gated_lp],
+            'deterministic': det_lps,
+            'esm_plus_deterministic': [_mix(esm_lp, lp, 0.5) for lp in det_lps],
+            'residual': res_lps,
+            'msa_pairformer': [pf_lp],
+            'esm_plus_msa_pairformer': [_mix(esm_lp, pf_lp, 0.5)],
+            'esmc6b': [esmc_lp],
+        }
+        np.savez_compressed(
+            t_out / 'all_methods_wt_log_probs.npz',
+            esm=esm_lp.astype(np.float32), profile_global=pg_lp.astype(np.float32),
+            profile_local=pl_lp.astype(np.float32), gated_esm_plus_profile_local=gated_lp.astype(np.float32),
+            deterministic_mean=np.mean(det_lps, axis=0).astype(np.float32),
+            residual_mean=np.mean(res_lps, axis=0).astype(np.float32),
+            msa_pairformer=pf_lp.astype(np.float32), esmc6b=esmc_lp.astype(np.float32),
+        )
+
+        # Compute per-position WT NLL for every method (averaged over seeds)
+        wt_nll_by_method = {}
+        for m, tbls in method_tables.items():
+            seed_nlls = [np.asarray([-tbl[p, AA_TO_IDX[wt_seq[p]]] for p in range(L)], dtype=np.float64) for tbl in tbls]
+            wt_nll_by_method[m] = np.mean(seed_nlls, axis=0)
+
+        t_distinct = set()
+        assay_out = {}
+        pos_csv_rows = []
+        domains = tcfg.get('domains_1based', {'full': [1, L]})
+        for assay in tcfg['assays']:
+            aname = assay['name']
+            urn = assay['urn']
+            col = assay['score_column']
+            csv_path = t_raw / f'{aname}_{urn.replace(":", "_")}.csv'
+            variants, load_stats = load_experimental_dms_variants(csv_path, wt_seq, col)
+            vset = {(v['position_1based'], v['wt'], v['mut']) for v in variants}
+            if assay.get('primary', False) or tname == 'NUDT15':
+                t_distinct |= vset
+                all_distinct_variants |= {(tname, *x) for x in vset}
+                variant_assay_records += len(variants)
+
+            method_preds = {}
+            for m, tbls in method_tables.items():
+                sp = [[float(tbl[v['position_0based'], AA_TO_IDX[v['mut']]] - tbl[v['position_0based'], AA_TO_IDX[v['wt']]])
+                       for v in variants] for tbl in tbls]
+                method_preds[m] = np.mean(sp, axis=0)
+
+            dom_res = {}
+            for dname, (lo1, hi1) in domains.items():
+                idx = [i for i, v in enumerate(variants) if lo1 <= v['position_1based'] <= hi1]
+                sub_v = [variants[i] for i in idx]
+                m_metrics = {}
+                for m, preds in method_preds.items():
+                    mm = _within_and_between_position_metrics(
+                        sub_v, preds[idx], wt_nll_by_method[m], min_within_n=5,
+                        n_repeats=boot_repeats, seed=boot_seed)
+                    # Record compact per-position CSV for primary assays + NUDT15 abundance
+                    if assay.get('primary', False) or aname == 'NUDT15_stability':
+                        for p0, pm in mm['per_position'].items():
+                            pos_csv_rows.append({
+                                'target': tname, 'assay': aname, 'domain': dname, 'method': m,
+                                'position_1based': p0 + 1, 'wt_aa': wt_seq[p0],
+                                'n_variants': pm['n_variants'], 'wt_recovery_nll': pm['wt_nll'],
+                                'mean_pred_llr': pm['mean_pred'], 'mean_exp_score': pm['mean_exp'],
+                                'within_pos_spearman': '' if pm['within_spearman'] is None else pm['within_spearman'],
+                            })
+                    m_metrics[m] = {k: v for k, v in mm.items() if k != 'per_position'}
+
+                contrasts = {}
+                for left, right in (
+                    ('profile_local', 'esm'),
+                    ('gated_esm_plus_profile_local', 'esm'),
+                    ('profile_global', 'esm'),
+                    ('residual', 'esm'),
+                    ('esm_plus_deterministic', 'esm'),
+                    ('msa_pairformer', 'esm'),
+                    ('esm_plus_msa_pairformer', 'esm'),
+                    ('esmc6b', 'esm'),
+                    ('msa_pairformer', 'gated_esm_plus_profile_local'),
+                    ('esmc6b', 'msa_pairformer'),
+                ):
+                    contrasts[f'{left}_minus_{right}'] = _paired_within_position_diff(
+                        sub_v, method_preds[left][idx], method_preds[right][idx],
+                        wt_nll_by_method[left], wt_nll_by_method[right],
+                        min_within_n=5, n_repeats=boot_repeats, seed=boot_seed)
+                dom_res[dname] = {'methods': m_metrics, 'contrasts': contrasts}
+
+            assay_out[aname] = {
+                'display_name': assay_display.get(aname, aname),
+                'urn': urn, 'primary': bool(assay.get('primary', False)),
+                'score_column': col, 'n_loaded': load_stats['loaded'],
+                'n_skipped_na_or_imputed': load_stats['skipped_na_or_imputed'],
+                'domains': dom_res,
+            }
+
+        with (t_out / f'{tname.lower()}_position_metrics.csv').open('w', newline='') as handle:
+            w = csv.DictWriter(handle, fieldnames=[
+                'target', 'assay', 'domain', 'method', 'position_1based', 'wt_aa',
+                'n_variants', 'wt_recovery_nll', 'mean_pred_llr', 'mean_exp_score', 'within_pos_spearman'])
+            w.writeheader()
+            w.writerows(pos_csv_rows)
+
+        target_results[tname] = {
+            'uniprot_accession': tcfg['uniprot_accession'], 'wt_length': L,
+            'n_distinct_primary_or_nudt15_variants': len(t_distinct),
+            'assays': assay_out,
+        }
+        write_json(t_out / 'summary.json', target_results[tname])
+
+    summary = {
+        'status': 'COMPLETED', 'seconds': time.monotonic() - started,
+        'variant_accounting': {
+            'distinct_missense_variants_mthfr_primary_plus_nudt15_union': len(all_distinct_variants),
+            'variant_assay_records_mthfr_primary_plus_both_nudt15': variant_assay_records,
+            'mthfr_primary_distinct': target_results['MTHFR']['n_distinct_primary_or_nudt15_variants'],
+            'nudt15_union_distinct': target_results['NUDT15']['n_distinct_primary_or_nudt15_variants'],
+            'nudt15_cytotoxicity_count': target_results['NUDT15']['assays']['NUDT15_activity']['n_loaded'],
+            'nudt15_abundance_count': target_results['NUDT15']['assays']['NUDT15_stability']['n_loaded'],
+            'nudt15_shared_between_two_assays': (
+                target_results['NUDT15']['assays']['NUDT15_activity']['n_loaded']
+                + target_results['NUDT15']['assays']['NUDT15_stability']['n_loaded']
+                - target_results['NUDT15']['n_distinct_primary_or_nudt15_variants']
+            ),
+        },
+        'targets': target_results,
+        'code_sha256': sha256_file(Path(__file__)),
+    }
+    write_json(out / 'summary.json', summary)
+
+    va = summary['variant_accounting']
+    lines = [
+        '# 同蛋白野生型恢复与实测 DMS 功能排序解耦及位点间/位点内分解报告', '',
+        f'- 精确变异口径：**{va["distinct_missense_variants_mthfr_primary_plus_nudt15_union"]:,}** 个不重复实测错义替换'
+        f'（MTHFR 主条件 `25 ug/ml` `{va["mthfr_primary_distinct"]:,}` + NUDT15 两实验并集 `{va["nudt15_union_distinct"]:,}`，其中 NUDT15 硫嘌呤细胞毒性筛选 `{va["nudt15_cytotoxicity_count"]:,}`、VAMP-seq 蛋白丰度 `{va["nudt15_abundance_count"]:,}`、重叠 `{va["nudt15_shared_between_two_assays"]:,}`；对应变异-测定记录总数 `{va["variant_assay_records_mthfr_primary_plus_both_nudt15"]:,}`）。', '',
+    ]
+    for tname, tres in target_results.items():
+        for aname, ares in tres['assays'].items():
+            if not (ares['primary'] or aname == 'NUDT15_stability'):
+                continue
+            lines.append(f'## {tname} — {ares["display_name"]}')
+            for dname, dres in ares['domains'].items():
+                lines.append(f'\n### 区域：{dname}（{dres["methods"]["esm"]["n_variants"]} 变异 / {dres["methods"]["esm"]["n_positions"]} 位点）')
+                lines.append('| 方法 | 同位点 WT 恢复 NLL | 总体 DMS ρ | 位点间敏感度 ρ | 位点内替代排序均值 ρ [95% CI] |')
+                lines.append('|---|---:|---:|---:|---|')
+                for m in ('esm', 'profile_global', 'profile_local', 'esm_plus_profile_local',
+                          'gated_esm_plus_profile_local', 'deterministic', 'esm_plus_deterministic',
+                          'residual', 'msa_pairformer', 'esm_plus_msa_pairformer', 'esmc6b'):
+                    mv = dres['methods'][m]
+                    lines.append(
+                        f'| {m} | {mv["wt_recovery_nll"]:.4f} | {mv["overall_spearman"]:+.4f} | '
+                        f'{mv["between_position_spearman"]:+.4f} | {mv["within_position_spearman_mean"]:+.4f} '
+                        f'[{mv["within_position_ci95"][0]:+.4f}, {mv["within_position_ci95"][1]:+.4f}] |')
+                lines.append('')
+    (out / 'REPORT.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    return {'status': 'COMPLETED', 'output': str(out), 'seconds': summary['seconds']}

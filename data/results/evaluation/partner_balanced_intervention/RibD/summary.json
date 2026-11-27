@@ -1,0 +1,833 @@
+{
+  "status": "COMPLETED",
+  "family": "RibD",
+  "domain_a_name": "Deaminase",
+  "domain_b_name": "Reductase",
+  "target_domain": "domain_a",
+  "partner_domain": "domain_b",
+  "tau": 0.7,
+  "n_test_sequences": 235,
+  "n_test_components": 66,
+  "n_profile_replicates": 5,
+  "n_neural_replicates": 3,
+  "train_domain_corr": 0.3535735933396841,
+  "mean_replicate_jaccard": 0.5398632153327345,
+  "arm_diagnostics": {
+    "Full": {
+      "target_mean": 0.7058467864990234,
+      "target_median": 0.7179999947547913,
+      "partner_mean": 0.5370084643363953,
+      "partner_median": 0.5419999957084656,
+      "n_components": 57,
+      "eff_components": 53.7714515232795
+    },
+    "Depleted": {
+      "target_mean": 0.6481956839561462,
+      "target_median": 0.6660000085830688,
+      "partner_mean": 0.4957233965396881,
+      "partner_median": 0.4880000054836273,
+      "n_components": 43,
+      "eff_components": 31.815135208464085
+    },
+    "PartnerMatched_r0": {
+      "target_mean": 0.6872084736824036,
+      "target_median": 0.6940000057220459,
+      "partner_mean": 0.4957318902015686,
+      "partner_median": 0.4970000088214874,
+      "n_components": 45,
+      "eff_components": 31.815513766766625,
+      "delta_target_mean_dep_minus_pm": -0.039012789726257324,
+      "delta_target_median_dep_minus_pm": -0.02799999713897705,
+      "delta_partner_mean_dep_minus_pm": -8.493661880493164e-06,
+      "delta_partner_median_dep_minus_pm": -0.009000003337860107,
+      "partner_per_query_l1": 0.0438297875225544,
+      "delta_eff_components_dep_minus_pm": -0.0003785583025397443
+    },
+    "PartnerMatched_r1": {
+      "target_mean": 0.685914933681488,
+      "target_median": 0.6959999799728394,
+      "partner_mean": 0.49568936228752136,
+      "partner_median": 0.4909999966621399,
+      "n_components": 44,
+      "eff_components": 31.81954471133872,
+      "delta_target_mean_dep_minus_pm": -0.0377192497253418,
+      "delta_target_median_dep_minus_pm": -0.029999971389770508,
+      "delta_partner_mean_dep_minus_pm": 3.403425216674805e-05,
+      "delta_partner_median_dep_minus_pm": -0.0029999911785125732,
+      "partner_per_query_l1": 0.0465957447886467,
+      "delta_eff_components_dep_minus_pm": -0.004409502874636928
+    },
+    "PartnerMatched_r2": {
+      "target_mean": 0.689919114112854,
+      "target_median": 0.7020000219345093,
+      "partner_mean": 0.49572765827178955,
+      "partner_median": 0.4970000088214874,
+      "n_components": 47,
+      "eff_components": 31.809526279574275,
+      "delta_target_mean_dep_minus_pm": -0.041723430156707764,
+      "delta_target_median_dep_minus_pm": -0.03600001335144043,
+      "delta_partner_mean_dep_minus_pm": -4.26173210144043e-06,
+      "delta_partner_median_dep_minus_pm": -0.009000003337860107,
+      "partner_per_query_l1": 0.03801276162266731,
+      "delta_eff_components_dep_minus_pm": 0.0056089288898100165
+    },
+    "PartnerMatched_r3": {
+      "target_mean": 0.689289391040802,
+      "target_median": 0.7020000219345093,
+      "partner_mean": 0.4957318902015686,
+      "partner_median": 0.5,
+      "n_components": 44,
+      "eff_components": 31.813714653043117,
+      "delta_target_mean_dep_minus_pm": -0.04109370708465576,
+      "delta_target_median_dep_minus_pm": -0.03600001335144043,
+      "delta_partner_mean_dep_minus_pm": -8.493661880493164e-06,
+      "delta_partner_median_dep_minus_pm": -0.01199999451637268,
+      "partner_per_query_l1": 0.04085957258939743,
+      "delta_eff_components_dep_minus_pm": 0.0014205554209674176
+    },
+    "PartnerMatched_r4": {
+      "target_mean": 0.6872425675392151,
+      "target_median": 0.6940000057220459,
+      "partner_mean": 0.49571487307548523,
+      "partner_median": 0.5,
+      "n_components": 44,
+      "eff_components": 31.815724089107363,
+      "delta_target_mean_dep_minus_pm": -0.03904688358306885,
+      "delta_target_median_dep_minus_pm": -0.02799999713897705,
+      "delta_partner_mean_dep_minus_pm": 8.52346420288086e-06,
+      "delta_partner_median_dep_minus_pm": -0.01199999451637268,
+      "partner_per_query_l1": 0.04721702262759209,
+      "delta_eff_components_dep_minus_pm": -0.0005888806432778892
+    }
+  },
+  "effects": {
+    "profile_global": {
+      "delta_target": {
+        "mean": -0.03485745127687811,
+        "ci95_two_way": [
+          -0.06361741313395125,
+          -0.007457761012341361
+        ],
+        "ci95_component": [
+          -0.06109159558755527,
+          -0.0056859042035963935
+        ],
+        "per_replicate_means": [
+          -0.022590989708784617,
+          -0.04031832613074021,
+          -0.038491683397823016,
+          -0.043660805160123446,
+          -0.029225451986919233
+        ],
+        "n_replicates": 5,
+        "n_components": 66
+      },
+      "delta_partner": {
+        "mean": 0.02535416218878102,
+        "ci95_two_way": [
+          -0.005717926781465775,
+          0.056037402987528205
+        ],
+        "ci95_component": [
+          -0.0033918889711315524,
+          0.0550455592696578
+        ],
+        "per_replicate_means": [
+          0.03280143328654197,
+          0.028992617068337934,
+          0.030248634594560855,
+          0.014864282836572734,
+          0.019863843157891626
+        ],
+        "n_replicates": 5,
+        "n_components": 66
+      },
+      "did_target_minus_partner": {
+        "mean": -0.060211613465659126,
+        "ci95_two_way": [
+          -0.09415559451626324,
+          -0.0252018590084981
+        ],
+        "ci95_component": [
+          -0.09388731512015874,
+          -0.025614987876039542
+        ],
+        "per_replicate_means": [
+          -0.05539242299532658,
+          -0.06931094319907814,
+          -0.06874031799238385,
+          -0.05852508799669619,
+          -0.04908929514481086
+        ],
+        "n_replicates": 5,
+        "n_components": 66
+      },
+      "depleted_minus_esm_target": {
+        "groups": 66,
+        "mean": 0.44051199880732045,
+        "ci95": [
+          0.3966201140794407,
+          0.48471166225672474
+        ]
+      },
+      "partner_matched_minus_esm_target": {
+        "mean": 0.47536945008419845,
+        "ci95_two_way": [
+          0.4195003653432087,
+          0.5344778346460712
+        ],
+        "ci95_component": [
+          0.4174387649536769,
+          0.5346039045932154
+        ],
+        "per_replicate_means": [
+          0.463102988516105,
+          0.48083032493806055,
+          0.47900368220514344,
+          0.4841728039674438,
+          0.46973745079423956
+        ],
+        "n_replicates": 5,
+        "n_components": 66
+      }
+    },
+    "profile_local": {
+      "delta_target": {
+        "mean": -0.038427199524806784,
+        "ci95_two_way": [
+          -0.09157015634854893,
+          0.019322319214748813
+        ],
+        "ci95_component": [
+          -0.08867461985449024,
+          0.018624517132693502
+        ],
+        "per_replicate_means": [
+          -0.020373038602715273,
+          -0.044808192880084446,
+          -0.046607416448318485,
+          -0.046020868614369,
+          -0.034326481078546724
+        ],
+        "n_replicates": 5,
+        "n_components": 66
+      },
+      "delta_partner": {
+        "mean": 0.006150367190062575,
+        "ci95_two_way": [
+          -0.04931688124815579,
+          0.06285425101478015
+        ],
+        "ci95_component": [
+          -0.04360019345017535,
+          0.06064913014336678
+        ],
+        "per_replicate_means": [
+          0.015772987019786994,
+          0.020761367059633655,
+          0.008323715748105384,
+          -0.013389975816984251,
+          -0.0007162580602288992
+        ],
+        "n_replicates": 5,
+        "n_components": 66
+      },
+      "did_target_minus_partner": {
+        "mean": -0.044577566714869364,
+        "ci95_two_way": [
+          -0.09765680216302722,
+          0.013372657237555053
+        ],
+        "ci95_component": [
+          -0.09459908539981031,
+          0.009301161065681742
+        ],
+        "per_replicate_means": [
+          -0.03614602562250227,
+          -0.06556955993971811,
+          -0.054931132196423885,
+          -0.03263089279738474,
+          -0.03361022301831783
+        ],
+        "n_replicates": 5,
+        "n_components": 66
+      },
+      "depleted_minus_esm_target": {
+        "groups": 66,
+        "mean": 0.3515096831379283,
+        "ci95": [
+          0.29382163056468946,
+          0.4072702633158483
+        ]
+      },
+      "partner_matched_minus_esm_target": {
+        "mean": 0.3899368826627351,
+        "ci95_two_way": [
+          0.32217182121811044,
+          0.4606046756867618
+        ],
+        "ci95_component": [
+          0.3173582724761271,
+          0.46150816486340906
+        ],
+        "per_replicate_means": [
+          0.3718827217406436,
+          0.3963178760180127,
+          0.3981170995862468,
+          0.39753055175229735,
+          0.3858361642164751
+        ],
+        "n_replicates": 5,
+        "n_components": 66
+      }
+    },
+    "esm_plus_profile_local": {
+      "delta_target": {
+        "mean": -0.0023059720996482258,
+        "ci95_two_way": [
+          -0.012385868047329572,
+          0.00667749281890447
+        ],
+        "ci95_component": [
+          -0.011682843049547812,
+          0.0064635614967575895
+        ],
+        "per_replicate_means": [
+          -0.0010793670837446032,
+          -0.0029264047141778797,
+          -0.0031997194137421718,
+          -0.0013663006397983612,
+          -0.002958068646778113
+        ],
+        "n_replicates": 5,
+        "n_components": 66
+      },
+      "delta_partner": {
+        "mean": -0.005372485047301048,
+        "ci95_two_way": [
+          -0.01380779877956898,
+          0.0026761361594742636
+        ],
+        "ci95_component": [
+          -0.011901221756614047,
+          0.0015637354353126686
+        ],
+        "per_replicate_means": [
+          -0.0012971507298142001,
+          -0.0030644718031186957,
+          -0.003295201122544688,
+          -0.013119163394807079,
+          -0.006086438186220581
+        ],
+        "n_replicates": 5,
+        "n_components": 66
+      },
+      "did_target_minus_partner": {
+        "mean": 0.003066512947652823,
+        "ci95_two_way": [
+          -0.006466708127263493,
+          0.011397426360396921
+        ],
+        "ci95_component": [
+          -0.004569338952397744,
+          0.010552656190723885
+        ],
+        "per_replicate_means": [
+          0.0002177836460695968,
+          0.00013806708894081613,
+          9.548170880251663e-05,
+          0.011752862755008718,
+          0.0031283695394424683
+        ],
+        "n_replicates": 5,
+        "n_components": 66
+      },
+      "depleted_minus_esm_target": {
+        "groups": 66,
+        "mean": -0.005836218166181904,
+        "ci95": [
+          -0.01711145159910753,
+          0.002928328713103258
+        ]
+      },
+      "partner_matched_minus_esm_target": {
+        "mean": -0.0035302460665336778,
+        "ci95_two_way": [
+          -0.011599700138941117,
+          0.004144627470716328
+        ],
+        "ci95_component": [
+          -0.011487883135388625,
+          0.00405735868247143
+        ],
+        "per_replicate_means": [
+          -0.0047568510824373,
+          -0.0029098134520040243,
+          -0.002636498752439732,
+          -0.004469917526383543,
+          -0.002878149519403791
+        ],
+        "n_replicates": 5,
+        "n_components": 66
+      }
+    },
+    "gated_esm_plus_profile_local": {
+      "delta_target": {
+        "mean": 0.0033400880382203073,
+        "ci95_two_way": [
+          -0.010493764053563384,
+          0.016393484036315766
+        ],
+        "ci95_component": [
+          -0.010155249096936466,
+          0.016268445134931496
+        ],
+        "per_replicate_means": [
+          0.005654694579639537,
+          0.003627686630052164,
+          0.003608057556421099,
+          0.0004812852535929964,
+          0.003328716171395742
+        ],
+        "n_replicates": 5,
+        "n_components": 66
+      },
+      "delta_partner": {
+        "mean": -0.0052320068644130715,
+        "ci95_two_way": [
+          -0.014521974216602253,
+          0.0026388506690972254
+        ],
+        "ci95_component": [
+          -0.012397014768354362,
+          0.0015872787714980665
+        ],
+        "per_replicate_means": [
+          -0.0016073216529526263,
+          -0.0019830363062006326,
+          -0.0028190876487970543,
+          -0.014312967574962242,
+          -0.005437621139152799
+        ],
+        "n_replicates": 5,
+        "n_components": 66
+      },
+      "did_target_minus_partner": {
+        "mean": 0.008572094902633378,
+        "ci95_two_way": [
+          -0.0038122934405934355,
+          0.02013151174903395
+        ],
+        "ci95_component": [
+          -0.002178084664389947,
+          0.019889538172871465
+        ],
+        "per_replicate_means": [
+          0.007262016232592162,
+          0.005610722936252796,
+          0.006427145205218154,
+          0.014794252828555239,
+          0.008766337310548539
+        ],
+        "n_replicates": 5,
+        "n_components": 66
+      },
+      "depleted_minus_esm_target": {
+        "groups": 66,
+        "mean": -0.002633063762854097,
+        "ci95": [
+          -0.017613779247930627,
+          0.00958154100811781
+        ]
+      },
+      "partner_matched_minus_esm_target": {
+        "mean": -0.005973151801074403,
+        "ci95_two_way": [
+          -0.015666448374759636,
+          0.0028350617943457466
+        ],
+        "ci95_component": [
+          -0.01549993730755106,
+          0.0027928412710338745
+        ],
+        "per_replicate_means": [
+          -0.008287758342493633,
+          -0.00626075039290626,
+          -0.006241121319275195,
+          -0.003114349016447093,
+          -0.005961779934249838
+        ],
+        "n_replicates": 5,
+        "n_components": 66
+      }
+    },
+    "deterministic": {
+      "delta_target": {
+        "mean": -0.007715529372984076,
+        "ci95_two_way": [
+          -0.032496471864657886,
+          0.016432325149913378
+        ],
+        "ci95_component": [
+          -0.027536010497145873,
+          0.012822014064278506
+        ],
+        "per_replicate_means": [
+          -0.012365405607008296,
+          -0.014291971496718549,
+          0.003510788984774624
+        ],
+        "n_replicates": 3,
+        "n_components": 66
+      },
+      "delta_partner": {
+        "mean": 0.01236555882410335,
+        "ci95_two_way": [
+          -0.011387879265652972,
+          0.03568497236300308
+        ],
+        "ci95_component": [
+          -0.0061943338827287015,
+          0.030266132444895056
+        ],
+        "per_replicate_means": [
+          0.012017290988169033,
+          0.02399771111667188,
+          0.001081674367469133
+        ],
+        "n_replicates": 3,
+        "n_components": 66
+      },
+      "did_target_minus_partner": {
+        "mean": -0.020081088197087423,
+        "ci95_two_way": [
+          -0.05323009360487532,
+          0.015030033924820317
+        ],
+        "ci95_component": [
+          -0.043412343608522246,
+          0.004465884204880755
+        ],
+        "per_replicate_means": [
+          -0.02438269659517733,
+          -0.038289682613390434,
+          0.002429114617305491
+        ],
+        "n_replicates": 3,
+        "n_components": 66
+      },
+      "depleted_minus_esm_target": {
+        "mean": 0.11567511247579826,
+        "ci95_two_way": [
+          0.0804028213059075,
+          0.15037889420546338
+        ],
+        "ci95_component": [
+          0.08718792800026627,
+          0.14580165574890697
+        ],
+        "per_replicate_means": [
+          0.11527502399171118,
+          0.09517163999579004,
+          0.13657867343989352
+        ],
+        "n_replicates": 3,
+        "n_components": 66
+      },
+      "partner_matched_minus_esm_target": {
+        "mean": 0.12339064184878232,
+        "ci95_two_way": [
+          0.09163034876920705,
+          0.1533658359315318
+        ],
+        "ci95_component": [
+          0.09419993842402,
+          0.15147325932932898
+        ],
+        "per_replicate_means": [
+          0.1276404295987195,
+          0.10946361149250859,
+          0.1330678844551189
+        ],
+        "n_replicates": 3,
+        "n_components": 66
+      }
+    },
+    "esm_plus_deterministic": {
+      "delta_target": {
+        "mean": -0.0008149372069204708,
+        "ci95_two_way": [
+          -0.004091856580503814,
+          0.0024993710421167704
+        ],
+        "ci95_component": [
+          -0.00371560488005874,
+          0.002064137526836252
+        ],
+        "per_replicate_means": [
+          -0.0013533898338802916,
+          -0.0008619225812199239,
+          -0.00022949920566119685
+        ],
+        "n_replicates": 3,
+        "n_components": 66
+      },
+      "delta_partner": {
+        "mean": -0.0009607092115237672,
+        "ci95_two_way": [
+          -0.0043562123389278545,
+          0.0021582695375997694
+        ],
+        "ci95_component": [
+          -0.003765980966922069,
+          0.0016347144152669953
+        ],
+        "per_replicate_means": [
+          -0.0009320043857985511,
+          -0.0001974105900615103,
+          -0.00175271265871124
+        ],
+        "n_replicates": 3,
+        "n_components": 66
+      },
+      "did_target_minus_partner": {
+        "mean": 0.00014577200460329638,
+        "ci95_two_way": [
+          -0.004229234248197517,
+          0.004940255892863782
+        ],
+        "ci95_component": [
+          -0.0033039695119835492,
+          0.0038984237707929852
+        ],
+        "per_replicate_means": [
+          -0.00042138544808174063,
+          -0.0006645119911584136,
+          0.0015232134530500433
+        ],
+        "n_replicates": 3,
+        "n_components": 66
+      },
+      "depleted_minus_esm_target": {
+        "mean": -0.005759684724445855,
+        "ci95_two_way": [
+          -0.010044615386725133,
+          -0.0017282446427447893
+        ],
+        "ci95_component": [
+          -0.009521665808521948,
+          -0.0020960518785021224
+        ],
+        "per_replicate_means": [
+          -0.005191084263821281,
+          -0.007621882304974677,
+          -0.004466087604541607
+        ],
+        "n_replicates": 3,
+        "n_components": 66
+      },
+      "partner_matched_minus_esm_target": {
+        "mean": -0.004944747517525384,
+        "ci95_two_way": [
+          -0.008518106995829715,
+          -0.0020381007766441784
+        ],
+        "ci95_component": [
+          -0.0077053395175702205,
+          -0.0022878002010508994
+        ],
+        "per_replicate_means": [
+          -0.0038376944299409895,
+          -0.006759959723754753,
+          -0.004236588398880411
+        ],
+        "n_replicates": 3,
+        "n_components": 66
+      }
+    },
+    "residual": {
+      "delta_target": {
+        "mean": 0.0,
+        "ci95_two_way": [
+          0.0,
+          0.0
+        ],
+        "ci95_component": [
+          0.0,
+          0.0
+        ],
+        "per_replicate_means": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "n_replicates": 3,
+        "n_components": 66
+      },
+      "delta_partner": {
+        "mean": 0.0,
+        "ci95_two_way": [
+          0.0,
+          0.0
+        ],
+        "ci95_component": [
+          0.0,
+          0.0
+        ],
+        "per_replicate_means": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "n_replicates": 3,
+        "n_components": 66
+      },
+      "did_target_minus_partner": {
+        "mean": 0.0,
+        "ci95_two_way": [
+          0.0,
+          0.0
+        ],
+        "ci95_component": [
+          0.0,
+          0.0
+        ],
+        "per_replicate_means": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "n_replicates": 3,
+        "n_components": 66
+      },
+      "depleted_minus_esm_target": {
+        "mean": 2.5751230474590375e-09,
+        "ci95_two_way": [
+          -3.4128027176168994e-09,
+          8.488768653617278e-09
+        ],
+        "ci95_component": [
+          -3.1338069234727663e-09,
+          8.50300623779288e-09
+        ],
+        "per_replicate_means": [
+          2.5751230474590375e-09,
+          2.5751230474590375e-09,
+          2.5751230474590375e-09
+        ],
+        "n_replicates": 3,
+        "n_components": 66
+      },
+      "partner_matched_minus_esm_target": {
+        "mean": 2.5751230474590375e-09,
+        "ci95_two_way": [
+          -3.4128027176168994e-09,
+          8.488768653617278e-09
+        ],
+        "ci95_component": [
+          -3.1338069234727663e-09,
+          8.50300623779288e-09
+        ],
+        "per_replicate_means": [
+          2.5751230474590375e-09,
+          2.5751230474590375e-09,
+          2.5751230474590375e-09
+        ],
+        "n_replicates": 3,
+        "n_components": 66
+      }
+    },
+    "esm_plus_residual": {
+      "delta_target": {
+        "mean": 0.0,
+        "ci95_two_way": [
+          0.0,
+          0.0
+        ],
+        "ci95_component": [
+          0.0,
+          0.0
+        ],
+        "per_replicate_means": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "n_replicates": 3,
+        "n_components": 66
+      },
+      "delta_partner": {
+        "mean": 0.0,
+        "ci95_two_way": [
+          0.0,
+          0.0
+        ],
+        "ci95_component": [
+          0.0,
+          0.0
+        ],
+        "per_replicate_means": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "n_replicates": 3,
+        "n_components": 66
+      },
+      "did_target_minus_partner": {
+        "mean": 0.0,
+        "ci95_two_way": [
+          0.0,
+          0.0
+        ],
+        "ci95_component": [
+          0.0,
+          0.0
+        ],
+        "per_replicate_means": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "n_replicates": 3,
+        "n_components": 66
+      },
+      "depleted_minus_esm_target": {
+        "mean": 4.696938469474852e-10,
+        "ci95_two_way": [
+          -3.3803949624758216e-10,
+          1.3841317751672741e-09
+        ],
+        "ci95_component": [
+          -3.623631121594116e-10,
+          1.3597171654183998e-09
+        ],
+        "per_replicate_means": [
+          4.696938469474852e-10,
+          4.696938469474852e-10,
+          4.696938469474852e-10
+        ],
+        "n_replicates": 3,
+        "n_components": 66
+      },
+      "partner_matched_minus_esm_target": {
+        "mean": 4.696938469474852e-10,
+        "ci95_two_way": [
+          -3.3803949624758216e-10,
+          1.3841317751672741e-09
+        ],
+        "ci95_component": [
+          -3.623631121594116e-10,
+          1.3597171654183998e-09
+        ],
+        "per_replicate_means": [
+          4.696938469474852e-10,
+          4.696938469474852e-10,
+          4.696938469474852e-10
+        ],
+        "n_replicates": 3,
+        "n_components": 66
+      }
+    }
+  }
+}

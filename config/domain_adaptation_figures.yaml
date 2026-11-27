@@ -2,7 +2,10 @@ natv_profile_dir: data/results/evaluation/natv_family_profile
 natv_residual_dir: data/results/evaluation/natv_residual_adapter
 natv_neighbors_dir: data/results/preprocessing/natv_sequence_neighbors
 intervention_dir: data/results/evaluation/domain_homology_intervention
+partner_balanced_dir: data/results/evaluation/partner_balanced_intervention
+cross_family_retrieval_dir: data/results/evaluation/cross_family_retrieval_benchmark
 dms_dir: data/results/evaluation/dms_benchmarks
+dms_dissociation_dir: data/results/evaluation/dms_dissociation_analysis
 partner_dir: data/results/evaluation/natv_partner_specificity
 iterative_dir: data/results/evaluation/natv_iterative_design
 boltz_dir: data/results/evaluation/kvp40_boltz_pocket_yield

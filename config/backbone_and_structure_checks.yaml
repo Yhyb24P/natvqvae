@@ -10,6 +10,10 @@ esmfold2_python: /home/yhshy/miniconda3/envs/esmfold2/bin/python
 py_shim_dir: .cache/py_shims
 esmc6b_snapshot: /home/yhshy/.cache/huggingface/hub/models--biohub--ESMC-6B/snapshots/45b0fa5d7fb06faefbd5e3b89bdcef35d564e79a
 esmc6b_batch_size: 16
+intervention_config: config/domain_homology_intervention.yaml
+intervention_results_dir: data/results/evaluation/domain_homology_intervention
+msa_pairformer_k: 64
+msa_pairformer_batch_size: 4
 seed: 20261126
 bootstrap_repeats: 2000
 bootstrap_seed: 20261126

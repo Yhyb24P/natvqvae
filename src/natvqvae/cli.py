@@ -205,14 +205,30 @@ def _domain_intervention_run(args):
     return _head_run(run_domain_intervention_study, args, device=args.device)
 
 
+def _partner_balanced_intervention_run(args):
+    from .domain_intervention import run_partner_balanced_intervention
+    return run_partner_balanced_intervention(args.config, _result_output(args.output, 'evaluation'), device=args.device)
+
+
 def _dms_benchmark_run(args):
     from .dms_benchmark import run_dms_benchmark
     return run_dms_benchmark(args.config, _result_output(args.output, 'evaluation'), device=args.device)
 
 
+def _dms_dissociation_run(args):
+    from .dms_benchmark import run_dms_dissociation_and_models
+    return _head_run(run_dms_dissociation_and_models, args, dms_dir=args.dms_dir,
+                     backbone_config_path=args.backbone_config, device=args.device)
+
+
 def _esmc_natv_evaluate(args):
     from .backbone_and_structure_checks import run_esmc6b_natv_check
     return _head_run(run_esmc6b_natv_check, args)
+
+
+def _cross_family_retrieval_run(args):
+    from .backbone_and_structure_checks import run_cross_family_backbone_and_retrieval
+    return _head_run(run_cross_family_backbone_and_retrieval, args, device=args.device)
 
 
 def _kvp40_single_seq_structure(args):
@@ -887,12 +903,28 @@ def build_parser():
     dom_int.add_argument('--device', default=None)
     dom_int.set_defaults(func=_domain_intervention_run)
 
+    pb_int = sub.add_parser(
+        'partner-balanced-intervention', help='run multi-replicate partner-balanced homology intervention & DiD')
+    pb_int.add_argument('--config', default='config/domain_homology_intervention.yaml')
+    pb_int.add_argument('--output', required=True)
+    pb_int.add_argument('--device', default=None)
+    pb_int.set_defaults(func=_partner_balanced_intervention_run)
+
     dms_run = sub.add_parser(
         'dms-benchmark', help='run MTHFR and NUDT15 experimental DMS benchmarks')
     dms_run.add_argument('--config', default='config/dms_benchmark.yaml')
     dms_run.add_argument('--output', required=True)
     dms_run.add_argument('--device', default=None)
     dms_run.set_defaults(func=_dms_benchmark_run)
+
+    dms_dis = sub.add_parser(
+        'dms-dissociation-analysis', help='run same-protein WT recovery vs DMS decomposition + ESMC-6B & MSA-Pairformer')
+    dms_dis.add_argument('--config', default='config/dms_benchmark.yaml')
+    dms_dis.add_argument('--dms-dir', default='data/results/evaluation/dms_benchmarks')
+    dms_dis.add_argument('--backbone-config', default='config/backbone_and_structure_checks.yaml')
+    dms_dis.add_argument('--output', required=True)
+    dms_dis.add_argument('--device', default=None)
+    dms_dis.set_defaults(func=_dms_dissociation_run)
 
     partner_run = sub.add_parser(
         'partner-specificity', help='test cognate vs shuffled Nudix partner conditioning on NMNAT NLL')
@@ -920,6 +952,14 @@ def build_parser():
     esmc_natv.add_argument('--config', default='config/backbone_and_structure_checks.yaml')
     esmc_natv.add_argument('--output', required=True)
     esmc_natv.set_defaults(func=_esmc_natv_evaluate)
+
+    cf_ret = sub.add_parser(
+        'cross-family-retrieval-benchmark',
+        help='benchmark ESMC-6B and MSA-Pairformer across NatV, RibD, and TrpCF on zero-leakage splits')
+    cf_ret.add_argument('--config', default='config/backbone_and_structure_checks.yaml')
+    cf_ret.add_argument('--output', required=True)
+    cf_ret.add_argument('--device', default=None)
+    cf_ret.set_defaults(func=_cross_family_retrieval_run)
 
     single_seq_kvp = sub.add_parser(
         'kvp40-single-seq-structure', help='run zero-MSA Boltz-2 single-sequence ablation on WT + 48 KVP40 designs')

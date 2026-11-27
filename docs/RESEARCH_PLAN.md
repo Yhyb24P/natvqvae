@@ -154,14 +154,14 @@ A 类多编辑是有效研究对象，不是设计缺陷；它只限制单点归
 
 现有分析回答了固定背景下替换数和经验位点熵如何变化，作为探索性结果列入稿件附录。域距离是另外一个终点，本轮比较没有测量。结果与证据范围见 [RESULTS.md](RESULTS.md) 对应节与 [生成比较报告](../data/results/evaluation/natv_head_generation/REPORT.md)。
 
-## 跨家族同源因果干预、实测 DMS 与 NatV 设计路线升级（2026-11-26）
+## 跨家族同源机制、检索/主干边界与同蛋白 DMS 解耦（2026-11-27 修订，面向 *Bioinformatics*）
 
-针对既有稿件“单家族案例较扎实但机制解释和跨家族泛化证据偏窄”的核心短板，经用户批准将研究主线升级为可独立检验的通用计算问题：**在双结构域酶中，家族适配相对通用蛋白语言模型出现分域优劣反转，是否由该结构域在训练集中的局部近缘同源支持度因果驱动？零训练局部检索谱与先验保留残差头在序列恢复与实测突变效应排序上各自处于什么边界？**
+针对既有单家族评审及大修审稿意见，本轮将研究主线聚焦为面向 *Bioinformatics* 的通用计算科学问题：**在多结构域酶中，家族信息在什么条件下优于冻结主干上的训练神经头，全蛋白演化支近邻与单域局部同源各自贡献几何，以及掩码序列恢复上的收益能否迁移至专用检索模型（`MSA-Pairformer`）、更强新一代基础模型（`ESMC-6B`）与同一蛋白的实测突变效应排序？**
 
-本轮按决策门控依次完成四阶段及高杠杆验证，全部代码统一归口 `src/natvqvae/` 与 `cli.py`（8 个已发布冻结核心模块逐字节不变，由 `tests/test_frozen_integrity.py` 锁定）：
-1. **NatV 零泄漏同源谱与零初始化先验保留残差头**（`family_profile.py`、`residual_adapter.py`）：训练集单独建 MSA/HMM，查询遮蔽位点先置中性 `X` 再比对；比较静态全局谱、局部可见一致率加权谱、2 参数可见一致率门控 $\sigma(5s-3)$、3 种子 `ResidualConditionalModel`（$\ell_{\text{ESM}}+\Delta_\theta$）及既有 `ESM-2` / 从零训练神经头。
-2. **三家族固定测试集同源因果干预**（`multidomain_corpus.py`、`domain_intervention.py`）：新增两个与 NatV 端位不对称互为镜像的细菌双结构域酶家族 **RibD**（Deaminase/Reductase，PDB 2G6V）与 **TrpCF**（IGPS_TrpC/PRAI_TrpF，PDB 1PII），均满足 0 条跨划分 70/80 边；在三家族同一固定测试蛋白上对比 `Full`、`MatchedRandom`（等样本量与多样性匹配）与 `Depleted`（定向剥离目标域近邻 $\ge \tau$），直接识别纯局部同源因果效应 `Depleted − MatchedRandom`。
-3. **主干规模边界与公开实测 DMS 基准**（`backbone_and_structure_checks.py`、`dms_benchmark.py`）：在 NatV 保留集评估 10× 规模冻结主干 `biohub/ESMC-6B`；在公开实测 **MTHFR**（催化域 1–356 / 调控域 357–656，严格限定 `exp.score != NA`、剔除全部插补）与 **NUDT15**（活性与稳定性）上检验自然序列恢复排序能否外推至单点功能效应排序。
-4. **双功能协同特异性、迭代上位解码与 KVP40 活性口袋二层壳层设计**（`iterative_design.py`）：检验真实 vs 跨组置换 Nudix 伙伴域对 NMNAT 预测的耦合效应、44 组代表上精确链式解掩码 vs 一次性解码的上位增益，以及 KVP40 NMNAT 二层壳层 12 位点重设计在 512 行 WT-MSA 与零 MSA（`msa: empty`）两种 Boltz-2 `ATP+NMN+MG` 条件下的结构自洽边界。
+全部正式实现统一归口 `src/natvqvae/` 与 `cli.py`（8 个已发布冻结核心模块逐字节不变，由 `tests/test_frozen_integrity.py` 锁定）：
+1. **三家族零泄漏基准与多范式检索/主干对比**（`family_profile.py`、`residual_adapter.py`、`multidomain_corpus.py`、`backbone_and_structure_checks.py`）：在 NatV、RibD、TrpCF（583 测试蛋白 / 212 组）同协议比较冻结 `ESM-2`、从零/残差神经头、无训练可见上下文局部谱及 2 参数门控、专用 MSA 检索语言模型 `yakiyama/MSA-Pairformer`（111M，top-64 可见同源）与 `biohub/ESMC-6B`。
+2. **全蛋白耗减 vs. 多重复伙伴域平衡干预与同蛋白双差 DiD**（`domain_intervention.py`）：除 `Full / MatchedRandom / Depleted` 外，新增 5 重复（profile）与 3 重复×独立种子（神经头）的 `PartnerMatched` 对照，严格对齐样本量、伙伴域均值/中位一致率与有效同源组数，直接以双路 replicate × component bootstrap 检验 `DiD = Δ_target − Δ_partner`，并完整导出训练序列清单与逐组 CSV。
+3. **同蛋白野生型恢复与实测 DMS 位点间/位点内分解**（`dms_benchmark.py`）：在精确去重的 **14,749** 个不重复实测错义替换（MTHFR 主条件 `exp.score` `11,737` + NUDT15 硫嘌呤细胞毒性与 VAMP-seq 蛋白丰度并集 `3,012`）上，于完全相同的位点并列度量 WT 恢复 NLL、总体 DMS $\rho$、位点间敏感度 $\rho$ 与位点内替代氨基酸排序 $\rho$（12 种方法含 `MSA-Pairformer` 与 `ESMC-6B`）。
+4. **双功能伙伴域协同与 KVP40 二层壳层重设计边界**（`iterative_design.py`）：伙伴域置换、链式解掩码 vs. 一次性解码及 Boltz-2 共享 MSA vs. 零 MSA 结构消融。
 
-具体结论、数值与边界见 [RESULTS.md](RESULTS.md) 首节与修订后的 [manuscript.tex](manuscript/manuscript.tex)。全套纯计算证据已足以支撑向 *PLOS Computational Biology* 或 *Bioinformatics* 投稿（目标定位以实证发现为依据，不以计算指标替代 KVP40 湿实验酶活）。
+具体结论、数值与边界见 [RESULTS.md](RESULTS.md) 首节与按 *Bioinformatics* 主线重构的 [manuscript.tex](manuscript/manuscript.tex)（原六格预训练、QVAE 与校准分解压缩进入补充材料，保留全部复算证据，不以计算代理指标替代湿实验酶活）。

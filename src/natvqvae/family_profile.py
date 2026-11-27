@@ -168,16 +168,19 @@ def build_region_hmm_profile(records, region_name, output_dir, kalign_bin=DEFAUL
     return meta
 
 
-def align_masked_queries_to_hmm(queries, hmm_path, n_match_cols, hmmalign_bin=DEFAULT_HMMALIGN):
+def align_masked_queries_to_hmm(queries, hmm_path, n_match_cols, hmmalign_bin=DEFAULT_HMMALIGN,
+                                return_res_to_col=False):
     """Align queries whose masked positions have ALREADY been replaced by 'X'.
 
     queries: list of dicts with 'query_id', 'sequence' (region-sliced), 'local_positions_0based'.
     Returns:
       query_match_aa: (N_q, L_match) int8 (-1 if gap or masked 'X'; 0..19 for visible AA)
       site_cols: list of 1D int32 arrays (match column index per masked site, or -1 if insert/unmapped)
+      res_to_cols (optional): list of 1D int32 arrays mapping every residue 0..L-1 to HMM match col
     """
     if not queries:
-        return np.zeros((0, n_match_cols), dtype=np.int8), []
+        empty = (np.zeros((0, n_match_cols), dtype=np.int8), [])
+        return (*empty, []) if return_res_to_col else empty
     with tempfile.TemporaryDirectory(prefix='natv_hmmalign_') as tmp:
         tmp = Path(tmp)
         q_fasta = tmp / 'masked_queries.fasta'
@@ -197,6 +200,7 @@ def align_masked_queries_to_hmm(queries, hmm_path, n_match_cols, hmmalign_bin=DE
 
     q_match = np.full((len(queries), n_match_cols), -1, dtype=np.int8)
     site_cols = []
+    res_to_cols = []
     for idx, q in enumerate(queries):
         qid = f'q{idx}'
         row, res_to_col = parse_a2m_match_row(aligned[qid], lengths[qid])
@@ -210,6 +214,9 @@ def align_masked_queries_to_hmm(queries, hmm_path, n_match_cols, hmmalign_bin=DE
         vis_row = np.where(row >= 0, row, -1).astype(np.int8)
         q_match[idx] = vis_row
         site_cols.append(cols)
+        res_to_cols.append(res_to_col)
+    if return_res_to_col:
+        return q_match, site_cols, res_to_cols
     return q_match, site_cols
 
 
@@ -1098,6 +1105,9 @@ def evaluate_profiles_on_queries(train_recs, val_recs, test_recs, val_queries, t
                    'alpha_global': alpha_g, 'alpha_local': alpha_l,
                    'gate_a': float(best_ab[0]), 'gate_b': float(best_ab[1])},
         'coverage': {'validation': val_cov, 'test': test_cov},
+        'val_site_log_probs': {'profile_global': val_pg, 'profile_local': val_pl},
+        'test_site_log_probs': {'profile_global': test_pg, 'profile_local': test_pl},
+        'test_max_vis_id': test_mvid,
         'test_query_nll': {
             'profile_global': _site_qnll(test_pg, test_labels, test_bounds),
             'profile_local': _site_qnll(test_pl, test_labels, test_bounds),
